@@ -1,0 +1,115 @@
+#if BOREALIS_HAS_SENTRY
+
+#include "reporting.hpp"
+
+#include "button.hpp"
+#include "ui.hpp"
+
+#include <borealis/sentry.hpp>
+#include <dolphin/gx/GXAurora.h>
+
+namespace dusk::ui {
+
+CrashReportWindow::CrashReportWindow() : WindowSmall("modal") {
+    auto* header = append(mDialog, "modal-header");
+
+    auto* title = append(header, "modal-title");
+    append_text(title, "发送崩溃报告");
+
+    auto* headIcon = append(header, "icon");
+    headIcon->SetClass("question-mark", true);
+
+    auto* intro = append(mDialog, "modal-body");
+    append_text(intro,
+        "Dusklight 可以自动向开发者发送崩溃报告。崩溃报告包含以下内容：");
+    for (const char* item :
+        {
+            "• 操作系统版本",
+            "• CPU 架构",
+            "• GPU 型号与驱动版本",
+            "• 文件路径（可能包含账户用户名）",
+            "• 调用堆栈",
+        })
+    {
+        append(intro, "br");
+        append_text(intro, item);
+    }
+    append(intro, "br");
+    append(intro, "br");
+    append_text(intro, "可以随时在设置菜单中更改。");
+
+    auto* grid = append(mDialog, "preset-grid");
+
+    struct OptionInfo {
+        const char* name;
+        const char* desc;
+        void (*apply)();
+    };
+
+    static constexpr OptionInfo kOptions[] = {
+        {"启用",
+            "向 Dusklight 开发者发送崩溃报告。报告将包含上述信息。",
+            [] { borealis::sentry::set_consent(true); }},
+        {"禁用",
+            "不发送崩溃报告。这可能会让排查你遇到的问题变得更困难。",
+            [] { borealis::sentry::set_consent(false); }},
+    };
+
+    for (const auto& option : kOptions) {
+        auto* col = append(grid, "preset-option");
+
+        auto btn = std::make_unique<Button>(col, Rml::String(option.name));
+        btn->on_nav_command([this, apply = option.apply](Rml::Event&, NavCommand cmd) {
+            if (cmd == NavCommand::Confirm) {
+                apply();
+                hide(true);
+                mDoAud_seStartMenu(kSoundClick);
+                return true;
+            }
+            return false;
+        });
+        mButtons.push_back(std::move(btn));
+
+        auto* desc = append(col, "preset-description");
+        append_text(desc, option.desc);
+    }
+}
+
+bool CrashReportWindow::focus() {
+    if (!mButtons.empty()) {
+        return mButtons.back()->focus();
+    }
+    return false;
+}
+
+bool CrashReportWindow::handle_nav_command(Rml::Event& event, NavCommand cmd) {
+    if (cmd == NavCommand::Cancel || cmd == NavCommand::Menu) {
+        return true;
+    }
+    int direction = 0;
+    if (cmd == NavCommand::Left) {
+        direction = -1;
+    } else if (cmd == NavCommand::Right) {
+        direction = 1;
+    } else {
+        return false;
+    }
+    auto* target = event.GetTargetElement();
+    for (int i = 0; i < static_cast<int>(mButtons.size()); ++i) {
+        if (mButtons[i]->contains(target)) {
+            const int next = i + direction;
+            if (next >= 0 && next < static_cast<int>(mButtons.size())) {
+                if (mButtons[next]->focus()) {
+                    mDoAud_seStartMenu(kSoundItemFocus);
+                    return true;
+                }
+            }
+            return false;
+        }
+    }
+    return false;
+}
+
+}  // namespace dusk::ui
+
+#endif
