@@ -38,7 +38,7 @@ void ImGuiMenuTools::ShowActorSpawner() {
         return;
     }
 
-    if (!ImGui::Begin("Actor Spawner", &m_showActorSpawner)) {
+    if (!ImGui::Begin("Actor 生成器", &m_showActorSpawner)) {
         ImGui::End();
         return;
     }
@@ -47,37 +47,37 @@ void ImGuiMenuTools::ShowActorSpawner() {
 
     ImGui::SeparatorText("Actor");
     ImGui::InputInt("Actor ID", &s_state.actorId);
-    ImGui::InputInt("Params (hex)", &s_state.params, 0, 0, ImGuiInputTextFlags_CharsHexadecimal);
-    ImGui::InputInt("Argument", &s_state.argument);
+    ImGui::InputInt("参数（十六进制）", &s_state.params, 0, 0, ImGuiInputTextFlags_CharsHexadecimal);
+    ImGui::InputInt("附加参数", &s_state.argument);
     s_state.argument = (s_state.argument < -128) ? -128 : (s_state.argument > 127) ? 127 : s_state.argument;
 
-    ImGui::SeparatorText("Angle");
-    ImGui::InputInt("Angle X", &s_state.angleX);
-    ImGui::InputInt("Angle Y", &s_state.angleY);
-    ImGui::InputInt("Angle Z", &s_state.angleZ);
+    ImGui::SeparatorText("角度");
+    ImGui::InputInt("角度 X", &s_state.angleX);
+    ImGui::InputInt("角度 Y", &s_state.angleY);
+    ImGui::InputInt("角度 Z", &s_state.angleZ);
 
-    ImGui::SeparatorText("Scale");
-    ImGui::InputFloat("Scale X", &s_state.scaleX, 0.1f, 1.0f);
-    ImGui::InputFloat("Scale Y", &s_state.scaleY, 0.1f, 1.0f);
-    ImGui::InputFloat("Scale Z", &s_state.scaleZ, 0.1f, 1.0f);
+    ImGui::SeparatorText("缩放");
+    ImGui::InputFloat("缩放 X", &s_state.scaleX, 0.1f, 1.0f);
+    ImGui::InputFloat("缩放 Y", &s_state.scaleY, 0.1f, 1.0f);
+    ImGui::InputFloat("缩放 Z", &s_state.scaleZ, 0.1f, 1.0f);
 
-    ImGui::SeparatorText("Spawn");
-    ImGui::InputInt("Count", &s_state.spawnCount);
+    ImGui::SeparatorText("生成");
+    ImGui::InputInt("数量", &s_state.spawnCount);
     if (s_state.spawnCount < 1) {
         s_state.spawnCount = 1;
     }
 
-    ImGui::SeparatorText("Position");
-    ImGui::Checkbox("Use player room", &s_state.usePlayerRoom);
+    ImGui::SeparatorText("位置");
+    ImGui::Checkbox("使用玩家房间", &s_state.usePlayerRoom);
     if (!s_state.usePlayerRoom) {
-        ImGui::InputInt("Room No", &s_state.manualRoom);
+        ImGui::InputInt("房间号", &s_state.manualRoom);
     }
 
     if (player != nullptr) {
-        ImGui::Text("Spawn pos: %.2f, %.2f, %.2f",
+        ImGui::Text("生成位置：%.2f, %.2f, %.2f",
             player->current.pos.x, player->current.pos.y, player->current.pos.z);
     } else {
-        ImGui::TextDisabled("Player not available");
+        ImGui::TextDisabled("玩家不可用");
     }
 
     ImGui::Separator();
@@ -87,7 +87,7 @@ void ImGuiMenuTools::ShowActorSpawner() {
         ImGui::BeginDisabled();
     }
 
-    if (ImGui::Button("Spawn", ImVec2(-1, 0))) {
+    if (ImGui::Button("生成", ImVec2(-1, 0))) {
         cXyz pos = player->current.pos;
         csXyz angle;
         angle.set((s16)s_state.angleX, (s16)s_state.angleY, (s16)s_state.angleZ);
@@ -128,12 +128,12 @@ void ImGuiMenuTools::ShowActorSpawner() {
     if (s_state.hasResult) {
         if (s_state.lastResult != 0) {
             if (s_state.lastAttempted == 1) {
-                ImGui::Text("Spawned: proc ID %u", s_state.lastResult);
+                ImGui::Text("已生成：进程 ID %u", s_state.lastResult);
             } else {
-                ImGui::Text("Spawned %d (last proc ID %u)", s_state.lastAttempted, s_state.lastResult);
+                ImGui::Text("已生成 %d 个（最后一个进程 ID %u）", s_state.lastAttempted, s_state.lastResult);
             }
         } else {
-            ImGui::TextColored(ImVec4(1, 0.4f, 0.4f, 1), "Spawn failed (returned 0)");
+            ImGui::TextColored(ImVec4(1, 0.4f, 0.4f, 1), "生成失败（返回 0）");
         }
     }
 

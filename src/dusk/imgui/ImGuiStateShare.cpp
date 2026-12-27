@@ -68,7 +68,7 @@ void ImGuiStateShare::loadStatesFile() {
             m_states.push_back(std::move(s));
         }
     } catch (const std::exception& e) {
-        m_statusMsg = fmt::format("Failed to load states: {}", e.what());
+        m_statusMsg = fmt::format("加载状态失败：{}", e.what());
     }
 }
 
@@ -80,7 +80,7 @@ void ImGuiStateShare::saveStatesFile() {
     try {
         io::FileStream::WriteAllText(GetStatesFilePath(), j.dump(2));
     } catch (const std::exception& e) {
-        m_statusMsg = fmt::format("Failed to save states: {}", e.what());
+        m_statusMsg = fmt::format("保存状态失败：{}", e.what());
     }
 }
 
@@ -105,27 +105,27 @@ std::string ImGuiStateShare::encodeCurrentState() {
 bool ImGuiStateShare::applyEncodedState(const std::string& encoded, const std::string& name) {
     std::string decoded;
     if (!absl::Base64Unescape(encoded, &decoded)) {
-        m_statusMsg = "Invalid base64.";
+        m_statusMsg = "Base64 无效。";
         return false;
     }
 
     unsigned long long dSize = ZSTD_getFrameContentSize(decoded.data(), decoded.size());
     if (dSize == ZSTD_CONTENTSIZE_ERROR || dSize == ZSTD_CONTENTSIZE_UNKNOWN) {
-        m_statusMsg = "Not a valid state string.";
+        m_statusMsg = "不是有效的状态字符串。";
         return false;
     }
 
     const bool isFull    = (dSize == PACKET_TOTAL);
     const bool isPartial = (dSize == PACKET_SAVE_ONLY);
     if (!isFull && !isPartial) {
-        m_statusMsg = "Not a valid state string.";
+        m_statusMsg = "不是有效的状态字符串。";
         return false;
     }
 
     std::string raw(static_cast<size_t>(dSize), '\0');
     size_t result = ZSTD_decompress(raw.data(), raw.size(), decoded.data(), decoded.size());
     if (ZSTD_isError(result)) {
-        m_statusMsg = fmt::format("Decompression failed: {}", ZSTD_getErrorName(result));
+        m_statusMsg = fmt::format("解压失败：{}", ZSTD_getErrorName(result));
         return false;
     }
 
@@ -155,9 +155,9 @@ bool ImGuiStateShare::applyEncodedState(const std::string& encoded, const std::s
     dComIfGp_setNextStage(pkt.stageName, spawnPoint, pkt.roomNo, pkt.layer, 0.0f, 0, 1, 0, 0, 1, 3);
 
     if (name.empty()) {
-        m_statusMsg = fmt::format("{} room {} layer {}.", pkt.stageName, (int)pkt.roomNo, (int)pkt.layer);
+        m_statusMsg = fmt::format("{}（房间 {}，层 {}）。", pkt.stageName, (int)pkt.roomNo, (int)pkt.layer);
     } else {
-        m_statusMsg = fmt::format("{}: {} room {} layer {}.", name, pkt.stageName, (int)pkt.roomNo, (int)pkt.layer);
+        m_statusMsg = fmt::format("{}：{}（房间 {}，层 {}）。", name, pkt.stageName, (int)pkt.roomNo, (int)pkt.layer);
     }
     return true;
 }
@@ -195,7 +195,7 @@ void ImGuiStateShare::mergeFromFile(const std::string& path) {
         auto data = io::FileStream::ReadAllBytes(path.c_str());
         auto j = json::parse(data);
         if (!j.is_array()) {
-            m_statusMsg = "File does not contain a JSON array.";
+            m_statusMsg = "文件不包含 JSON 数组。";
             return;
         }
 
@@ -232,9 +232,9 @@ void ImGuiStateShare::mergeFromFile(const std::string& path) {
         if (added > 0) {
             saveStatesFile();
         }
-        m_statusMsg = fmt::format("Merged: {} added, {} skipped.", added, skipped);
+        m_statusMsg = fmt::format("已合并：新增 {}，跳过 {}。", added, skipped);
     } catch (const std::exception& e) {
-        m_statusMsg = fmt::format("Failed to load file: {}", e.what());
+        m_statusMsg = fmt::format("加载文件失败：{}", e.what());
     }
 }
 
@@ -265,7 +265,7 @@ void ImGuiStateShare::draw(bool& open) {
     }
 
     ImGui::SetNextWindowSizeConstraints(ImVec2(400, 0), ImVec2(FLT_MAX, FLT_MAX));
-    if (!ImGui::Begin("State Manager", &open, ImGuiWindowFlags_AlwaysAutoResize | ImGuiWindowFlags_NoFocusOnAppearing | ImGuiWindowFlags_NoNav)) {
+    if (!ImGui::Begin("状态管理器", &open, ImGuiWindowFlags_AlwaysAutoResize | ImGuiWindowFlags_NoFocusOnAppearing | ImGuiWindowFlags_NoNav)) {
         ImGui::End();
         return;
     }
@@ -278,7 +278,7 @@ void ImGuiStateShare::draw(bool& open) {
     ImGui::BeginChild("##states", ImVec2(0, listH), true);
 
     if (m_states.empty()) {
-        ImGui::TextDisabled("No saved states. Save or import one below.");
+        ImGui::TextDisabled("没有已保存的状态。请在下方保存或导入。");
     }
 
     int toDelete = -1;
@@ -301,7 +301,7 @@ void ImGuiStateShare::draw(bool& open) {
         } else {
             ImGui::Selectable(m_states[i].name.c_str(), false, ImGuiSelectableFlags_None, ImVec2(150, 0));
             if (ImGui::IsItemHovered()) {
-                ImGui::SetTooltip("Double-click to rename");
+                ImGui::SetTooltip("双击以重命名");
                 if (ImGui::IsMouseDoubleClicked(0)) {
                     m_renamingIndex = i;
                     strncpy(m_renameBuffer, m_states[i].name.c_str(), sizeof(m_renameBuffer) - 1);
@@ -313,7 +313,7 @@ void ImGuiStateShare::draw(bool& open) {
 
         ImGui::SameLine();
         if (!gameRunning || loadInProgress) { ImGui::BeginDisabled(); }
-        if (ImGui::Button("Load")) {
+        if (ImGui::Button("读取")) {
             applyEncodedState(m_states[i].encoded, m_states[i].name);
         }
         if (!gameRunning || loadInProgress) { ImGui::EndDisabled(); }
@@ -321,11 +321,11 @@ void ImGuiStateShare::draw(bool& open) {
         ImGui::SameLine();
         if (ImGui::Button("复制")) {
             ImGui::SetClipboardText(m_states[i].encoded.c_str());
-            m_statusMsg = fmt::format("'{}' copied to clipboard.", m_states[i].name);
+            m_statusMsg = fmt::format("已将「{}」复制到剪贴板。", m_states[i].name);
         }
 
         ImGui::SameLine();
-        if (ImGui::Button("Del")) {
+        if (ImGui::Button("删除")) {
             toDelete = i;
         }
 
@@ -342,42 +342,42 @@ void ImGuiStateShare::draw(bool& open) {
 
     // Toolbar
     if (!gameRunning) { ImGui::BeginDisabled(); }
-    if (ImGui::Button("Save")) {
+    if (ImGui::Button("保存")) {
         SavedStateEntry entry;
-        entry.name    = fmt::format("State {}", m_states.size() + 1);
+        entry.name    = fmt::format("状态 {}", m_states.size() + 1);
         entry.encoded = encodeCurrentState();
         m_states.push_back(std::move(entry));
         saveStatesFile();
-        m_statusMsg = fmt::format("Saved as '{}'.", m_states.back().name);
+        m_statusMsg = fmt::format("已保存为「{}」。", m_states.back().name);
     }
     if (!gameRunning) { ImGui::EndDisabled(); }
 
     ImGui::SameLine();
-    if (ImGui::Button("Import Clipboard")) {
+    if (ImGui::Button("从剪贴板导入")) {
         const char* clip = ImGui::GetClipboardText();
         if (!clip || clip[0] == '\0') {
-            m_statusMsg = "Clipboard is empty.";
+            m_statusMsg = "剪贴板为空。";
         } else {
             std::string clipStr = clip;
             if (!ValidateEncodedState(clipStr)) {
-                m_statusMsg = "Clipboard does not contain a valid state.";
+                m_statusMsg = "剪贴板中不包含有效的状态。";
             } else {
                 SavedStateEntry entry;
-                entry.name    = fmt::format("Imported {}", m_states.size() + 1);
+                entry.name    = fmt::format("已导入 {}", m_states.size() + 1);
                 entry.encoded = std::move(clipStr);
                 m_states.push_back(std::move(entry));
                 saveStatesFile();
-                m_statusMsg = fmt::format("Imported as '{}'.", m_states.back().name);
+                m_statusMsg = fmt::format("已导入为「{}」。", m_states.back().name);
             }
         }
     }
 
     ImGui::SameLine();
-    if (ImGui::Button("Load Pack")) {
+    if (ImGui::Button("加载状态包")) {
         borealis::file_select::open_file(
             {
                 .parentWindow = aurora::window::get_sdl_window(),
-                .filters = {{"State pack", "json"}},
+                .filters = {{"状态包", "json"}},
             },
             [this](borealis::file_select::Result result) {
                 if (result.status == borealis::file_select::Status::Selected &&
@@ -395,13 +395,13 @@ void ImGuiStateShare::draw(bool& open) {
         }
 
         if (ImGui::BeginPopup("##clearall")) {
-            ImGui::Text("Delete all saved states?");
+            ImGui::Text("删除所有已保存的状态？");
             ImGui::Spacing();
-            if (ImGui::Button("Yes, clear all")) {
+            if (ImGui::Button("是，全部清除")) {
                 m_states.clear();
                 m_renamingIndex = -1;
                 saveStatesFile();
-                m_statusMsg = "All states cleared.";
+                m_statusMsg = "已清除所有状态。";
                 ImGui::CloseCurrentPopup();
             }
             ImGui::SameLine();

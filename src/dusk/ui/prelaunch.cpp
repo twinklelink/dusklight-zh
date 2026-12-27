@@ -102,11 +102,11 @@ struct DiscVerificationTask {
                 validation = iso::validate(path.c_str(), status, info);
             } catch (const std::exception& e) {
                 PrelaunchLog.error(
-                    "光盘验证因异常而失败（'{}'）：{}", path, e.what());
+                    "光盘校验因异常而失败（'{}'）：{}", path, e.what());
                 validation = iso::ValidationError::Unknown;
             } catch (...) {
                 PrelaunchLog.error(
-                    "光盘验证因未知异常而失败（'{}'）", path);
+                    "光盘校验因未知异常而失败（'{}'）", path);
                 validation = iso::ValidationError::Unknown;
             }
             done.store(true, std::memory_order_release);
@@ -727,7 +727,7 @@ void try_push_verification_modal(Document& host) {
         .actions =
             {
                 ModalAction{
-                    .label = "OK",
+                    .label = "确定",
                     .onPressed = dismiss,
                 },
             },
@@ -757,7 +757,7 @@ void try_push_language_unavailable_modal(Document& host) {
         .actions =
             {
                 ModalAction{
-                    .label = "OK",
+                    .label = "确定",
                     .onPressed = dismiss,
                 },
             },
@@ -978,7 +978,7 @@ void Prelaunch::show() {
             });
         } else {
             actions.push_back(ModalAction{
-                .label = "OK",
+                .label = "确定",
                 .onPressed = dismiss,
             });
         }

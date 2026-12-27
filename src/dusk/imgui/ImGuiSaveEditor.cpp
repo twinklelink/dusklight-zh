@@ -419,7 +419,7 @@ namespace dusk {
 
         // ImGui::SetNextWindowBgAlpha(0.65f);
 
-        if (ImGui::Begin("Save Editor", &open, windowFlags)) {
+        if (ImGui::Begin("存档编辑器", &open, windowFlags)) {
             if (ImGui::BeginTabBar("SaveEditorTabBar", ImGuiTabBarFlags_NoCloseWithMiddleMouseButton)) {
                 if (ImGui::BeginTabItem("玩家状态")) {
                     drawPlayerStatusTab();
@@ -545,7 +545,7 @@ namespace dusk {
 
     void ImGuiSaveEditor::drawPlayerStatusTab() {
         const char* playerName = dComIfGs_getPlayerName();
-        ImGui::Text("Player Name: ");
+        ImGui::Text("玩家名称：");
         ImGui::SameLine();
         char nameBuffer[8];
         snprintf(nameBuffer, sizeof(nameBuffer), "%s", playerName);
@@ -554,7 +554,7 @@ namespace dusk {
         }
 
         const char* horseName = dComIfGs_getHorseName();
-        ImGui::Text("Horse Name:  ");
+        ImGui::Text("马匹名称：");
         ImGui::SameLine();
         char horseNameBuffer[8];
         snprintf(horseNameBuffer, sizeof(horseNameBuffer), "%s", horseName);
@@ -700,12 +700,12 @@ namespace dusk {
         ImGui::SameLine();
 
         ImGui::SetNextItemWidth(ImGui::GetFontSize() * 2);
-        if (ImGui::InputScalar("Time##TimeMinutes", ImGuiDataType_S32, &min)) {
+        if (ImGui::InputScalar("时间##TimeMinutes", ImGuiDataType_S32, &min)) {
             min = std::clamp(min, 0, 59);
             statusB.setTime((hours * 15.0f) + (min / 60.0f * 15.0f));
         }
 
-        InputScalarBE("Date", ImGuiDataType_U16, &statusB.mDate);
+        InputScalarBE("日期", ImGuiDataType_U16, &statusB.mDate);
 
         int transformLevel = 0;
         for (int i = 0; i < 4; i++) {
@@ -741,7 +741,7 @@ namespace dusk {
         dSv_horse_place_c& horsePlace = dComIfGs_getSaveData()->getPlayer().getHorsePlace();
         ImGui::Text("存档位置");
 
-        ImGui::Text("Stage:    ");
+        ImGui::Text("场景：    ");
         ImGui::SameLine();
         char nameBuffer[8];
         snprintf(nameBuffer, sizeof(nameBuffer), "%s", returnPlace.mName);
@@ -749,14 +749,14 @@ namespace dusk {
             SAFE_STRCPY(returnPlace.mName, nameBuffer);
         }
 
-        ImGui::Text("Room:     ");
+        ImGui::Text("房间：     ");
         ImGui::SameLine();
         int tempRoom = returnPlace.mRoomNo;
         if (ImGui::InputInt("##SaveRoomInput", &tempRoom)) {
             returnPlace.mRoomNo = tempRoom;
         }
 
-        ImGui::Text("Spawn ID: ");
+        ImGui::Text("出生点 ID： ");
         ImGui::SameLine();
         int tempSpawn = returnPlace.mPlayerStatus;
         if (ImGui::InputInt("##SaveSpawnInput", &tempSpawn)) {
@@ -767,7 +767,7 @@ namespace dusk {
 
         ImGui::Text("马的位置");
 
-        ImGui::Text("Position: ");
+        ImGui::Text("位置： ");
         ImGui::SameLine();
         Vec tempPos = horsePlace.mPos;
         if (ImGui::InputFloat3("##HorsePosition", &tempPos.x)) {
@@ -776,14 +776,14 @@ namespace dusk {
             horsePlace.mPos.z = tempPos.z;
         }
 
-        ImGui::Text("Angle:    ");
+        ImGui::Text("角度：    ");
         ImGui::SameLine();
         int tempAngle = horsePlace.mAngleY;
         if (ImGui::InputInt("##HorsePosition", &tempAngle)) {
             horsePlace.mAngleY = tempAngle;
         }
 
-        ImGui::Text("Stage:    ");
+        ImGui::Text("场景：    ");
         ImGui::SameLine();
         char horseStageBuffer[8];
         snprintf(horseStageBuffer, sizeof(horseStageBuffer), "%s", horsePlace.mName);
@@ -791,14 +791,14 @@ namespace dusk {
             SAFE_STRCPY(horsePlace.mName, horseStageBuffer);
         }
 
-        ImGui::Text("Room:     ");
+        ImGui::Text("房间：     ");
         ImGui::SameLine();
         int tempHorseRoom = horsePlace.mRoomNo;
         if (ImGui::InputInt("##HorseRoomInput", &tempHorseRoom)) {
             horsePlace.mRoomNo = tempHorseRoom;
         }
 
-        ImGui::Text("Spawn ID: ");
+        ImGui::Text("出生点 ID： ");
         ImGui::SameLine();
         int tempHorseSpawn = horsePlace.mSpawnId;
         if (ImGui::InputInt("##HorseSpawnInput", &tempHorseSpawn)) {
@@ -819,13 +819,13 @@ namespace dusk {
         dSv_player_item_c& item = dComIfGs_getSaveData()->getPlayer().getItem();
 
         if (ImGui::TreeNode("物品轮盘")) {
-            if (ImGui::Button("Default All##inv_default_all")) {
+            if (ImGui::Button("全部默认##inv_default_all")) {
                 for (int slot = 0; slot < 24; slot++) {
                     dComIfGs_setItem(slot, getSlotDefault(slot));
                 }
             }
             ImGui::SameLine();
-            if (ImGui::Button("Clear All##inv_clear_all")) {
+            if (ImGui::Button("全部清空##inv_clear_all")) {
                 for (int slot = 0; slot < 24; slot++) {
                     dComIfGs_setItem(slot, dItemNo_NONE_e);
                 }
@@ -833,7 +833,7 @@ namespace dusk {
 
             ImGuiBeginGroupPanel("道具", { 200, 100 });
             for (int slot = 0; slot < 24; slot++) {
-                ImGui::Text("Slot %02d (%s): ", slot, itemMap.find(getSlotDefault(slot))->second.m_name.c_str());
+                ImGui::Text("槽位 %02d（%s）：", slot, itemMap.find(getSlotDefault(slot))->second.m_name.c_str());
                 ImGui::SameLine(240.0f);
                 if (ImGui::BeginCombo(fmt::format("##ItemComboBox{}", slot).c_str(), itemMap.find(item.mItems[slot])->second.m_name.c_str())) {
                     if (ImGui::Selectable("无")) {
@@ -850,11 +850,11 @@ namespace dusk {
                     ImGui::EndCombo();
                 }
                 ImGui::SameLine();
-                if (ImGui::SmallButton(fmt::format("Default##slot_d_{}", slot).c_str())) {
+                if (ImGui::SmallButton(fmt::format("默认##slot_d_{}", slot).c_str())) {
                     dComIfGs_setItem(slot, getSlotDefault(slot));
                 }
                 ImGui::SameLine();
-                if (ImGui::SmallButton(fmt::format("Clear##slot_c_{}", slot).c_str())) {
+                if (ImGui::SmallButton(fmt::format("清空##slot_c_{}", slot).c_str())) {
                     dComIfGs_setItem(slot, dItemNo_NONE_e);
                 }
             }
@@ -863,7 +863,7 @@ namespace dusk {
             ImGui::TreePop();
         }
 
-        if (ImGui::TreeNode("Get Item Flags")) {
+        if (ImGui::TreeNode("获取道具标志")) {
             for (int i = 0; i < 254; i++) {
                 if (itemMap.find(i)->second.m_name == "保留") continue;
 
@@ -882,23 +882,23 @@ namespace dusk {
         dSv_player_item_record_c& itemRecord = dComIfGs_getSaveData()->getPlayer().getItemRecord();
         dSv_player_item_max_c& itemMax = dComIfGs_getSaveData()->getPlayer().getItemMax();
 
-        ImGuiBeginGroupPanel("Item Max Capacities", { 200, 100 });
+        ImGuiBeginGroupPanel("道具容量上限", { 200, 100 });
         ImGui::InputScalar("箭上限", ImGuiDataType_U8, &itemMax.mItemMax[0]);
         ImGui::InputScalar("普通炸弹上限", ImGuiDataType_U8, &itemMax.mItemMax[1]);
         ImGui::InputScalar("水球炸弹上限", ImGuiDataType_U8, &itemMax.mItemMax[2]);
         ImGui::InputScalar("落花炸弹上限", ImGuiDataType_U8, &itemMax.mItemMax[3]);
         ImGuiEndGroupPanel();
 
-        ImGuiBeginGroupPanel("Item Amounts", { 200, 100 });
+        ImGuiBeginGroupPanel("道具数量", { 200, 100 });
         ImGui::InputScalar("箭数量", ImGuiDataType_U8, &itemRecord.mArrowNum);
         ImGui::InputScalar("弹弓数量", ImGuiDataType_U8, &itemRecord.mPachinkoNum);
-        ImGui::InputScalar("Bomb Bag 1 Amount", ImGuiDataType_U8, &itemRecord.mBombNum[0]);
-        ImGui::InputScalar("Bomb Bag 2 Amount", ImGuiDataType_U8, &itemRecord.mBombNum[1]);
-        ImGui::InputScalar("Bomb Bag 3 Amount", ImGuiDataType_U8, &itemRecord.mBombNum[2]);
-        ImGui::InputScalar("Bottle 1 Amount", ImGuiDataType_U8, &itemRecord.mBottleNum[0]);
-        ImGui::InputScalar("Bottle 2 Amount", ImGuiDataType_U8, &itemRecord.mBottleNum[1]);
-        ImGui::InputScalar("Bottle 3 Amount", ImGuiDataType_U8, &itemRecord.mBottleNum[2]);
-        ImGui::InputScalar("Bottle 4 Amount", ImGuiDataType_U8, &itemRecord.mBottleNum[3]);
+        ImGui::InputScalar("炸弹袋 1 数量", ImGuiDataType_U8, &itemRecord.mBombNum[0]);
+        ImGui::InputScalar("炸弹袋 2 数量", ImGuiDataType_U8, &itemRecord.mBombNum[1]);
+        ImGui::InputScalar("炸弹袋 3 数量", ImGuiDataType_U8, &itemRecord.mBombNum[2]);
+        ImGui::InputScalar("瓶子 1 数量", ImGuiDataType_U8, &itemRecord.mBottleNum[0]);
+        ImGui::InputScalar("瓶子 2 数量", ImGuiDataType_U8, &itemRecord.mBottleNum[1]);
+        ImGui::InputScalar("瓶子 3 数量", ImGuiDataType_U8, &itemRecord.mBottleNum[2]);
+        ImGui::InputScalar("瓶子 4 数量", ImGuiDataType_U8, &itemRecord.mBottleNum[3]);
         ImGuiEndGroupPanel();
     }
 
@@ -981,25 +981,25 @@ namespace dusk {
 
             // TODO: the game checks if you're in ranch clothes, and if so won't display any other tunics in the menu
             // find a way to deal with this later
-            if (ImGui::TreeNode("Tunics")) {
+            if (ImGui::TreeNode("服装")) {
                 bool ordonClothes = dComIfGs_isItemFirstBit(dItemNo_WEAR_CASUAL_e) != 0;
-                if (ImGui::Checkbox("Ordon Clothes##tunic_ordon", &ordonClothes)) {
+                if (ImGui::Checkbox("奥顿服装##tunic_ordon", &ordonClothes)) {
                     setItemFirstBit(dItemNo_WEAR_CASUAL_e, ordonClothes);
                 }
 
                 bool greenTunic = dComIfGs_isCollectClothes(KOKIRI_CLOTHES_FLAG) != 0;
-                if (ImGui::Checkbox("Hero's Clothes##tunic_green", &greenTunic)) {
+                if (ImGui::Checkbox("勇者服装##tunic_green", &greenTunic)) {
                     if (greenTunic) dComIfGs_setCollectClothes(KOKIRI_CLOTHES_FLAG);
                     else            dComIfGs_offCollectClothes(KOKIRI_CLOTHES_FLAG);
                 }
 
                 bool zoraArmor = dComIfGs_isItemFirstBit(dItemNo_WEAR_ZORA_e) != 0;
-                if (ImGui::Checkbox("Zora Armor##tunic_zora", &zoraArmor)) {
+                if (ImGui::Checkbox("卓拉护甲##tunic_zora", &zoraArmor)) {
                     setItemFirstBit(dItemNo_WEAR_ZORA_e, zoraArmor);
                 }
 
                 bool magicArmor = dComIfGs_isItemFirstBit(dItemNo_ARMOR_e) != 0;
-                if (ImGui::Checkbox("Magic Armor##tunic_magic", &magicArmor)) {
+                if (ImGui::Checkbox("魔法护甲##tunic_magic", &magicArmor)) {
                     setItemFirstBit(dItemNo_ARMOR_e, magicArmor);
                 }
                 ImGui::TreePop();
@@ -1018,11 +1018,11 @@ namespace dusk {
                     }
                 }
                 ImGui::Spacing();
-                if (ImGui::Button("All##fs_all")) {
+                if (ImGui::Button("全部##fs_all")) {
                     for (int i = 0; i < 3; i++) dComIfGs_onCollectCrystal((u8)i);
                 }
                 ImGui::SameLine();
-                if (ImGui::Button("None##fs_clear")) {
+                if (ImGui::Button("无##fs_clear")) {
                     for (int i = 0; i < 3; i++) dComIfGs_offCollectCrystal((u8)i);
                 }
                 ImGui::TreePop();
@@ -1039,11 +1039,11 @@ namespace dusk {
                     }
                 }
                 ImGui::Spacing();
-                if (ImGui::Button("All##ms_all")) {
+                if (ImGui::Button("全部##ms_all")) {
                     for (int i = 0; i < 3; i++) dComIfGs_onCollectMirror(sMirrorShards[i].index);
                 }
                 ImGui::SameLine();
-                if (ImGui::Button("None##ms_clear")) {
+                if (ImGui::Button("无##ms_clear")) {
                     for (int i = 0; i < 3; i++) dComIfGs_offCollectMirror(sMirrorShards[i].index);
                 }
                 ImGui::TreePop();
@@ -1051,10 +1051,10 @@ namespace dusk {
             ImGui::TreePop();
         }
 
-        if (ImGui::TreeNode("Heart Pieces & Poe Souls")) {
+        if (ImGui::TreeNode("心之碎片与波伊之魂")) {
             if (ImGui::TreeNode("波伊之魂")) {
                 int poeCount = dComIfGs_getPohSpiritNum();
-                ImGui::Text("Collected:");
+                ImGui::Text("已收集：");
                 ImGui::SameLine();
                 ImGui::SetNextItemWidth(100.0f);
                 if (ImGui::InputInt("##poe_count", &poeCount)) {
@@ -1065,21 +1065,21 @@ namespace dusk {
                 ImGui::SameLine();
                 ImGui::TextDisabled("/ 60");
                 ImGui::Spacing();
-                if (ImGui::Button("All 60##poe_all")) {
+                if (ImGui::Button("全部 60##poe_all")) {
                     dComIfGs_setPohSpiritNum(60);
                 }
                 ImGui::SameLine();
-                if (ImGui::Button("Clear##poe_clear")) {
+                if (ImGui::Button("清空##poe_clear")) {
                     dComIfGs_setPohSpiritNum(0);
                 }
                 ImGui::TreePop();
             }
 
-            if (ImGui::TreeNode("Heart Pieces")) {
+            if (ImGui::TreeNode("心之碎片")) {
                 int maxLife = dComIfGs_getMaxLife();
                 int hearts  = maxLife / 5;
                 int pieces  = maxLife % 5;
-                ImGui::Text("Max Life:");
+                ImGui::Text("最大体力：");
                 ImGui::SameLine();
                 ImGui::SetNextItemWidth(160.0f);
                 if (ImGui::InputInt("##max_life", &maxLife, 1, 5)) {
@@ -1092,14 +1092,14 @@ namespace dusk {
                     }
                 }
                 ImGui::SameLine();
-                ImGui::TextDisabled("(%d hearts + %d pieces)", hearts, pieces);
+                ImGui::TextDisabled("（%d 颗心 + %d 碎片）", hearts, pieces);
                 ImGui::Spacing();
-                if (ImGui::Button("3 Hearts##hp_min")) {
+                if (ImGui::Button("3 颗心##hp_min")) {
                     dComIfGs_setMaxLife(15);
                     dComIfGs_setLife(12);
                 }
                 ImGui::SameLine();
-                if (ImGui::Button("20 Hearts##hp_max")) {
+                if (ImGui::Button("20 颗心##hp_max")) {
                     dComIfGs_setMaxLife(100);
                     dComIfGs_setLife(80);
                 }
@@ -1111,11 +1111,11 @@ namespace dusk {
         if (ImGui::TreeNode("金甲虫")) {
             if (ImGui::BeginTable("GoldenBugTable", 5,
                                   ImGuiTableFlags_SizingFixedFit | ImGuiTableFlags_RowBg)) {
-                ImGui::TableSetupColumn("Species");
-                ImGui::TableSetupColumn("Male");
-                ImGui::TableSetupColumn("Female");
-                ImGui::TableSetupColumn("M \xe2\x86\x92 Agitha");  // M → Agitha
-                ImGui::TableSetupColumn("F \xe2\x86\x92 Agitha");  // F → Agitha
+                ImGui::TableSetupColumn("种类");
+                ImGui::TableSetupColumn("雄性");
+                ImGui::TableSetupColumn("雌性");
+                ImGui::TableSetupColumn("雄 \xe2\x86\x92 阿吉莎");  // M → Agitha
+                ImGui::TableSetupColumn("雌 \xe2\x86\x92 阿吉莎");  // F → Agitha
                 ImGui::TableHeadersRow();
 
                 for (int species = 0; species < BUG_SPECIES_COUNT; species++) {
@@ -1160,20 +1160,20 @@ namespace dusk {
             }
 
             ImGui::Spacing();
-            if (ImGui::Button("Collect All##bugs_all")) {
+            if (ImGui::Button("全部收集##bugs_all")) {
                 for (int i = 0; i < BUG_SPECIES_COUNT * 2; i++) {
                     dComIfGs_onItemFirstBit(sBugItemIds[i]);
                 }
             }
             ImGui::SameLine();
-            if (ImGui::Button("Clear All##bugs_clear")) {
+            if (ImGui::Button("全部清空##bugs_clear")) {
                 for (int i = 0; i < BUG_SPECIES_COUNT * 2; i++) {
                     dComIfGs_offItemFirstBit(sBugItemIds[i]);
                     dComIfGs_offEventBit(sBugTurnInFlags[i]);
                 }
             }
             ImGui::SameLine();
-            if (ImGui::Button("Give All to Agitha##bugs_giveall")) {
+            if (ImGui::Button("全部交给阿吉莎##bugs_giveall")) {
                 for (int i = 0; i < BUG_SPECIES_COUNT * 2; i++) {
                     dComIfGs_onEventBit(sBugTurnInFlags[i]);
                 }
@@ -1190,13 +1190,13 @@ namespace dusk {
                 }
             }
             ImGui::Spacing();
-            if (ImGui::Button("Learn All##skills_all")) {
+            if (ImGui::Button("全部学会##skills_all")) {
                 for (int i = 0; i < HIDDEN_SKILL_COUNT; i++) {
                     dComIfGs_onEventBit(sHiddenSkillFlags[i]);
                 }
             }
             ImGui::SameLine();
-            if (ImGui::Button("Forget All##skills_clear")) {
+            if (ImGui::Button("全部遗忘##skills_clear")) {
                 for (int i = 0; i < HIDDEN_SKILL_COUNT; i++) {
                     dComIfGs_offEventBit(sHiddenSkillFlags[i]);
                 }
@@ -1204,7 +1204,7 @@ namespace dusk {
             ImGui::TreePop();
         }
 
-        if (ImGui::TreeNode("Collection Logs")) {
+        if (ImGui::TreeNode("收集记录")) {
             if (ImGui::TreeNode("邮差信件")) {
                 for (int i = 0; i < LETTER_COUNT; i++) {
                     bool had = dComIfGs_isLetterGetFlag(i) != 0;
@@ -1214,11 +1214,11 @@ namespace dusk {
                     }
                 }
                 ImGui::Spacing();
-                if (ImGui::Button("Receive All##letters_all")) {
+                if (ImGui::Button("全部领取##letters_all")) {
                     for (int i = 0; i < LETTER_COUNT; i++) setLetterGetFlag(i, true);
                 }
                 ImGui::SameLine();
-                if (ImGui::Button("Clear All##letters_clear")) {
+                if (ImGui::Button("全部清空##letters_clear")) {
                     for (int i = 0; i < LETTER_COUNT; i++) setLetterGetFlag(i, false);
                 }
                 ImGui::TreePop();
@@ -1228,9 +1228,9 @@ namespace dusk {
                 dSv_fishing_info_c& fish = dComIfGs_getSaveData()->getPlayer().getFishingInfo();
                 if (ImGui::BeginTable("FishTable", 3,
                                       ImGuiTableFlags_SizingFixedFit | ImGuiTableFlags_RowBg)) {
-                    ImGui::TableSetupColumn("Species");
+                    ImGui::TableSetupColumn("种类");
                     ImGui::TableSetupColumn("已捕获");
-                    ImGui::TableSetupColumn("Biggest (cm)");
+                    ImGui::TableSetupColumn("最大尺寸（cm）");
                     ImGui::TableHeadersRow();
 
                     for (int i = 0; i < FISH_COUNT; i++) {
@@ -1299,30 +1299,30 @@ namespace dusk {
     static void genCommonAreaFlags(dSv_memBit_c& membit) {
         ImGui::SetCursorPosY(ImGui::GetCursorPosY() + 10.0f);
 
-        genDungeonItemCheckbox(membit, "Got Map", dSv_memBit_c::MAP);
+        genDungeonItemCheckbox(membit, "已获得地图", dSv_memBit_c::MAP);
         ImGui::SameLine(230.0f);
-        genDungeonItemCheckbox(membit, "Got Compass", dSv_memBit_c::COMPASS);
+        genDungeonItemCheckbox(membit, "已获得罗盘", dSv_memBit_c::COMPASS);
 
-        genDungeonItemCheckbox(membit, "Got Boss Key", dSv_memBit_c::BOSS_KEY);
+        genDungeonItemCheckbox(membit, "已获得 BOSS 钥匙", dSv_memBit_c::BOSS_KEY);
         ImGui::SameLine(230.0f);
-        genDungeonItemCheckbox(membit, "Saw Boss Demo", dSv_memBit_c::STAGE_BOSS_DEMO);
+        genDungeonItemCheckbox(membit, "已观看 BOSS 演示", dSv_memBit_c::STAGE_BOSS_DEMO);
 
-        genDungeonItemCheckbox(membit, "Got Heart Container", dSv_memBit_c::STAGE_LIFE);
+        genDungeonItemCheckbox(membit, "已获得心之容器", dSv_memBit_c::STAGE_LIFE);
         ImGui::SameLine(230.0f);
-        genDungeonItemCheckbox(membit, "Defeated Boss", dSv_memBit_c::STAGE_BOSS_ENEMY);
+        genDungeonItemCheckbox(membit, "已击败 BOSS", dSv_memBit_c::STAGE_BOSS_ENEMY);
 
-        genDungeonItemCheckbox(membit, "Defeated Miniboss", dSv_memBit_c::STAGE_BOSS_ENEMY_2);
+        genDungeonItemCheckbox(membit, "已击败中 BOSS", dSv_memBit_c::STAGE_BOSS_ENEMY_2);
         ImGui::SameLine(230.0f);
-        genDungeonItemCheckbox(membit, "Got Ooccoo", dSv_memBit_c::OOCCOO_NOTE);
+        genDungeonItemCheckbox(membit, "已获得 Ooccoo", dSv_memBit_c::OOCCOO_NOTE);
 
         int keyTemp = membit.getKeyNum();
-        if (ImGui::SliderInt("Keys", &keyTemp, 0, 5)) {
+        if (ImGui::SliderInt("钥匙", &keyTemp, 0, 5)) {
             membit.setKeyNum(keyTemp);
         }
     }
 
     static void genMembitFlags(const char* id, dSv_memBit_c& membit) {
-        ImGuiBeginGroupPanel("Chest", { 100, 100 });
+        ImGuiBeginGroupPanel("宝箱", { 100, 100 });
         for (int j = 0; j < 2; j++) {
             drawFlagList(fmt::format("##_tbox{}", j).c_str(), membit.mTbox[j]);
         }
@@ -1342,7 +1342,7 @@ namespace dusk {
 
         ImGui::SetCursorPos(post_tbox_cursor);
 
-        ImGuiBeginGroupPanel("Item", { 100, 100 });
+        ImGuiBeginGroupPanel("道具", { 100, 100 });
         for (int j = 0; j < 1; j++) {
             drawFlagList(fmt::format("##_item{}", j).c_str(), membit.mItem[j]);
         }
@@ -1486,9 +1486,9 @@ namespace dusk {
         {
             ImGui::TableSetupScrollFreeze(0, 1);
             constexpr int COLUMN_FLAG = 0, COLUMN_BIT = 1, COLUMN_DESC = 2;
-            ImGui::TableSetupColumn("Flag");
-            ImGui::TableSetupColumn("Byte:Bit");
-            ImGui::TableSetupColumn("Description");
+            ImGui::TableSetupColumn("标志");
+            ImGui::TableSetupColumn("字节：位");
+            ImGui::TableSetupColumn("描述");
             ImGui::TableHeadersRow();
 
             // if we're sorting by whether the flag is set or not,
@@ -1564,7 +1564,7 @@ namespace dusk {
         for (const auto& multiByteFlag : areaFlags.multibyteFlags) {
             auto flagValue = LoadMultiByteFlag(multiByteFlag.flag);
 
-            const char* currentVal = "UNKNOWN";
+            const char* currentVal = "未知";
 
             auto enumValIter = multiByteFlag.enumValues.find(flagValue);
             if (enumValIter != multiByteFlag.enumValues.end()) {
@@ -1594,7 +1594,7 @@ namespace dusk {
 
         genAreaFlagTable(stageIndex, membit);
 
-        if (ImGui::TreeNode("Flag Matrix")) {
+        if (ImGui::TreeNode("标志矩阵")) {
             genMembitFlags("##TempSceneFlags", membit);
             ImGui::TreePop();
         }
@@ -1602,49 +1602,49 @@ namespace dusk {
         stage_stag_info_class* pstag = dComIfGp_getStageStagInfo();
         if (pstag != nullptr) {
             int stageNo = dStage_stagInfo_GetSaveTbl(pstag);
-            if (ImGui::Button("Save##SaveTempFlags")) {
+            if (ImGui::Button("保存##SaveTempFlags")) {
                 dComIfGs_putSave(stageNo);
             }
 
             ImGui::SameLine();
 
-            if (ImGui::Button("Load##LoadSaveFlags")) {
+            if (ImGui::Button("读取##LoadSaveFlags")) {
                 dComIfGs_getSave(stageNo);
             }
         }
     }
 
     void ImGuiSaveEditor::drawFlagsTab() {
-        if (ImGui::TreeNode("Current Region Flags")) {
+        if (ImGui::TreeNode("当前区域标志")) {
             drawCurrentRegionFlags();
             ImGui::TreePop();
         }
 
-        if (ImGui::TreeNode("Region Saved Flags")) {
+        if (ImGui::TreeNode("区域已保存标志")) {
             static const std::map<uint8_t, const char*> regionNames = {
-                { 0x00, "Ordon"               },
-                { 0x01, "Hyrule Sewers"       },
-                { 0x02, "Faron"               },
-                { 0x03, "Eldin"               },
-                { 0x04, "Lanayru"             },
-                { 0x06, "Hyrule Field"        },
-                { 0x07, "Sacred Grove"        },
-                { 0x08, "Snowpeak"            },
-                { 0x09, "Castle Town"         },
-                { 0x0A, "Gerudo Desert"       },
-                { 0x0B, "Fishing Pond"        },
+                { 0x00, "奥顿"               },
+                { 0x01, "海拉尔城堡镇下水道"       },
+                { 0x02, "法隆"               },
+                { 0x03, "埃尔丁"               },
+                { 0x04, "拉纳尔"             },
+                { 0x06, "海拉尔平原"        },
+                { 0x07, "圣域森林"        },
+                { 0x08, "雪顶"            },
+                { 0x09, "海拉尔城堡镇"         },
+                { 0x0A, "格鲁德沙漠"       },
+                { 0x0B, "钓鱼池"        },
                 { 0x10, "森林神殿"       },
                 { 0x11, "鼓隆矿坑"         },
                 { 0x12, "湖底神殿"      },
-                { 0x13, "Arbiter's Grounds"   },
+                { 0x13, "裁决者圣地"   },
                 { 0x14, "雪顶废墟"      },
                 { 0x15, "时之神殿"      },
                 { 0x16, "天空之城"     },
-                { 0x17, "Palace of Twilight"  },
-                { 0x18, "Hyrule Castle"       },
-                { 0x19, "Caves"               },
-                { 0x1A, "Lake Hylia Long Cave"},
-                { 0x1B, "Grottos"             }
+                { 0x17, "暮光宫殿"  },
+                { 0x18, "海拉尔城堡"       },
+                { 0x19, "洞穴"               },
+                { 0x1A, "海利亚湖长洞穴"},
+                { 0x1B, "石窟"             }
             };
 
             if (m_selectedRegion.name == nullptr)
@@ -1666,7 +1666,7 @@ namespace dusk {
 
             genAreaFlagTable(m_selectedRegion.id, membit);
             
-            if (ImGui::TreeNode("Flag Matrix")) {
+            if (ImGui::TreeNode("标志矩阵")) {
                 genMembitFlags("##SaveSceneFlags", membit);
 
                 ImGui::TreePop();
@@ -1675,7 +1675,7 @@ namespace dusk {
             ImGui::TreePop();
         }
 
-        if (ImGui::TreeNode("Event Flags")) {
+        if (ImGui::TreeNode("事件标志")) {
             dSv_event_c& event = dComIfGs_getSaveData()->mEvent;
 
             static ImGuiTextFilter filter;
@@ -1688,10 +1688,10 @@ namespace dusk {
             {
                 ImGui::TableSetupScrollFreeze(0, 1);
                 constexpr int COLUMN_FLAG = 0, COLUMN_NAME = 1, COLUMN_LOC = 2, COLUMN_DESC = 3;
-                ImGui::TableSetupColumn("Flag");
+                ImGui::TableSetupColumn("标志");
                 ImGui::TableSetupColumn("名称");
                 ImGui::TableSetupColumn("位置");
-                ImGui::TableSetupColumn("Description");
+                ImGui::TableSetupColumn("描述");
                 ImGui::TableHeadersRow();
 
                 // if we're sorting by whether the flag is set or not, 
@@ -1799,7 +1799,7 @@ namespace dusk {
                 }
             }
 
-            if (ImGui::TreeNode("Event Matrix")) {
+            if (ImGui::TreeNode("事件矩阵")) {
                 for (int e = 0; e < 255; e++) {
                     ImGui::Text("%03d ", e);
                     ImGui::SameLine(80.0f);
@@ -1823,8 +1823,8 @@ namespace dusk {
 
     void ImGuiSaveEditor::drawMinigameTab() {
         dSv_MiniGame_c& minigame = dComIfGs_getSaveData()->getMiniGame();
-        InputScalarBE("STAR Game Time (Milliseconds)", ImGuiDataType_U32, &minigame.mHookGameTime);
-        InputScalarBE("Snowboard Race Time (Milliseconds)", ImGuiDataType_U32, &minigame.mRaceGameTime);
+        InputScalarBE("STAR 游戏时间（毫秒）", ImGuiDataType_U32, &minigame.mHookGameTime);
+        InputScalarBE("滑雪板比赛时间（毫秒）", ImGuiDataType_U32, &minigame.mRaceGameTime);
         InputScalarBE("弹果飞行得分", ImGuiDataType_U32, &minigame.mBalloonScore);
     }
 

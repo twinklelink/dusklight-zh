@@ -34,7 +34,7 @@ public:
                 push_toast({.type = "warning",
                     .title = "部分更新无法加入队列",
                     .content =
-                        fmt::format("{} skipped. {}", result.skipped, escape(result.error))});
+                        fmt::format("跳过 {} 个。{}", result.skipped, escape(result.error))});
             }
         });
         mAll = &all;
@@ -49,7 +49,7 @@ public:
     void update() override {
         const auto count = mods::updates::actionable_count();
         set_text_content(mStatus, mods::updates::status_text());
-        const auto label = count ? fmt::format("Update all ({}) · {}", count,
+        const auto label = count ? fmt::format("全部更新（{}）· {}", count,
                                        format_bytes(mods::updates::download_size())) :
                                    "全部更新";
         if (mAllLabel != label) {
@@ -129,7 +129,7 @@ public:
             if (entry->result.target->version != entry->result.latestVersion &&
                 !entry->result.blockers.empty())
             {
-                detail += fmt::format(" · Latest {}: {}", entry->result.latestVersion,
+                detail += fmt::format(" · 最新版本 {}：{}", entry->result.latestVersion,
                     entry->result.blockers.front());
             }
         }

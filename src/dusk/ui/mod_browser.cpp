@@ -182,7 +182,7 @@ public:
         auto* identity = append(body, "section");
         append_text_element(identity, "b", category);
         append_text_element(identity, "h2", mod.name);
-        append_text_element(identity, "small", fmt::format("by {}", mod.author.name));
+        append_text_element(identity, "small", fmt::format("作者：{}", mod.author.name));
         append_text_element(body, "p", snippet(mod.summary, 126));
         auto* meta = append(body, "footer");
         auto* downloads = append(meta, "stat");
@@ -395,7 +395,7 @@ private:
 
         auto* status = append(content, "catalog-detail-status");
         if (mError.empty()) {
-            append_status(status, fmt::format("Loading {}", mSummary.name),
+            append_status(status, fmt::format("正在加载 {}", mSummary.name),
                 "正在获取 mod 详情和图片...");
             return;
         }
@@ -463,7 +463,7 @@ public:
                 icon = "schedule";
                 label = "已排队";
                 if (const auto ahead = mods::queue::active_items_ahead(mRequest.id); ahead != 0) {
-                    caption = fmt::format("{} ahead · view downloads", ahead);
+                    caption = fmt::format("前方还有 {} 个 · 查看下载", ahead);
                 } else {
                     caption = "下一个 · 查看下载";
                 }
@@ -481,7 +481,7 @@ public:
                 break;
             case Retrying:
                 icon = "warning";
-                label = fmt::format("Retrying in {}s", queued->retrySeconds);
+                label = fmt::format("{} 秒后重试", queued->retrySeconds);
                 caption = "网络错误 · 正在自动重试";
                 break;
             case Verifying:
@@ -538,8 +538,8 @@ public:
                 mAction = Action::OpenManager;
                 icon = "check_circle";
                 label = "已安装";
-                caption = fmt::format("Installed · {} · {}", format_bytes(package_size()),
-                    local != nullptr && local->active ? "enabled" : "disabled");
+                caption = fmt::format("已安装 · {} · {}", format_bytes(package_size()),
+                    local != nullptr && local->active ? "已启用" : "已禁用");
                 state = "installed";
                 progress = 1.0f;
             } else {
@@ -742,7 +742,7 @@ DetailContent::DetailContent(
     append_text(title, detail.mod.name);
     append_text_element(title, "small", fmt::format("v{}", detail.mod.version));
     auto* author = append(detailHeading, "p");
-    append_text(author, fmt::format("by {} ", detail.mod.author.name));
+    append_text(author, fmt::format("作者：{} ", detail.mod.author.name));
     if (detail.mod.author.official) {
         append_text_element(author, "catalog-official-badge", "官方");
     }
@@ -841,8 +841,8 @@ DetailContent::DetailContent(
             append_text_element(row, "catalog-dependency-name", "暮光服务");
             append_text_element(row, "catalog-dependency-status",
                 dusklightProblems.empty() ?
-                    fmt::format("{} required · Available", requiredDusklight) :
-                    fmt::format("{} required", requiredDusklight));
+                    fmt::format("需要 {} · 可用", requiredDusklight) :
+                    fmt::format("需要 {}", requiredDusklight));
             for (const auto& problem : dusklightProblems) {
                 append_text_element(row, "catalog-dependency-status", problem);
             }
@@ -994,7 +994,7 @@ void ModBrowser::build_content(Rml::Element* content) {
     const uint64_t total = mPage ? mPage->pagination.total : 0;
     append_text_element(heading, "h1", categoryName);
     append_text_element(
-        heading, "small", fmt::format("{} mods · sorted by {}", total, sort_label(mQuery.sort)));
+        heading, "small", fmt::format("{} 个 mod · 按 {} 排序", total, sort_label(mQuery.sort)));
 
     Component* resultFocus = nullptr;
     Component* retryFocus = nullptr;
@@ -1038,7 +1038,7 @@ void ModBrowser::build_content(Rml::Element* content) {
                 });
             auto* label = append(paginationRoot, "catalog-pagination-label");
             append_text(label,
-                fmt::format("Page {} of {}", mPage->pagination.page, mPage->pagination.pageCount));
+                fmt::format("第 {} 页，共 {} 页", mPage->pagination.page, mPage->pagination.pageCount));
             pagination
                 .add_item<ControlledButton>(ControlledButton::Props{
                     .text = "下一个",

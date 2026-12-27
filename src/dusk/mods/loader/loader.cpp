@@ -319,8 +319,7 @@ void ModLoader::deactivate_mod(LoadedMod& mod) {
             log::write(mod.metadata.id, LOG_LEVEL_ERROR, "{} 抛出异常：{}", shutdownName,
                 exception.what());
         } catch (...) {
-            log::write(
-                mod.metadata.id, LOG_LEVEL_ERROR, "{} 抛出了未知异常", shutdownName);
+            log::write(mod.metadata.id, LOG_LEVEL_ERROR, "{} 抛出了未知异常", shutdownName);
         }
     }
     mod.initialized = false;
@@ -658,8 +657,7 @@ bool ModLoader::reload_bundle(LoadedMod& mod) {
     if (newInfo != mod.manifestInfo) {
         // The reload changes the mod's imports/exports; rebuild the dependency graph so edges,
         // init/tick/shutdown order and cascade sets reflect the new manifest.
-        log::write(mod.metadata.id, LOG_LEVEL_INFO,
-            "服务导入/导出发生变化，正在重建 mod 依赖图");
+        log::write(mod.metadata.id, LOG_LEVEL_INFO, "服务导入/导出发生变化，正在重建 mod 依赖图");
         mod.manifestInfo = std::move(newInfo);
         loader::sort_mods(m_mods);
     }

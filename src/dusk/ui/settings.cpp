@@ -289,7 +289,7 @@ void show_data_folder_error_modal(std::string_view message) {
         .actions =
             {
                 ModalAction{
-                    .label = "OK",
+                    .label = "确定",
                     .onPressed = dismiss,
                 },
             },

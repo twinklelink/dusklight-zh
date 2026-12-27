@@ -30,7 +30,7 @@ namespace dusk {
             return;
         }
 
-        if (ImGui::Begin("Heaps", &m_showHeapOverlay)) {
+        if (ImGui::Begin("堆", &m_showHeapOverlay)) {
             for (auto& x : OpenHeapWindows) {
                 x.second.Safe = false;
             }
@@ -67,15 +67,15 @@ namespace dusk {
     static void DrawTableCore() {
         ImGui::TableNextRow(ImGuiTableRowFlags_Headers);
         ImGui::TableNextColumn();
-        ImGui::TextUnformatted("Heap name");
+        ImGui::TextUnformatted("堆名称");
         ImGui::TableNextColumn();
-        ImGui::TextUnformatted("Use%");
+        ImGui::TextUnformatted("占用%");
         ImGui::TableNextColumn();
         ImGui::TextUnformatted("可用");
         ImGui::TableNextColumn();
-        ImGui::TextUnformatted("Total");
+        ImGui::TextUnformatted("总计");
         ImGui::TableNextColumn();
-        ImGui::TextUnformatted("Type");
+        ImGui::TextUnformatted("类型");
         ImGui::TableNextColumn();
 
         DrawHeap(reinterpret_cast<JKRHeap*>(JFWSystem::rootHeap));
@@ -120,7 +120,7 @@ namespace dusk {
             ImGui::TextUnformatted(heapName.value());
         } else {
             char unkNameBuf[32];
-            snprintf(unkNameBuf, sizeof(unkNameBuf), "Unknown (%p)", heap);
+            snprintf(unkNameBuf, sizeof(unkNameBuf), "未知（%p）", heap);
             ImGui::TextUnformatted(unkNameBuf);
         }
         if (indentSize != 0)
@@ -183,8 +183,8 @@ namespace dusk {
 
     void ShowHeapDetailed(JKRHeap* heap, OpenHeapData& data, bool& open) {
         char title[128];
-        const char* name = data.Safe ? heap->getName() : "INVALID";
-        snprintf(title, sizeof(title), "Heap %s##%p", name, static_cast<const void*>(heap));
+        const char* name = data.Safe ? heap->getName() : "无效";
+        snprintf(title, sizeof(title), "堆 %s##%p", name, static_cast<const void*>(heap));
 
         if (!ImGui::Begin(title, &open)) {
             ImGui::End();
@@ -192,19 +192,19 @@ namespace dusk {
         }
 
         if (!data.Safe) {
-            ImGui::TextUnformatted("Heap no longer exists");
+            ImGui::TextUnformatted("堆已不存在");
             ImGui::End();
             return;
         }
 
         heap->lock();
 
-        ImGui::Text("Name: %s", name);
+        ImGui::Text("名称：%s", name);
         const auto size = BytesToString(heap->getSize());
         const auto freeSize = BytesToString(heap->getFreeSize());
-        ImGui::Text("Size: %08X (%s), free: %08X (%s)", heap->getSize(), size.c_str(), heap->getFreeSize(), freeSize.c_str());
+        ImGui::Text("大小：%08X（%s），空闲：%08X（%s）", heap->getSize(), size.c_str(), heap->getFreeSize(), freeSize.c_str());
 
-        if (ImGui::Button("Check")) {
+        if (ImGui::Button("检查")) {
             data.HeapCheckFailed = !heap->check();
             data.HeapCheckRan = true;
         }
@@ -212,24 +212,24 @@ namespace dusk {
         if (data.HeapCheckFailed) {
             ImGui::SameLine();
             ImColor red = IM_COL32(0xFF, 0, 0, 0xFF);
-            ImGui::TextColored(red, "Heap check failed");
+            ImGui::TextColored(red, "堆检查失败");
         } else if (data.HeapCheckRan) {
             ImGui::SameLine();
             ImColor red = IM_COL32(0, 0xFF, 0, 0xFF);
-            ImGui::TextColored(red, "Heap check passed");
+            ImGui::TextColored(red, "堆检查通过");
         }
 
         if (heap->getHeapType() == 'EXPH') {
             auto expHeap = dynamic_cast<JKRExpHeap*>(heap);
 
-            ImGui::SeparatorText("Blocks");
+            ImGui::SeparatorText("块");
 
             if (ImGui::BeginTable("Blocks", 5, ImGuiTableFlags_RowBg | ImGuiTableFlags_Resizable)) {
                 ImGui::TableSetupColumn("开始", ImGuiTableColumnFlags_WidthFixed);
-                ImGui::TableSetupColumn("End", ImGuiTableColumnFlags_WidthFixed);
-                ImGui::TableSetupColumn("Size");
-                ImGui::TableSetupColumn("Allocated", ImGuiTableColumnFlags_WidthFixed, ImGui::CalcTextSize("Allocated").x);
-                ImGui::TableSetupColumn("IsValid", ImGuiTableColumnFlags_WidthFixed, ImGui::CalcTextSize("IsValid").x);
+                ImGui::TableSetupColumn("结束", ImGuiTableColumnFlags_WidthFixed);
+                ImGui::TableSetupColumn("大小");
+                ImGui::TableSetupColumn("已分配", ImGuiTableColumnFlags_WidthFixed, ImGui::CalcTextSize("已分配").x);
+                ImGui::TableSetupColumn("是否有效", ImGuiTableColumnFlags_WidthFixed, ImGui::CalcTextSize("是否有效").x);
                 ImGui::TableHeadersRow();
 
                 const auto blocks = FindAllHeapBlocks(expHeap);
@@ -255,9 +255,9 @@ namespace dusk {
                     auto sizeNice = BytesToString(block->getSize());
                     ImGui::Text("%08X (%s)", block->getSize(), sizeNice.c_str());
                     ImGui::TableNextColumn();
-                    ImGui::TextUnformatted(block.used ? "True" : "False");
+                    ImGui::TextUnformatted(block.used ? "是" : "否");
                     ImGui::TableNextColumn();
-                    ImGui::TextUnformatted(block->isValid() ? "True" : "False");
+                    ImGui::TextUnformatted(block->isValid() ? "是" : "否");
                     if (block->isValid() != block.used) {
                         ImGui::SameLine();
                         ImGui::TextUnformatted("(!!!)");

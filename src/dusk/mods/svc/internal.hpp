@@ -169,7 +169,7 @@ private:
             return index;
         }
         if (m_slots.size() > std::numeric_limits<uint32_t>::max()) {
-            throw std::length_error{"SlotMap handle space exhausted"};
+            throw std::length_error{"SlotMap 句柄空间已耗尽"};
         }
         const auto index = static_cast<uint32_t>(m_slots.size());
         m_slots.emplace_back();
@@ -229,7 +229,7 @@ ModResult guarded(ModContext* context, std::string_view operation, Fn&& fn) noex
             fmt::format("{}: {}", operation, exception.what()));
     } catch (...) {
         log::emit(log::Source::Mod, mod_id_from_context(context), LOG_LEVEL_ERROR,
-            fmt::format("{}: unknown exception", operation));
+            fmt::format("{}：未知异常", operation));
     }
     return MOD_ERROR;
 }
@@ -241,9 +241,9 @@ void guarded_callback(LoadedMod& mod, std::string_view operation, Fn&& fn) noexc
     try {
         fn();
     } catch (const std::exception& exception) {
-        fail_mod(mod, MOD_ERROR, fmt::format("exception in {}: {}", operation, exception.what()));
+        fail_mod(mod, MOD_ERROR, fmt::format("{} 中发生异常：{}", operation, exception.what()));
     } catch (...) {
-        fail_mod(mod, MOD_ERROR, fmt::format("unknown exception in {}", operation));
+        fail_mod(mod, MOD_ERROR, fmt::format("{} 中发生未知异常", operation));
     }
 }
 

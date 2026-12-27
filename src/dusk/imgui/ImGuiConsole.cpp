@@ -115,23 +115,23 @@ namespace dusk {
     bool ShowCornerContextMenu(int& corner, int avoidCorner) {
         bool result = false;
         if (ImGui::BeginPopupContextWindow()) {
-            if (ImGui::MenuItem("Custom", nullptr, corner == -1)) {
+            if (ImGui::MenuItem("自定义", nullptr, corner == -1)) {
                 corner = -1;
                 result = true;
             }
-            if (ImGui::MenuItem("Top-left", nullptr, corner == 0, avoidCorner != 0)) {
+            if (ImGui::MenuItem("左上", nullptr, corner == 0, avoidCorner != 0)) {
                 corner = 0;
                 result = true;
             }
-            if (ImGui::MenuItem("Top-right", nullptr, corner == 1, avoidCorner != 1)) {
+            if (ImGui::MenuItem("右上", nullptr, corner == 1, avoidCorner != 1)) {
                 corner = 1;
                 result = true;
             }
-            if (ImGui::MenuItem("Bottom-left", nullptr, corner == 2, avoidCorner != 2)) {
+            if (ImGui::MenuItem("左下", nullptr, corner == 2, avoidCorner != 2)) {
                 corner = 2;
                 result = true;
             }
-            if (ImGui::MenuItem("Bottom-right", nullptr, corner == 3, avoidCorner != 3)) {
+            if (ImGui::MenuItem("右下", nullptr, corner == 3, avoidCorner != 3)) {
                 corner = 3;
                 result = true;
             }
@@ -315,7 +315,7 @@ namespace dusk {
             ImGui::SetNextWindowSize(ImVec2(io.DisplaySize.x, io.DisplaySize.y));
             ImGui::SetNextWindowPos(ImVec2(0, 0));
             ImGui::SetNextWindowBgAlpha(0.65f);
-            ImGui::Begin("Pre Launch Window", nullptr,
+            ImGui::Begin("启动前窗口", nullptr,
                 ImGuiWindowFlags_NoDecoration | ImGuiWindowFlags_NoResize |
                     ImGuiWindowFlags_NoSavedSettings | ImGuiWindowFlags_NoFocusOnAppearing |
                     ImGuiWindowFlags_NoBringToFrontOnFocus);
@@ -333,11 +333,11 @@ namespace dusk {
                 ImGui::PopFont();
             }
             ImGui::PushFont(ImGuiEngine::fontLarge);
-            ImGuiTextCenter("Failed to initialize any graphics backend.");
-            ImGuiTextCenter("\n暮光 requires at least Vulkan 1.1 or Direct3D 12.");
-            ImGuiTextCenter("\nTry updating your operating system and GPU drivers.");
+            ImGuiTextCenter("无法初始化任何图形后端。");
+            ImGuiTextCenter("\n暮光至少需要支持 Vulkan 1.1 或 Direct3D 12。");
+            ImGuiTextCenter("\n请尝试更新操作系统和 GPU 驱动。");
             const auto& style = ImGui::GetStyle();
-            const auto retrySize = ImGui::CalcTextSize("Retry (Auto backend)");
+            const auto retrySize = ImGui::CalcTextSize("重试（自动后端）");
             const auto quitSize = ImGui::CalcTextSize("退出");
             float buttonsWidth = quitSize.x + style.FramePadding.x * 2.0f;
             if constexpr (SupportsProcessRestart) {
@@ -351,7 +351,7 @@ namespace dusk {
             ImGui::SetCursorPosX(
                 ImMax(style.WindowPadding.x, (ImGui::GetWindowSize().x - buttonsWidth) * 0.5f));
             if constexpr (SupportsProcessRestart) {
-                if (ImGui::Button("Retry (Auto backend)")) {
+                if (ImGui::Button("重试（自动后端）")) {
                     getSettings().backend.graphicsBackend.setValue("auto");
                     config::save();
                     RestartRequested = true;

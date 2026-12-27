@@ -45,10 +45,10 @@ std::vector<DropPackage> prepare_packages(std::vector<DropPackage> packages) {
                 package.status = "已安装更新的版本";
             } else if (mods::compare_package_versions(
                            package.metadata.version, installed->metadata.version) == 0) {
-                package.status = fmt::format("Reinstall {}", package.metadata.version);
+                package.status = fmt::format("重新安装 {}", package.metadata.version);
                 package.valid = true;
             } else {
-                package.status = fmt::format("Update from {}", installed->metadata.version);
+                package.status = fmt::format("从 {} 更新", installed->metadata.version);
                 package.valid = true;
             }
         } else {
@@ -78,7 +78,7 @@ std::vector<DropPackage> inspect_drop_packages(
         } else if (!mods::inspect_mod_bundle(
                        path, package.metadata, package.error, &package.hasNative))
         {
-            package.error = fmt::format("Invalid package: {}", package.error);
+            package.error = fmt::format("包无效：{}", package.error);
         }
         packages.push_back(std::move(package));
         context.report_progress(packages.size(), paths.size());
@@ -101,7 +101,7 @@ DropInstallModal::DropInstallModal(std::vector<DropPackage> packages, PreparedTa
                       .isDisabled = {},
                   },
                   ModalAction{
-                      .label = fmt::format("Install {}", valid_count(packages)),
+                      .label = fmt::format("安装 {}", valid_count(packages)),
                       .onPressed = [this](Modal&) { install(); },
                       .isDisabled = [this] { return valid_count(mPackages) == 0; },
                   },

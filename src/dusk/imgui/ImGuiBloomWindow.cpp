@@ -80,12 +80,12 @@ void DrawBloomWindow(bool& open) {
     }
 
     bool copyCurrent = false;
-    if (ImGui::Checkbox("Override", &s_bloomOverride.enabled) && s_bloomOverride.enabled) {
+    if (ImGui::Checkbox("覆盖", &s_bloomOverride.enabled) && s_bloomOverride.enabled) {
         copyCurrent = true;
     }
 
     ImGui::SameLine();
-    if (ImGui::Button("Sync with current")) {
+    if (ImGui::Button("与当前同步")) {
         copyCurrent = true;
     }
 
@@ -93,30 +93,30 @@ void DrawBloomWindow(bool& open) {
         SyncFromCurrentBloom();
     }
 
-    ImGui::SeparatorText("Values");
-    ImGui::Checkbox("Enabled", &s_bloomOverride.bloomEnabled);
-    ImGui::SliderInt("Mode", &s_bloomOverride.mode, 0, 1);
-    ImGui::SliderInt("Threshold", &s_bloomOverride.point, 0, 255);
-    ImGui::SliderInt("Blur Size", &s_bloomOverride.blureSize, 0, 255);
-    ImGui::SliderInt("Blur Ratio", &s_bloomOverride.blureRatio, 0, 255);
-    DrawColorEdit("Blend Color", s_bloomOverride.blendColor);
-    DrawColorEdit("Mono Color", s_bloomOverride.monoColor);
+    ImGui::SeparatorText("数值");
+    ImGui::Checkbox("启用", &s_bloomOverride.bloomEnabled);
+    ImGui::SliderInt("模式", &s_bloomOverride.mode, 0, 1);
+    ImGui::SliderInt("阈值", &s_bloomOverride.point, 0, 255);
+    ImGui::SliderInt("模糊大小", &s_bloomOverride.blureSize, 0, 255);
+    ImGui::SliderInt("模糊比例", &s_bloomOverride.blureRatio, 0, 255);
+    DrawColorEdit("混合颜色", s_bloomOverride.blendColor);
+    DrawColorEdit("单色", s_bloomOverride.monoColor);
 
     ApplyBloomOverride();
 
-    ImGui::SeparatorText("Current");
+    ImGui::SeparatorText("当前");
     mDoGph_gInf_c::bloom_c* bloom = mDoGph_gInf_c::getBloom();
     GXColor blendColor = *bloom->getBlendColor();
     GXColor monoColor = *bloom->getMonoColor();
-    ImGui::Text("Enabled: %d", bloom->getEnable());
-    ImGui::Text("Mode: %d", bloom->mMode);
-    ImGui::Text("Threshold: %u", static_cast<unsigned>(bloom->getPoint()));
-    ImGui::Text("Blur Size: %u", static_cast<unsigned>(bloom->getBlureSize()));
-    ImGui::Text("Blur Ratio: %u", static_cast<unsigned>(bloom->getBlureRatio()));
-    ImGui::Text("Blend RGBA: %u, %u, %u, %u", static_cast<unsigned>(blendColor.r),
+    ImGui::Text("启用：%d", bloom->getEnable());
+    ImGui::Text("模式：%d", bloom->mMode);
+    ImGui::Text("阈值：%u", static_cast<unsigned>(bloom->getPoint()));
+    ImGui::Text("模糊大小：%u", static_cast<unsigned>(bloom->getBlureSize()));
+    ImGui::Text("模糊比例：%u", static_cast<unsigned>(bloom->getBlureRatio()));
+    ImGui::Text("混合 RGBA：%u, %u, %u, %u", static_cast<unsigned>(blendColor.r),
                 static_cast<unsigned>(blendColor.g), static_cast<unsigned>(blendColor.b),
                 static_cast<unsigned>(blendColor.a));
-    ImGui::Text("Mono RGBA: %u, %u, %u, %u", static_cast<unsigned>(monoColor.r),
+    ImGui::Text("单色 RGBA：%u, %u, %u, %u", static_cast<unsigned>(monoColor.r),
                 static_cast<unsigned>(monoColor.g), static_cast<unsigned>(monoColor.b),
                 static_cast<unsigned>(monoColor.a));
     ImGui::End();

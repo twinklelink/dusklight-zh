@@ -425,7 +425,7 @@ std::vector<ContextMenu::Item> ModsWindow::mod_actions(
                                 .title = "无法打开文件夹",
                                 .bodyText =
                                     "无法在文件管理器中打开 mod 文件夹。",
-                                .actions = {{"OK", [](Modal& modal) { modal.pop(); }, {}}},
+                                .actions = {{"确定", [](Modal& modal) { modal.pop(); }, {}}},
                             }));
                         }
                         break;
@@ -520,7 +520,7 @@ void ModsWindow::build_detail(Pane& pane, mods::LoadedMod& mod) {
         append_text(badge, "网络");
     }
     auto* author = append(pane.root(), "small");
-    append_text(author, fmt::format("by {}\u00a0·\u00a0", mod.metadata.author));
+    append_text(author, fmt::format("作者：{}\u00a0·\u00a0", mod.metadata.author));
     const auto status = mod_status(mod);
     auto* badge = append(author, "status-badge");
     if (status.badgeClass[0] != '\0') {
@@ -581,12 +581,12 @@ void ModsWindow::confirm_uninstall(const mods::LoadedMod& mod) {
         dependents.push_back(edge.mod->metadata.name);
     }
     if (!dependents.empty()) {
-        body = fmt::format("{} Required dependents: {}.", body, fmt::join(dependents, ", "));
+        body = fmt::format("{} 必需依赖：{}。", body, fmt::join(dependents, ", "));
     }
 
     push(std::make_unique<Modal>(Modal::Props{
-        .title = mod.hasBundledCopy ? fmt::format("Revert {}?", mod.metadata.name) :
-                                      fmt::format("Uninstall {}?", mod.metadata.name),
+        .title = mod.hasBundledCopy ? fmt::format("移除更新 {}？", mod.metadata.name) :
+                                      fmt::format("卸载 {}？", mod.metadata.name),
         .bodyText = std::move(body),
         .actions =
             {

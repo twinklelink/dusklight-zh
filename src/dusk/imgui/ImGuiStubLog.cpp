@@ -40,12 +40,12 @@ namespace dusk {
             return;
         }
 
-        if (ImGui::Begin("Stub log", &m_showStubLog)) {
-            ImGui::Checkbox("Redirect stub log", &StubLogEnabled);
+        if (ImGui::Begin("Stub 日志", &m_showStubLog)) {
+            ImGui::Checkbox("重定向 Stub 日志", &StubLogEnabled);
             ImGui::SameLine();
             ImGui::Checkbox("暂停", &StubLogPaused);
 
-            ImGui::Text("Line count (this frame): %zu", LineOffsets.size());
+            ImGui::Text("行数（本帧）：%zu", LineOffsets.size());
 
             ImGui::Separator();
 

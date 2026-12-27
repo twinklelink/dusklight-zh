@@ -58,14 +58,14 @@ static void DisplayDspChannel(int i) {
             lastResetCounts[i] = resetCount;
             color = IM_COL32(0, 0xFF, 0, 0xFF);
         }
-        ImGui::TextColored(color, "Update count: %d, reset count: %ud", jasChannel.mUpdateCounter, resetCount);
-        ImGui::TextUnformatted(channel.mLoopFlag ? "Loop: true" : "Loop: false");
+        ImGui::TextColored(color, "更新计数：%d，重置计数：%ud", jasChannel.mUpdateCounter, resetCount);
+        ImGui::TextUnformatted(channel.mLoopFlag ? "循环：是" : "循环：否");
         ImGui::SameLine();
-        ImGui::Text("Priority: %hd", jasChannel.mPriority);
-        ImGui::Text("Format: %02X/%02X", channel.mSamplesPerBlock, channel.mBytesPerBlock);
-        ImGui::Text("Position: %08X/%08X", channel.mSamplePosition, channel.mEndSample);
+        ImGui::Text("优先级：%hd", jasChannel.mPriority);
+        ImGui::Text("格式：%02X/%02X", channel.mSamplesPerBlock, channel.mBytesPerBlock);
+        ImGui::Text("位置：%08X/%08X", channel.mSamplePosition, channel.mEndSample);
         ImGui::SameLine();
-        ImGui::Text("Memory: %08X/%08X", channel.mWaveAramAddress, channel.mAramStreamPosition);
+        ImGui::Text("内存：%08X/%08X", channel.mWaveAramAddress, channel.mAramStreamPosition);
 
         if (channel.mAutoMixerBeenSet) {
             auto pan = (channel.mAutoMixerPanDolby >> 8) / 127.5f;
@@ -76,11 +76,11 @@ static void DisplayDspChannel(int i) {
             DrawDirectionGauge(pan, dolby);
             ImGui::SameLine();
             ImGui::Text(
-                "pan: %.2f  dolby: %.2f\nfx: %.2f  vol: %.2f  pitch: %.2f",
+                "声像：%.2f  杜比：%.2f\n特效：%.2f  音量：%.2f  音高：%.2f",
                 pan, dolby, fxMix, volume, pitch);
         } else {
             ImGui::Text(
-                "Bus connect: %04X(%.2f),%04X(%.2f),%04X(%.2f),%04X(%.2f),%04X(%.2f),%04X(%.2f)",
+                "总线连接：%04X(%.2f),%04X(%.2f),%04X(%.2f),%04X(%.2f),%04X(%.2f),%04X(%.2f)",
                 channel.mOutputChannels[0].mBusConnect,
                 VolumeFromU16(channel.mOutputChannels[0].mTargetVolume),
                 channel.mOutputChannels[1].mBusConnect,
@@ -125,9 +125,9 @@ static void ShowAllDspChannels() {
         }
     }
 
-    ImGui::Text("Active channels: %d", activeChannels);
-    ImGui::Checkbox("Dump channels to disk", &dusk::audio::DumpAudio);
-    ImGui::Checkbox("Sort by update count", &sortUpdateCount);
+    ImGui::Text("活动声道数：%d", activeChannels);
+    ImGui::Checkbox("将声道转储到磁盘", &dusk::audio::DumpAudio);
+    ImGui::Checkbox("按更新计数排序", &sortUpdateCount);
 
     if (sortUpdateCount) {
         SortChannelsByUpdateCount();
@@ -158,13 +158,13 @@ static void ShowAllTracks() {
             ImGui::Checkbox("已暂停", &paused);
             track.mFlags.pause = paused;
             bool muted = track.mFlags.mute;
-            ImGui::Checkbox("Muted", &muted);
+            ImGui::Checkbox("已静音", &muted);
             track.mFlags.mute = muted;
 
             for (int i = 0; i < JASTrack::MAX_CHILDREN; i++) {
                 const auto child = track.getChild(i);
                 if (child != nullptr) {
-                    ImGui::Text("child: [%p]", child);
+                    ImGui::Text("子项：[%p]", child);
                 }
             }
         }
@@ -202,19 +202,19 @@ static void ShowAllJAISes() {
         snprintf(buf, sizeof(buf), "%i", i);
 
         if (ImGui::BeginChild(buf, ImVec2(), ImGuiChildFlags_Border | ImGuiChildFlags_AutoResizeY)) {
-            ImGui::Text("Category: %i", i);
-            if (ImGui::Button("Pause All")) {
+            ImGui::Text("分类：%i", i);
+            if (ImGui::Button("全部暂停")) {
                 category->pause(true);
             }
             ImGui::SameLine();
-            if (ImGui::Button("Resume All")) {
+            if (ImGui::Button("全部恢复")) {
                 category->pause(false);
             }
 
             for (auto seLink = category->getSeList()->getFirst(); seLink != nullptr; seLink = seLink->getNext()) {
                 const auto se = seLink->getObject();
                 ImGui::Text("[%p]", se);
-                ImGui::Text(se->status_.field_0x0.flags.paused ? "已暂停" : "Not paused");
+                ImGui::Text(se->status_.field_0x0.flags.paused ? "已暂停" : "未暂停");
             }
         }
 
@@ -240,7 +240,7 @@ static void ShowSeqTracks(JAISeq& seq) {
 
             int trackIdx = group * 16 + j;
             char label[64];
-            snprintf(label, sizeof(label), "Track %d (bank %hu, prog %hu)##%p",
+            snprintf(label, sizeof(label), "音轨 %d（库 %hu，程序 %hu）##%p",
                 trackIdx, track->getBankNumber(), track->getProgNumber(), track);
             bool muted = track->mFlags.mute;
             if (ImGui::Checkbox(label, &muted)) {
@@ -257,11 +257,11 @@ static void ShowAllJAISeqs() {
         mgr.pause(true);
     }
     ImGui::SameLine();
-    if (ImGui::Button("Unpause")) {
+    if (ImGui::Button("取消暂停")) {
         mgr.pause(false);
     }
 
-    ImGui::Text("Active sequences: %d", mgr.getNumActiveSeqs());
+    ImGui::Text("活动序列数：%d", mgr.getNumActiveSeqs());
 
     auto* seqList = mgr.getSeqList();
     for (auto* link = seqList->getFirst(); link != nullptr; link = link->getNext()) {
@@ -274,7 +274,7 @@ static void ShowAllJAISeqs() {
         snprintf(buf, sizeof(buf), "%p", seq);
 
         if (ImGui::BeginChild(buf, ImVec2(), ImGuiChildFlags_Border | ImGuiChildFlags_AutoResizeY)) {
-            ImGui::Text("Seq [%p]", seq);
+            ImGui::Text("序列 [%p]", seq);
             ShowSeqTracks(*seq);
         }
 
@@ -286,8 +286,8 @@ static void ShowSeqDataBlock(JAUSeqDataBlock const& block) {
     char buf[64];
     SAFE_SPRINTF(buf, "%p", &block);
     if (ImGui::BeginChild(buf, ImVec2(), ImGuiChildFlags_Border | ImGuiChildFlags_AutoResizeY)) {
-        ImGui::Text("Sound: %08X", block.field_0x10.id_.composite_.host());
-        ImGui::Text("Region: %p %08X", block.region.addr, block.region.size);
+        ImGui::Text("声音：%08X", block.field_0x10.id_.composite_.host());
+        ImGui::Text("区域：%p %08X", block.region.addr, block.region.size);
     }
 
     ImGui::EndChild();
@@ -297,17 +297,17 @@ static void ShowSeqDataBlocks() {
     auto const& heap = *JAUSectionHeap::getInstance();
     auto const& blocks = heap.sectionHeapData_.seqDataBlocks;
 
-    ImGui::Text("Loaded:");
+    ImGui::Text("已加载：");
     for (auto link = blocks.mLoadedBlocks.getFirst(); link != nullptr; link = link->getNext()) {
         ShowSeqDataBlock(*link->getObject());
     }
 
-    ImGui::Text("Loading:");
+    ImGui::Text("加载中：");
     for (auto link = blocks.field_0xc.getFirst(); link != nullptr; link = link->getNext()) {
         ShowSeqDataBlock(*link->getObject());
     }
 
-    ImGui::Text("Free:");
+    ImGui::Text("空闲：");
     for (auto link = blocks.mFreeBlocks.getFirst(); link != nullptr; link = link->getNext()) {
         ShowSeqDataBlock(*link->getObject());
     }
@@ -320,7 +320,7 @@ void dusk::ImGuiMenuTools::ShowAudioDebug() {
         return;
     }
 
-    if (!ImGui::Begin("Audio Debug", &m_showAudioDebug)) {
+    if (!ImGui::Begin("音频调试", &m_showAudioDebug)) {
         ImGui::End();
         return;
     }
@@ -329,7 +329,7 @@ void dusk::ImGuiMenuTools::ShowAudioDebug() {
         JASCriticalSection cs;
 
         if (ImGui::BeginTabBar("Tabs")) {
-            if (ImGui::BeginTabItem("DSP channels")) {
+            if (ImGui::BeginTabItem("DSP 声道")) {
                 ShowAllDspChannels();
                 ImGui::EndTabItem();
             }
