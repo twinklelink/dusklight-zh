@@ -109,8 +109,8 @@ void dMenu_Calibration_c::step1_wait_move() {
 }
 
 void dMenu_Calibration_c::step1_move_init() {
-    setAButtonString(1032);  // "下一个"
-    setBButtonString(1377);  // "取消"
+    setAButtonString(1032);  // "Next"
+    setBButtonString(1377);  // "Cancel"
 }
 
 void dMenu_Calibration_c::step1_move_move() {
@@ -175,8 +175,8 @@ void dMenu_Calibration_c::step2_wait_move() {
 }
 
 void dMenu_Calibration_c::step2_move_init() {
-    setAButtonString(1032);  // "下一个"
-    setBButtonString(1017);  // "返回"
+    setAButtonString(1032);  // "Next"
+    setBButtonString(1017);  // "Back"
 }
 
 void dMenu_Calibration_c::step2_move_move() {
@@ -229,7 +229,7 @@ void dMenu_Calibration_c::step3_wait_move() {
 
 void dMenu_Calibration_c::step3_move_init() {
     setAButtonString(1378);  // "End"
-    setBButtonString(1017);  // "返回"
+    setBButtonString(1017);  // "Back"
 }
 
 void dMenu_Calibration_c::step3_move_move() {

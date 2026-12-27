@@ -12,8 +12,8 @@
 #include "d/actor/d_a_myna.h"
 
 static DUSK_CONSTEXPR char DUSK_CONST* l_resFileName[] = {
-    "总是",
-    "总是",
+    "Always",
+    "Always",
     "Pumpkin",
 };
 

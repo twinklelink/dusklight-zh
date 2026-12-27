@@ -523,7 +523,7 @@ void daGpTaru_c::breakEffSet() {
     cXyz pos(current.pos);
     cXyz size(0.75f, 0.75f, 0.75f);
 
-    J3DModelData* kibako_bmd = (J3DModelData*)dComIfG_getObjectRes("总是", "BreakWoodBox.bmd");
+    J3DModelData* kibako_bmd = (J3DModelData*)dComIfG_getObjectRes("Always", "BreakWoodBox.bmd");
     JUT_ASSERT(1259, kibako_bmd != NULL);
 
     JPABaseEmitter* emt_p = dComIfGp_particle_set(dPa_RM(ID_ZF_S_M_EXBARREL00BOARD), &pos, NULL, NULL, 0xFF, &dPa_modelEcallBack::getEcallback(), fopAcM_GetRoomNo(this), NULL, NULL, &size);

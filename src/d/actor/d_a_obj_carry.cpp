@@ -3703,8 +3703,8 @@ bool daObjCarry_c::cc_damage_proc_Lv8Ball() {
 }
 
 void daObjCarry_c::eff_break_tuboBmd(u16 param_0, cXyz param_1) {
-    J3DModelData* tubo_bmd = (J3DModelData*)dComIfG_getObjectRes("总是", 0x20);
-    J3DAnmTexPattern* tubo_btp = (J3DAnmTexPattern*)dComIfG_getObjectRes("总是", 0x42);
+    J3DModelData* tubo_bmd = (J3DModelData*)dComIfG_getObjectRes("Always", 0x20);
+    J3DAnmTexPattern* tubo_btp = (J3DAnmTexPattern*)dComIfG_getObjectRes("Always", 0x42);
     
     JUT_ASSERT(6963, tubo_bmd != NULL);
     JUT_ASSERT(6964, tubo_btp != NULL);
@@ -3719,7 +3719,7 @@ void daObjCarry_c::eff_break_tuboBmd(u16 param_0, cXyz param_1) {
 void daObjCarry_c::eff_break_kibakoBmd(cXyz i_size) {
     cXyz pos(current.pos);
 
-    J3DModelData* kibako_bmd = (J3DModelData*)dComIfG_getObjectRes("总是", "BreakWoodBox.bmd");
+    J3DModelData* kibako_bmd = (J3DModelData*)dComIfG_getObjectRes("Always", "BreakWoodBox.bmd");
     JUT_ASSERT(7005, kibako_bmd != NULL);
     
     JPABaseEmitter* emitter = dComIfGp_particle_set(0x82AF, &pos, NULL, NULL, 0xFF, &dPa_modelEcallBack::getEcallback(), fopAcM_GetRoomNo(this), NULL, NULL, &i_size);
@@ -3769,8 +3769,8 @@ void daObjCarry_c::eff_break_bokkuri() {
     cXyz pos(current.pos);
     pos.y += 50.0f;
 
-    J3DModelData* tubo_bmd = (J3DModelData*)dComIfG_getObjectRes("总是", 0x20);
-    J3DAnmTexPattern* tubo_btp = (J3DAnmTexPattern*)dComIfG_getObjectRes("总是", 0x42);
+    J3DModelData* tubo_bmd = (J3DModelData*)dComIfG_getObjectRes("Always", 0x20);
+    J3DAnmTexPattern* tubo_btp = (J3DAnmTexPattern*)dComIfG_getObjectRes("Always", 0x42);
     
     JUT_ASSERT(7108, tubo_bmd != NULL);
     JUT_ASSERT(7109, tubo_btp != NULL);

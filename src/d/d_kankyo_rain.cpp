@@ -539,8 +539,8 @@ void dKyr_sun_move() {
 
 void dKyr_rain_init() {
     camera_class* camera = (camera_class*)dComIfGp_getCamera(0);
-    g_env_light.mpRainPacket->mpTex = (u8*)dComIfG_getObjectRes("总是", 0x4a);
-    g_env_light.mpRainPacket->mpTex2 = (u8*)dComIfG_getObjectRes("总是", 0x57);
+    g_env_light.mpRainPacket->mpTex = (u8*)dComIfG_getObjectRes("Always", 0x4a);
+    g_env_light.mpRainPacket->mpTex2 = (u8*)dComIfG_getObjectRes("Always", 0x57);
     g_env_light.mpRainPacket->mCamEyePos = camera->view.lookat.eye;
     g_env_light.mpRainPacket->mCamCenterPos = camera->view.lookat.center;
     g_env_light.mpRainPacket->mCenterDeltaMul = 0.0f;
@@ -1374,7 +1374,7 @@ void dKyr_snow_init() {
         return;
     }
 
-    g_env_light.mpSnowPacket->mpTex = (u8*)dComIfG_getObjectRes("总是", 0x56);
+    g_env_light.mpSnowPacket->mpTex = (u8*)dComIfG_getObjectRes("Always", 0x56);
 
     for (int i = 0; i < 500; i++) {
         g_env_light.mpSnowPacket->mSnowEff[i].mStatus = 0;
@@ -1685,7 +1685,7 @@ void dKyr_star_init() {
         return;
     }
 
-    g_env_light.mpStarPacket->mpTex = (u8*)dComIfG_getObjectRes("总是", 0x4a);
+    g_env_light.mpStarPacket->mpTex = (u8*)dComIfG_getObjectRes("Always", 0x4a);
     g_env_light.mpStarPacket->mEffect[0].field_0x28 = 1.0f;
     g_env_light.mpStarPacket->mEffectNum = 0;
 }
@@ -5933,7 +5933,7 @@ void dKyr_odour_draw(Mtx drawMtx, u8** tex) {
 
 void dKyr_mud_init() {
     dScnKy_env_light_c* envlight = dKy_getEnvlight();
-    envlight->mpMudPacket->mpMoyaRes = (u8*)dComIfG_getObjectRes("总是", 0x53);
+    envlight->mpMudPacket->mpMoyaRes = (u8*)dComIfG_getObjectRes("Always", 0x53);
 
     for (int i = 0; i < 100; i++) {
         envlight->mpMudPacket->mEffect[i].mStatus = 0;
@@ -6294,11 +6294,11 @@ void dKyr_mud_draw(Mtx drawMtx, u8** tex) {
 
 void dKyr_evil_init() {
     if (g_env_light.mpEvilPacket != NULL) {
-        g_env_light.mpEvilPacket->mpMoyaRes = (u8*)dComIfG_getObjectRes("总是", 0x53);
+        g_env_light.mpEvilPacket->mpMoyaRes = (u8*)dComIfG_getObjectRes("Always", 0x53);
         g_env_light.mpEvilPacket->mpKumoLightRes = (u8*)dComIfG_getStageRes("F_kumolight_01.bti");
 
         if (g_env_light.mpEvilPacket->mpKumoLightRes == NULL) {
-            g_env_light.mpEvilPacket->mpKumoLightRes = (u8*)dComIfG_getObjectRes("总是", 0x53);
+            g_env_light.mpEvilPacket->mpKumoLightRes = (u8*)dComIfG_getObjectRes("Always", 0x53);
         }
 
         for (int i = 0; i < 2000; i++) {

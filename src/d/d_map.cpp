@@ -1178,7 +1178,7 @@ dMap_c::dMap_c(int width, int height, int param_2, int param_3) {
     }
 #endif
 
-    m_res_src = (dMap_prm_res_s*)dComIfG_getObjectRes("总是", 0x45);
+    m_res_src = (dMap_prm_res_s*)dComIfG_getObjectRes("Always", 0x45);
 
 #if DEBUG
     cLib_memCpy(&dMap_HIO_prm_res_dst_s::m_other, &dMap_HIO_prm_res_src_s::m_other, 0x2f0);

@@ -681,14 +681,14 @@ bool daNPC_TK_c::executePerchDemo(int param_0) {
 void daNPC_TK_c::executePerch() {
     static DUSK_CONSTEXPR char DUSK_CONST* action_table[4] = {
         "Wait",
-        "圈",
+        "Circle",
         "Nearly",
         "Land",
     };
 
     static DUSK_CONSTEXPR char DUSK_CONST* action_table_w[2] = {
         "Wait",
-        "圈",
+        "Circle",
     };
 
     int staffId = dComIfGp_evmng_getMyStaffId("NPC_TK", 0, 0);

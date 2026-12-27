@@ -1185,7 +1185,7 @@ static void dungeonlight_init() {
 }
 
 static void undwater_init() {
-    J3DModelData* modelData2 = (J3DModelData*)dComIfG_getObjectRes("总是", 0x1D);
+    J3DModelData* modelData2 = (J3DModelData*)dComIfG_getObjectRes("Always", 0x1D);
     JUT_ASSERT(1867, modelData2 != NULL);
 
     g_env_light.undwater_ef_heap = mDoExt_createSolidHeapFromGameToCurrent(HEAP_SIZE(0x600, 0xC00), 0x20);
@@ -1198,7 +1198,7 @@ static void undwater_init() {
             g_env_light.undwater_btk = JKR_NEW mDoExt_btkAnm();
 
             if (g_env_light.undwater_btk != NULL) {
-                if (!g_env_light.undwater_btk->init(modelData2, (J3DAnmTextureSRTKey*)dComIfG_getObjectRes("总是", 0x3C), TRUE,
+                if (!g_env_light.undwater_btk->init(modelData2, (J3DAnmTextureSRTKey*)dComIfG_getObjectRes("Always", 0x3C), TRUE,
                                                     J3DFrameCtrl::EMode_LOOP, 1.0f, 0, -1))
                 {
                     JUT_ASSERT(1898, FALSE);
@@ -11647,7 +11647,7 @@ void dKy_bg_MAxx_proc(void* bg_model_p) {
                 }
             }
 
-            if (memcmp(&mat_name[3], "彩虹", 7) == 0) {
+            if (memcmp(&mat_name[3], "Rainbow", 7) == 0) {
                 f32 time = g_env_light.getDaytime();
                 f32 temp_f29;
                 f32 temp_f31;

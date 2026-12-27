@@ -242,7 +242,7 @@ static int dEvDt_Next_Stage(int i_staffId, int i_wipe) {
         }
     }
 
-    sdata = dComIfGp_evmng_getMyStringP(i_staffId, "关卡");
+    sdata = dComIfGp_evmng_getMyStringP(i_staffId, "Stage");
     if (sdata != NULL) {
         stage = sdata;
     }
@@ -257,7 +257,7 @@ static int dEvDt_Next_Stage(int i_staffId, int i_wipe) {
         room = (s8)*idata;
     }
 
-    idata = dComIfGp_evmng_getMyIntegerP(i_staffId, "层");
+    idata = dComIfGp_evmng_getMyIntegerP(i_staffId, "Layer");
     if (idata != NULL) {
         layer = *idata;
     }
@@ -277,7 +277,7 @@ static int dEvDt_Next_Stage(int i_staffId, int i_wipe) {
         speed = *fdata;
     }
 
-    fdata = dComIfGp_evmng_getMyFloatP(i_staffId, "时");
+    fdata = dComIfGp_evmng_getMyFloatP(i_staffId, "Hour");
     if (fdata != NULL) {
         hour = *fdata;
         do_set_nexttime = true;
@@ -509,7 +509,7 @@ void dEvDtStaff_c::specialProcLight() {
     if (dComIfGp_evmng_getIsAddvance(staffId)) {
         switch (*(int*)nowCutName) {
         case 'CHAN':
-            fdata = dComIfGp_evmng_getMyFloatP(staffId, "时");
+            fdata = dComIfGp_evmng_getMyFloatP(staffId, "Hour");
             if (fdata != NULL) {
                 dKy_instant_timechg(*fdata * 15.0f);
             }
@@ -523,7 +523,7 @@ void dEvDtStaff_c::specialProcLight() {
             }
             break;
         case 'ADD_':
-            fdata = dComIfGp_evmng_getMyFloatP(staffId, "时");
+            fdata = dComIfGp_evmng_getMyFloatP(staffId, "Hour");
             if (fdata != NULL) {
                 time = dComIfGs_getTime() * (1.0f / 15.0f);
                 time += *fdata;
@@ -615,7 +615,7 @@ void dEvDtStaff_c::specialProcMessage() {
             if (idata != NULL && *idata != 0) {
                 wk->l_msgNo = getStartTelopNo();
             } else {
-                sdata = dComIfGp_evmng_getMyStringP(staffId, "关卡");
+                sdata = dComIfGp_evmng_getMyStringP(staffId, "Stage");
                 idata = dComIfGp_evmng_getMyIntegerP(staffId, "No");
                 if (idata != NULL) {
                     wk->l_msgNo = *idata;
@@ -1018,7 +1018,7 @@ void dEvDtStaff_c::specialProcDirector() {
         }
         case 'FADE':
             rate = dComIfGp_evmng_getMyFloatP(staffId, "Rate");
-            idata = dComIfGp_evmng_getMyIntegerP(staffId, "颜色");
+            idata = dComIfGp_evmng_getMyIntegerP(staffId, "Color");
 
             JUT_ASSERT(1261, rate);
 

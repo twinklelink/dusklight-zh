@@ -108,7 +108,7 @@ static const s16 T_JOINT_dylKeyTbl[1] = {
     fpcNm_COW_e,
 };
 
-static const char* T_JOINT_resName[1] = {"总是"};
+static const char* T_JOINT_resName[1] = {"Always"};
 
 struct PreLoadInfo {
     const char* stageName;
@@ -521,7 +521,7 @@ static void drawUsedHeapSize() {
         sizes[0] = dComIfG_getStageAllSize();
         sizes[1] = dComIfG_getObjectAllSize() - (dComIfG_getObjectSize("CamParam")
                                                 + dComIfG_getObjectSize("Event")
-                                                + dComIfG_getObjectSize("总是")
+                                                + dComIfG_getObjectSize("Always")
                                                 + dComIfG_getObjectSize("Alink")
                                                 + dComIfG_getObjectSize("Midna"));
 

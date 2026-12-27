@@ -218,7 +218,7 @@ void dEvM_root_reg_HIO_c::genMessage(JORMContext* mctx) {
     }
 }
 
-// "无"
+// "None"
 const char* non_text = "無し";
 
 dEvM_play_HIO_c::dEvM_play_HIO_c() {
@@ -238,7 +238,7 @@ void dEvM_play_HIO_c::genMessage(JORMContext* mctx) {
     // "Playback"
     mctx->genButton("再生", BTN_PLAYBACK);
 
-    // "停止"
+    // "Stop"
     mctx->genButton("停止", BTN_STOP);
 
     // "Target event"
@@ -286,7 +286,7 @@ void dEvM_bit_HIO_c::genMessage(JORMContext* mctx) {
     /* "----Event Save Bit---" */
     mctx->genLabel("----イベント セーブビット---", LBL_EVENT_SAVE_BIT);
 
-    // "更新"
+    // "Update"
     mctx->genButton("更新", BTN_UPDATE);
 
     int i = 0;
@@ -364,7 +364,7 @@ void dEvM_reg_HIO_c::genMessage(JORMContext* mctx) {
     /* "----Event Save Register---" */
     mctx->genLabel("----イベント セーブレジスター---", LBL_EVENT_SAVE_REGISTER);
     
-    // "更新"
+    // "Update"
     mctx->genButton("更新", BTN_UPDATE);
 
     int i = 0;

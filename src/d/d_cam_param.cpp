@@ -798,7 +798,7 @@ void dCamSetup_c::genMessage(JORMContext* ctx) {
     ctx->genLabel("-", 0);
     // "- Fake angle system"
     ctx->genLabel("- 嘘アングルシステム", 0);
-    // "数值"
+    // "Value"
     ctx->genSlider(" 値", &mFalseValue, 0.0f, 1.0f);
     // "Angle"
     ctx->genSlider(" 角度", &mFalseAngle, 0.0f, 180.0f);

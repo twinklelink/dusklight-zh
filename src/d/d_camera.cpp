@@ -412,7 +412,7 @@ void dCamera_c::initialize(camera_class* i_camera, fopAc_ac_c* i_player, u32 i_c
     specialType[CAM_TYPE_BOAR] = GetCameraTypeFromCameraName("Boar");
     specialType[CAM_TYPE_GOAT_BATTLE] = GetCameraTypeFromCameraName("GoatBattle");
     specialType[CAM_TYPE_GORON_JUMP] = GetCameraTypeFromCameraName("GoronJump");
-    specialType[CAM_TYPE_SPINNER] = GetCameraTypeFromCameraName("旋转棒");
+    specialType[CAM_TYPE_SPINNER] = GetCameraTypeFromCameraName("Spinner");
     specialType[CAM_TYPE_HOOK_WALL] = GetCameraTypeFromCameraName("HookWall");
     specialType[CAM_TYPE_HOOK_ROOF] = GetCameraTypeFromCameraName("HookRoof");
     specialType[CAM_TYPE_HOOK_ACTOR] = GetCameraTypeFromCameraName("HookActor");
@@ -501,7 +501,7 @@ void dCamera_c::initialize(camera_class* i_camera, fopAc_ac_c* i_player, u32 i_c
             mMapToolType = GetCameraTypeFromCameraName("DungeonS");
             break;
         case ST_ROOM:
-            mMapToolType = GetCameraTypeFromCameraName("房间");
+            mMapToolType = GetCameraTypeFromCameraName("Room");
             break;
         default:
             mMapToolType = GetCameraTypeFromCameraName("FieldS");

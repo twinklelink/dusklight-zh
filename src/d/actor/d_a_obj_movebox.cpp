@@ -1305,7 +1305,7 @@ int daObjMovebox::Act_c::Execute(Mtx** param_0) {
                 if (hit_ac != NULL && fopAcM_GetProfName(hit_ac) != fpcNm_Obj_Carry_e) {
                     cXyz sp48(current.pos);
                     J3DModelData* kibako_bmd =
-                        (J3DModelData*)dComIfG_getObjectRes("总是", "BreakWoodBox.bmd");
+                        (J3DModelData*)dComIfG_getObjectRes("Always", "BreakWoodBox.bmd");
                     JUT_ASSERT(2402, kibako_bmd != NULL);
 
                     JPABaseEmitter* emitter = dComIfGp_particle_set(

@@ -148,7 +148,7 @@ static void addWarpMaterial(J3DModelData* i_modelData) {
     };
     static J3DAlphaCompInfo const l_alphaCompInfo = {0x04, 0x80, 0x00, 0x03, 0xFF};
 
-    ResTIMG* resTimg = (ResTIMG*)dComIfG_getObjectRes("总是", dRes_ID_ALWAYS_BTI_WARP_TEX_e);
+    ResTIMG* resTimg = (ResTIMG*)dComIfG_getObjectRes("Always", dRes_ID_ALWAYS_BTI_WARP_TEX_e);
     JUT_ASSERT(279, resTimg != NULL);
 
     J3DTexture* texture = i_modelData->getTexture();

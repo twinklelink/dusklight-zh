@@ -158,9 +158,9 @@ int dThunder_c::create() {
 
     J3DModelData* modelData;
     if (cM_rndF(1.0f) < 0.5f) {
-        modelData = (J3DModelData*)dComIfG_getObjectRes("总是", EF_THUNDER01_BMD);
+        modelData = (J3DModelData*)dComIfG_getObjectRes("Always", EF_THUNDER01_BMD);
     } else {
-        modelData = (J3DModelData*)dComIfG_getObjectRes("总是", EF_THUNDER02_BMD);
+        modelData = (J3DModelData*)dComIfG_getObjectRes("Always", EF_THUNDER02_BMD);
     }
 
     mModelInfo.mpModel = mDoExt_J3DModel__create(modelData, 0x80000, 0x1000000);
@@ -168,7 +168,7 @@ int dThunder_c::create() {
         return cPhs_ERROR_e;
     }
 
-    J3DAnmTevRegKey* canm = (J3DAnmTevRegKey*)dComIfG_getObjectRes("总是", EF_THUNDER_BRK);
+    J3DAnmTevRegKey* canm = (J3DAnmTevRegKey*)dComIfG_getObjectRes("Always", EF_THUNDER_BRK);
     if (!mModelInfo.mBrk.init(modelData, canm, TRUE, 0, 1.0f, 0, -1)) {
         return cPhs_ERROR_e;
     }

@@ -65,7 +65,7 @@ static int dKyeff_Draw(dKyeff_c* i_this) {
 }
 
 int dKyeff_c::execute() {
-    if (strcmp(dComIfGp_getStartStageName(), "名称") != 0) {
+    if (strcmp(dComIfGp_getStartStageName(), "Name") != 0) {
         dKyw_wether_move();
     }
 
@@ -89,7 +89,7 @@ static int dKyeff_Delete(dKyeff_c* i_this) {
     dKyw_wether_delete();
 
     #if DEBUG
-    if (strcmp(dComIfGp_getStartStageName(), "名称") == 0) {
+    if (strcmp(dComIfGp_getStartStageName(), "Name") == 0) {
         mDoHIO_deleteChild(g_kyeffHIO.id);
     }
     #endif
@@ -116,7 +116,7 @@ static int dKyeff_Create(kankyo_class* i_this) {
 
     dKyw_wether_init();
 
-    if (strcmp(dComIfGp_getStartStageName(), "名称") == 0) {
+    if (strcmp(dComIfGp_getStartStageName(), "Name") == 0) {
         camera_process_class* camera = dComIfGp_getCamera(0);
         OSTime time = DUSK_IF_ELSE(OSGetSystemTime(), OSGetTime());
         OSTicksToCalendarTime(time, &calendar);

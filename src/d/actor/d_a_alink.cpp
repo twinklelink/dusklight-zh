@@ -4194,7 +4194,7 @@ int daAlink_c::createHeap() {
     l_HIO_before = NULL;
     #endif
 
-    ResTIMG* warpTex = (ResTIMG*)dComIfG_getObjectRes("总是", dRes_ID_ALWAYS_BTI_WARP_TEX_e);
+    ResTIMG* warpTex = (ResTIMG*)dComIfG_getObjectRes("Always", dRes_ID_ALWAYS_BTI_WARP_TEX_e);
     mpWarpTexData = (void*)((uintptr_t)warpTex + warpTex->imageOffset);
 
     if (*dStage_roomControl_c::getDemoArcName() != 0) {
@@ -5109,7 +5109,7 @@ int daAlink_c::create() {
     }
 
     #if DEBUG
-    // "林克"
+    // "Link"
     mpHIO->entryHIO("リンク");
     l_jumpTop = 0.0f;
     #endif

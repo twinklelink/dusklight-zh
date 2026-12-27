@@ -534,7 +534,7 @@ static dStage_objectNameInf l_objectName[] = {
     OBJNAME("IzmGate", fpcNm_Izumi_Gate_e,        -1),
     OBJNAME("NoneCam", fpcNm_CAMERA_e,            -1),
     OBJNAME("NormCam", fpcNm_CAMERA_e,            -1),
-    OBJNAME("林克",    fpcNm_ALINK_e,             -1),
+    OBJNAME("Link",    fpcNm_ALINK_e,             -1),
     OBJNAME("carry00", fpcNm_Obj_Carry_e,         -1),
     OBJNAME("carry01", fpcNm_Obj_Carry_e,         -1),
     OBJNAME("carry02", fpcNm_Obj_Carry_e,         -1),
@@ -703,7 +703,7 @@ static dStage_objectNameInf l_objectName[] = {
     OBJNAME("clerkT",  fpcNm_NPC_CLERKT_e,        0x00),
     OBJNAME("Ash",     fpcNm_NPC_ASH_e,           -1),
     OBJNAME("AshB",    fpcNm_NPC_ASHB_e,          -1),
-    OBJNAME("沙德",    fpcNm_NPC_SHAD_e,          -1),
+    OBJNAME("Shad",    fpcNm_NPC_SHAD_e,          -1),
     OBJNAME("Rafrel",  fpcNm_NPC_RAFREL_e,        -1),
     OBJNAME("MoiR",    fpcNm_NPC_MOIR_e,          -1),
     OBJNAME("impal",   fpcNm_NPC_IMPAL_e,         -1),
@@ -716,7 +716,7 @@ static dStage_objectNameInf l_objectName[] = {
     OBJNAME("Lud",     fpcNm_NPC_LUD_e,           -1),
     OBJNAME("Doc",     fpcNm_NPC_DOC_e,           -1),
     OBJNAME("FSeirei", fpcNm_NPC_FAIRY_SEIREI_e,  -1),
-    OBJNAME("妖精",   fpcNm_NPC_FAIRY_e,         -1),
+    OBJNAME("Fairy",   fpcNm_NPC_FAIRY_e,         -1),
     OBJNAME("Hanjo",   fpcNm_NPC_HANJO_e,         -1),
     OBJNAME("Hoz",     fpcNm_NPC_HOZ_e,           -1),
     OBJNAME("Jagar",   fpcNm_NPC_JAGAR_e,         -1),
@@ -1073,7 +1073,7 @@ static dStage_objectNameInf l_objectName[] = {
     OBJNAME("Econt",   fpcNm_ECONT_e,             -1),
     OBJNAME("B_mgn",   fpcNm_B_MGN_e,             -1),
     OBJNAME("Hzelda",  fpcNm_E_HZELDA_e,          -1),
-    OBJNAME("虫子",    fpcNm_NPC_WORM_e,          -1),
+    OBJNAME("Worm",    fpcNm_NPC_WORM_e,          -1),
     OBJNAME("B_gnd",   fpcNm_B_GND_e,             -1),
     OBJNAME("Obj_gb",  fpcNm_OBJ_GB_e,            -1),
     OBJNAME("tboxA0",  fpcNm_TBOX_e,              -1),
@@ -1405,7 +1405,7 @@ static dStage_objectNameInf l_objectName[] = {
     OBJNAME("Nbomb",   fpcNm_NBOMB_e,             -1),
     OBJNAME("Arrow",   fpcNm_ARROW_e,             -1),
     OBJNAME("E_Arrow", fpcNm_E_ARROW_e,           -1),
-    OBJNAME("旋转棒", fpcNm_SPINNER_e,           -1),
+    OBJNAME("Spinner", fpcNm_SPINNER_e,           -1),
     OBJNAME("Crod",    fpcNm_CROD_e,              -1),
     OBJNAME("Midna",   fpcNm_MIDNA_e,             -1),
     OBJNAME("Vrbox",   fpcNm_VRBOX_e,             -1),
@@ -1754,7 +1754,7 @@ static int dStage_playerInit(dStage_dt_c* i_stage, void* i_data, int num, void* 
                 auto* params = static_cast<newActors_userData*>(user);
                 
                 // We don't cast i_record->base.angle.z to a u8 here so we can register any spawn point within the s16 range
-                if (i_record->base.angle.z == params->pointNo && size == sizeof(stage_actor_data_class) && strncmp(i_record->name,"林克",7) == 0) {
+                if (i_record->base.angle.z == params->pointNo && size == sizeof(stage_actor_data_class) && strncmp(i_record->name,"Link",7) == 0) {
                     std::memcpy(params->out_point, i_record, size);
                     params->out_pointSet = true;
                 }
@@ -2615,7 +2615,7 @@ static void dusk_stage_svc_new_actor_create(dStage_dt_c* i_stage) {
             stage_tgsc_data_class object{};
             std::memcpy(&object, record, size);
 
-            if (strncmp(object.name,"林克",7) == 0) {
+            if (strncmp(object.name,"Link",7) == 0) {
                 // We create new spawns for Link during dStage_playerInit. Ignore them here so we don't get duplicates.
                 return;
             }

@@ -5522,14 +5522,14 @@ static int useHeapInit(fopAc_ac_c* actor) {
     for (int i = 0; i < 2; i++) {
         if (i_this->leader != 0) {
             if (!i_this->himo_mat[i].init(
-                    1, 0x10, (ResTIMG*)dComIfG_getObjectRes("总是", dRes_INDEX_ALWAYS_BTI_ROPE_e),
+                    1, 0x10, (ResTIMG*)dComIfG_getObjectRes("Always", dRes_INDEX_ALWAYS_BTI_ROPE_e),
                     1))
             {
                 return 0;
             }
         } else {
             if (!i_this->himo_mat[i].init(
-                    1, 0x10, (ResTIMG*)dComIfG_getObjectRes("总是", dRes_INDEX_ALWAYS_BTI_ROPE_e),
+                    1, 0x10, (ResTIMG*)dComIfG_getObjectRes("Always", dRes_INDEX_ALWAYS_BTI_ROPE_e),
                     1))
             {
                 return 0;
@@ -5547,11 +5547,11 @@ static int useHeapInit(fopAc_ac_c* actor) {
     }
 
     if (i_this->leader != 0) {
-        if (!i_this->himo_tex.init(1, 2, (ResTIMG*)dComIfG_getObjectRes("总是", dRes_INDEX_ALWAYS_BTI_ROPE_e), 1)) {
+        if (!i_this->himo_tex.init(1, 2, (ResTIMG*)dComIfG_getObjectRes("Always", dRes_INDEX_ALWAYS_BTI_ROPE_e), 1)) {
             return 0;
         }
     } else {
-        if (!i_this->himo_tex.init(1, 2, (ResTIMG*)dComIfG_getObjectRes("总是", dRes_INDEX_ALWAYS_BTI_ROPE_e), 1)) {
+        if (!i_this->himo_tex.init(1, 2, (ResTIMG*)dComIfG_getObjectRes("Always", dRes_INDEX_ALWAYS_BTI_ROPE_e), 1)) {
             return 0;
         }
     }

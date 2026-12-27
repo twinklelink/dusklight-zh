@@ -182,7 +182,7 @@ void dMenu_Collect2D_c::menuCollectWide() {
         // "Save" Text
         mpScreen->search(MULTI_CHAR('sa_tex_n'))->scale(mDoGph_gInf_c::hudAspectScaleDown, 1.0f);
 
-        // "选项" Text
+        // "Options" Text
         mpScreen->search(MULTI_CHAR('op_tex_n'))->scale(mDoGph_gInf_c::hudAspectScaleDown, 1.0f);
 
         // Pieces of Heart
@@ -233,7 +233,7 @@ void dMenu_Collect2D_c::menuCollectWide() {
         // Bugs
         mpScreen->search(MULTI_CHAR('kabu_6n'))->scale(mDoGph_gInf_c::hudAspectScaleDown, 1.0f);
 
-        // "收集" Text
+        // "Collection" Text
         mpScreen->search(MULTI_CHAR('t_t00'))->scale(mDoGph_gInf_c::hudAspectScaleDown, 1.0f);
         mpScreen->search(MULTI_CHAR('f_t00'))->scale(mDoGph_gInf_c::hudAspectScaleDown, 1.0f);
 
@@ -256,7 +256,7 @@ void dMenu_Collect2D_c::menuCollectWide() {
         // Save/Options Buttons
         mpScreen->search(MULTI_CHAR('sa_op_n'))->scale(mDoGph_gInf_c::hudAspectScaleDown, 1.0f);
 
-        // "收集" Title Bar
+        // "Collection" Title Bar
         mpScreen->search(MULTI_CHAR('title_n'))->scale(mDoGph_gInf_c::hudAspectScaleDown, 1.0f);
 
         // Main Central Elements

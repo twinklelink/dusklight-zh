@@ -1290,7 +1290,7 @@ void* dEvt_control_c::getStbDemoData(char* resName) {
     res = dComIfG_getStageRes(resName);
     if (res != NULL) {
         if (event_debug_evnt()) {
-            OS_REPORT("%06d: event: stb %s data found in %s.arc\n", g_Counter.mCounter0, resName, "关卡");
+            OS_REPORT("%06d: event: stb %s data found in %s.arc\n", g_Counter.mCounter0, resName, "Stage");
         }
         return res;
     } else {

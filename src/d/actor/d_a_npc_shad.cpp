@@ -266,7 +266,7 @@ static DUSK_CONSTEXPR int DUSK_CONST* l_loadRes_list[3] = {
 };
 
 static DUSK_CONSTEXPR char DUSK_CONST* l_arcNames[4] = {
-    "沙德",
+    "Shad",
     "Shad1",
     "Shad2",
     "Shad3",
@@ -306,7 +306,7 @@ static DUSK_CONSTEXPR char DUSK_CONST* l_evtArcs[14] = {
     NULL,
 };
 
-static DUSK_CONSTEXPR char DUSK_CONST* l_myName = "沙德";
+static DUSK_CONSTEXPR char DUSK_CONST* l_myName = "Shad";
 
 static NPC_SHAD_HIO_CLASS l_HIO;
 

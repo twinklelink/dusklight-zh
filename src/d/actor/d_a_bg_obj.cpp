@@ -930,7 +930,7 @@ void daBgObj_c::setParticle() {
             cXyz scale(1.0f, 1.0f, 1.0f);
             switch (modelNumber) {
                 case 1:
-                    bmd = (J3DModelData*)dComIfG_getObjectRes("总是", "BreakWoodBox.bmd");
+                    bmd = (J3DModelData*)dComIfG_getObjectRes("Always", "BreakWoodBox.bmd");
                     JUT_ASSERT(1683, bmd != NULL);
                     scale.setall(KREG_F(29) + 0.9f);
                     break;

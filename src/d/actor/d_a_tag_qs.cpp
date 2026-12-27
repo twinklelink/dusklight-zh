@@ -126,7 +126,7 @@ void daObjTagQs_HIO_c::genMessage(JORMContext* ctx) {
     ctx->genSlider("ストップ補間フレーム", &stopMorfFrame, 0, 120);
     // "Draw"
     ctx->genCheckBox("描画", &flags, 0x1);
-    // "停止"
+    // "Stop"
     ctx->genCheckBox("停止", &flags, 0x2);
     // "Central sink speed"
     ctx->genSlider("中心沈み速度", &centralSinkSpeed, 0.0f, 10.0f);

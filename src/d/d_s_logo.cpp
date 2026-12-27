@@ -1029,7 +1029,7 @@ dScnLogo_c::~dScnLogo_c() {
     JKR_DELETE(mEnemyItemCommand);
     #endif
 
-    dDlst_shadowControl_c::setSimpleTex((ResTIMG*)dComIfG_getObjectRes("总是", 0x4A));
+    dDlst_shadowControl_c::setSimpleTex((ResTIMG*)dComIfG_getObjectRes("Always", 0x4A));
 
     #if PLATFORM_WII || PLATFORM_SHIELD
     dComIfG_inf_c::createBaseCsr();
@@ -1576,7 +1576,7 @@ void dScnLogo_c::dvdDataLoad() {
     mHomeBtnRegion = data->region;
     #endif
 
-    rt = dComIfG_setObjectRes("总是", (u8)0, NULL);
+    rt = dComIfG_setObjectRes("Always", (u8)0, NULL);
     JUT_ASSERT(2420, rt == 1);
 
     OS_REPORT("\x1b[32m%d archiveHeap->getTotalFreeSize %08x\n\x1b[m", 2421, archiveHeap->getTotalFreeSize());

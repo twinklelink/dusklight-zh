@@ -5,7 +5,7 @@
 #include "f_pc/f_pc_name.h"
 #include "f_op/f_op_actor_mng.h"
 
-static const char l_arcName[] = "总是";
+static const char l_arcName[] = "Always";
 
 int dkWpillar_c::create() {
     JKR_NEW_ARGS (this) dkWpillar_c;

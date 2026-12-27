@@ -449,17 +449,17 @@ static void wether_move_sun() {
 
                     if (g_env_light.mpSunPacket->mpResMoon == NULL) {
                         g_env_light.mpSunPacket->mpResMoon =
-                            (u8*)dComIfG_getObjectRes("总是", 0x56);
+                            (u8*)dComIfG_getObjectRes("Always", 0x56);
                         g_env_light.mpSunPacket->mpResMoon_A =
-                            (u8*)dComIfG_getObjectRes("总是", 0x56);
+                            (u8*)dComIfG_getObjectRes("Always", 0x56);
                         g_env_light.mpSunPacket->mpResMoon_A_A00 =
-                            (u8*)dComIfG_getObjectRes("总是", 0x56);
+                            (u8*)dComIfG_getObjectRes("Always", 0x56);
                         g_env_light.mpSunPacket->mpResMoon_A_A01 =
-                            (u8*)dComIfG_getObjectRes("总是", 0x56);
+                            (u8*)dComIfG_getObjectRes("Always", 0x56);
                         g_env_light.mpSunPacket->mpResMoon_A_A02 =
-                            (u8*)dComIfG_getObjectRes("总是", 0x56);
+                            (u8*)dComIfG_getObjectRes("Always", 0x56);
                         g_env_light.mpSunPacket->mpResMoon_A_A03 =
-                            (u8*)dComIfG_getObjectRes("总是", 0x56);
+                            (u8*)dComIfG_getObjectRes("Always", 0x56);
                     }
                     g_env_light.mpSunPacket->field_0x28 = 0;
                     g_env_light.mpSunPacket->field_0x29 = 0;
@@ -481,11 +481,11 @@ static void wether_move_sun() {
                     g_env_light.mpSunPacket->field_0x58 = 0;
 
                     g_env_light.mpSunLenzPacket->mpResBall =
-                        (u8*)dComIfG_getObjectRes("总是", 0x4A);
+                        (u8*)dComIfG_getObjectRes("Always", 0x4A);
                     g_env_light.mpSunLenzPacket->mpResRing_A =
-                        (u8*)dComIfG_getObjectRes("总是", 0x57);
+                        (u8*)dComIfG_getObjectRes("Always", 0x57);
                     g_env_light.mpSunLenzPacket->mpResLenz =
-                        (u8*)dComIfG_getObjectRes("总是", 0x5C);
+                        (u8*)dComIfG_getObjectRes("Always", 0x5C);
                     g_env_light.mpSunLenzPacket->field_0x8c = 1000000000.0f; // This is not G_CM3D_F_INF
                     g_env_light.mpSunLenzPacket->field_0x90 = 0.0f;
                     g_env_light.mpSunLenzPacket->mDistFalloff = 0.0f;
@@ -709,7 +709,7 @@ static void wether_move_housi() {
 
             if (g_env_light.mpHousiPacket != NULL) {
                 if (dKy_darkworld_check() == true) {
-                    g_env_light.mpHousiPacket->mpResTex = (u8*)dComIfG_getObjectRes("总是", 0x5E);
+                    g_env_light.mpHousiPacket->mpResTex = (u8*)dComIfG_getObjectRes("Always", 0x5E);
                 } else {
                     if (g_env_light.field_0xea9 == 2) {
                         if (g_env_light.fishing_hole_season == 3) {
@@ -722,14 +722,14 @@ static void wether_move_housi() {
 
                         if (g_env_light.mpHousiPacket->mpResTex == NULL) {
                             g_env_light.mpHousiPacket->mpResTex =
-                                (u8*)dComIfG_getObjectRes("总是", 0x55);
+                                (u8*)dComIfG_getObjectRes("Always", 0x55);
                         }
                     } else if (g_env_light.field_0xea9 == 0) {
                         g_env_light.mpHousiPacket->mpResTex =
-                            (u8*)dComIfG_getObjectRes("总是", 0x55);
+                            (u8*)dComIfG_getObjectRes("Always", 0x55);
                     } else {
                         g_env_light.mpHousiPacket->mpResTex =
-                            (u8*)dComIfG_getObjectRes("总是", 0x56);
+                            (u8*)dComIfG_getObjectRes("Always", 0x56);
                     }
                 }
 
@@ -767,7 +767,7 @@ static void wether_move_odour() {
             g_env_light.mOdourData.mpOdourPacket = JKR_NEW_ARGS (32) dKankyo_odour_Packet;
 
             if (g_env_light.mOdourData.mpOdourPacket != NULL) {
-                g_env_light.mOdourData.mpOdourPacket->mpResTex = (u8*)dComIfG_getObjectRes("总是", 0x53);
+                g_env_light.mOdourData.mpOdourPacket->mpResTex = (u8*)dComIfG_getObjectRes("Always", 0x53);
                 dKyr_odour_init();
                 dKyr_odour_move();
                 g_env_light.mOdourData.mOdourPacketStatus = 1;
@@ -801,7 +801,7 @@ static void wether_move_moya() {
             g_env_light.mpCloudPacket = JKR_NEW_ARGS (32) dKankyo_cloud_Packet;
 
             if (g_env_light.mpCloudPacket != NULL) {
-                g_env_light.mpCloudPacket->mpResTex = (u8*)dComIfG_getObjectRes("总是", 0x53);
+                g_env_light.mpCloudPacket->mpResTex = (u8*)dComIfG_getObjectRes("Always", 0x53);
 
                 for (int i = 0; i < 50; i++) {
                     g_env_light.mpCloudPacket->mCloudEff[i].mStatus = 0;
@@ -1015,14 +1015,14 @@ static void wether_move_evil() {
 void dKyw_wether_move_draw() {
     g_env_light.moya_se = 0;
 
-    if (strcmp(dComIfGp_getStartStageName(), "名称")) {
+    if (strcmp(dComIfGp_getStartStageName(), "Name")) {
         wether_move_sun();
         wether_move_rain();
         wether_move_snow();
     }
     wether_move_star();
 
-    if (strcmp(dComIfGp_getStartStageName(), "名称")) {
+    if (strcmp(dComIfGp_getStartStageName(), "Name")) {
         wether_move_housi();
         wether_move_moya();
         wether_move_mud();
@@ -1036,11 +1036,11 @@ void dKyw_wether_move_draw2() {
 }
 
 void dKyw_wether_draw() {
-    if (strcmp(dComIfGp_getStartStageName(), "名称") && g_env_light.mCloudInitialized != 0) {
+    if (strcmp(dComIfGp_getStartStageName(), "Name") && g_env_light.mCloudInitialized != 0) {
         dKyw_Cloud_Draw();
     }
 
-    if (strcmp(dComIfGp_getStartStageName(), "名称") && g_env_light.mSunInitialized) {
+    if (strcmp(dComIfGp_getStartStageName(), "Name") && g_env_light.mSunInitialized) {
         stage_stag_info_class* stag_info = dComIfGp_getStageStagInfo();
 
         if (dStage_stagInfo_GetArg0(stag_info) != 0) {
@@ -1054,7 +1054,7 @@ void dKyw_wether_draw() {
         dKyw_shstar_Draw();
     }
 
-    if (strcmp(dComIfGp_getStartStageName(), "名称")) {
+    if (strcmp(dComIfGp_getStartStageName(), "Name")) {
         if (g_env_light.mRainInitialized) {
             dKyw_Rain_Draw();
         }

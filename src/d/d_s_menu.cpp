@@ -870,7 +870,7 @@ void setEnvData(menu_data_class* i_data) {
                 g_playerKind = 2;
             }
         } else if (memcmp(&i_data->env_data[i], "狼", 2) == 0) {
-            // "狼"
+            // "Wolf"
             if (g_playerKind == 0) {
                 g_playerKind = 1;
             }

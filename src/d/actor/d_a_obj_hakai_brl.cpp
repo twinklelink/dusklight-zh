@@ -159,7 +159,7 @@ void daObjHBarrel_c::callEmt() {
     cXyz acStack_34(current.pos);
     cXyz cStack_40(1.125f, 1.125f, 1.125f);
 
-    J3DModelData* a_bmd_p = (J3DModelData*)dComIfG_getObjectRes("总是", "BreakWoodBox.bmd");
+    J3DModelData* a_bmd_p = (J3DModelData*)dComIfG_getObjectRes("Always", "BreakWoodBox.bmd");
     JUT_ASSERT(0x1f3, a_bmd_p != NULL);
 
     JPABaseEmitter* emitter = dComIfGp_particle_set(0x82af, &acStack_34, NULL, NULL, 0xff,

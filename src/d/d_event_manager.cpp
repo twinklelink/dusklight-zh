@@ -1086,7 +1086,7 @@ int dEvent_manager_c::getMyStaffId(const char* staffName, fopAc_ac_c* actor, int
                     }
                 }
 
-                if (strcmp(staffName, "Alink") == 0 && strcmp("林克", buf) == 0 &&
+                if (strcmp(staffName, "Alink") == 0 && strcmp("Link", buf) == 0 &&
                     tagId == staff->getTagID())
                 {
                     return staff_id;

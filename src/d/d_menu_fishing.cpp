@@ -221,7 +221,7 @@ int dMenu_Fishing_c::_close() {
 // While the fishing menu is open, 
 void dMenu_Fishing_c::wait_init() {
     setAButtonString(0);
-    setBButtonString(0x3F9); // "返回"
+    setBButtonString(0x3F9); // "Back"
 }
 
 void dMenu_Fishing_c::wait_move() {

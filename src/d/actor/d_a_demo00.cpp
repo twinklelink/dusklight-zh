@@ -431,7 +431,7 @@ int daDemo00_c::createHeap() {
     }
 
     if (field_0x6a7 >= 0 && field_0x6a7 <= 5) {
-        if (field_0x6bc.init(1, 0x20, (ResTIMG*)dComIfG_getObjectRes("总是", 0x54), 1) == 0) {
+        if (field_0x6bc.init(1, 0x20, (ResTIMG*)dComIfG_getObjectRes("Always", 0x54), 1) == 0) {
             return 0;
         }
 

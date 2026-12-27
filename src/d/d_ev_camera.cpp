@@ -1948,7 +1948,7 @@ bool dCamera_c::styleEvCamera() {
     }
 
     s32 style =
-        mCamParam.SearchStyle(LOAD_4BYTE_STRING_LITERAL(getEvStringPntData("名称", "FN01")));
+        mCamParam.SearchStyle(LOAD_4BYTE_STRING_LITERAL(getEvStringPntData("Name", "FN01")));
     (this->*engine_tbl[mCamParam.Algorythmn(style)])(style);
     return isModeOK();
 }

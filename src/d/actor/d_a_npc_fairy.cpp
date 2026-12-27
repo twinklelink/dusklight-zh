@@ -904,7 +904,7 @@ BOOL daNpc_Fairy_c::evtTalk() {
 
 BOOL daNpc_Fairy_c::evtCutProc() {
     BOOL rv = FALSE;
-    s32 staffId = dComIfGp_getEventManager().getMyStaffId("妖精", this, -1);
+    s32 staffId = dComIfGp_getEventManager().getMyStaffId("Fairy", this, -1);
     if (staffId != -1) {
         mStaffId = staffId;
         int act_idx = dComIfGp_getEventManager().getMyActIdx(mStaffId, mCutNameList, 0x12, FALSE, FALSE);

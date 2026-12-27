@@ -222,8 +222,8 @@ void daObjIBone_c::setBreakEffect() {
     
     cXyz pos = current.pos;
 
-    J3DModelData* tubo_bmd = (J3DModelData*)dComIfG_getObjectRes("总是", 0x20);
-    J3DAnmTexPattern* tubo_btp = (J3DAnmTexPattern*)dComIfG_getObjectRes("总是", 0x42);
+    J3DModelData* tubo_bmd = (J3DModelData*)dComIfG_getObjectRes("Always", 0x20);
+    J3DAnmTexPattern* tubo_btp = (J3DAnmTexPattern*)dComIfG_getObjectRes("Always", 0x42);
     
     JUT_ASSERT(561, tubo_bmd != NULL);
     JUT_ASSERT(562, tubo_btp != NULL);

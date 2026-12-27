@@ -342,7 +342,7 @@ void daOnsTaru_c::breakEffSet() {
     cXyz pos(current.pos);
     cXyz scale(0.75f, 0.75f, 0.75f);
 
-    J3DModelData* kibako_bmd = (J3DModelData*)dComIfG_getObjectRes("总是", "BreakWoodBox.bmd");
+    J3DModelData* kibako_bmd = (J3DModelData*)dComIfG_getObjectRes("Always", "BreakWoodBox.bmd");
     JUT_ASSERT(784, kibako_bmd != NULL);
 
     JPABaseEmitter* emitter =

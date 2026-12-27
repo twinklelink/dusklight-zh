@@ -15,8 +15,8 @@
 namespace daObj {
 
 void eff_break_tsubo(fopAc_ac_c* i_actor, cXyz i_scale, int i_type) {
-    J3DModelData* tubo_bmd = (J3DModelData*)dComIfG_getObjectRes("总是", 0x20);
-    J3DAnmTexPattern* tubo_btp = (J3DAnmTexPattern*)dComIfG_getObjectRes("总是", 0x42);
+    J3DModelData* tubo_bmd = (J3DModelData*)dComIfG_getObjectRes("Always", 0x20);
+    J3DAnmTexPattern* tubo_btp = (J3DAnmTexPattern*)dComIfG_getObjectRes("Always", 0x42);
     JUT_ASSERT(29, tubo_bmd != NULL);
     JUT_ASSERT(30, tubo_btp != NULL);
 

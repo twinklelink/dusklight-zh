@@ -56,7 +56,7 @@ static void break_eff(obj_kbox_class* i_this) {
     };
     cXyz emitterPos(i_this->mActor.current.pos);
     cXyz particleScale(1.0f, 1.0f, 1.0f);
-    J3DModelData* kibako_bmd = (J3DModelData*)dComIfG_getObjectRes("总是", "BreakWoodBox.bmd");
+    J3DModelData* kibako_bmd = (J3DModelData*)dComIfG_getObjectRes("Always", "BreakWoodBox.bmd");
     JUT_ASSERT(146, kibako_bmd != NULL);
     JPABaseEmitter* pEmitter = dComIfGp_particle_set(0x82af, &emitterPos, NULL, NULL, 0xff,  &dPa_modelEcallBack::getEcallback(),
                                                              fopAcM_GetRoomNo(&i_this->mActor), NULL, NULL, &particleScale);
