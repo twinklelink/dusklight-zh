@@ -104,7 +104,7 @@ constexpr std::array kGyroInputModeLabels = {
 constexpr std::array kMenuScalingModeLabels = {
     "GameCube",
     "Wii",
-    "Dusklight",
+    "暮光",
 };
 
 constexpr std::array kAlwaysGreatspinModes = {
@@ -306,7 +306,7 @@ void data_folder_dialog_callback(borealis::file_select::Result result) {
         return;
     }
     if (result.status != borealis::file_select::Status::Selected || result.locations.empty()) {
-        show_data_folder_error_modal("Dusklight 无法打开文件夹选择器。");
+        show_data_folder_error_modal("暮光无法打开文件夹选择器。");
         return;
     }
 
@@ -318,7 +318,7 @@ void data_folder_dialog_callback(borealis::file_select::Result result) {
 
     if (dataPathError.empty()) {
         dataPathError =
-            fmt::format("{} could not use the selected folder as its data folder.", AppName);
+            fmt::format("{} 无法将所选文件夹用作数据文件夹。", AppName);
     }
     show_data_folder_error_modal(dataPathError);
 }
@@ -330,14 +330,13 @@ const Rml::String kShadowResolutionHelpText =
 const Rml::String kResamplerHelpText =
     "配置将内部分辨率缩放到最终输出时使用的采样方式。";
 const Rml::String kBloomHelpText =
-    "配置后处理泛光效果。经典使用原版泛光通道，Dusklight 使用质量更高的泛光通道。";
+    "配置后处理泛光效果。经典使用原版泛光通道，暮光使用质量更高的泛光通道。";
 const Rml::String kBloomBrightnessHelpText =
     "配置泛光强度。数值越高，亮部辉光越强。";
 const Rml::String kDepthOfFieldHelpText =
-    "配置后处理景深效果。经典使用原版景深通道，Dusklight 使用质量更高的景深通道。";
+    "配置后处理景深效果。经典使用原版景深通道，暮光使用质量更高的景深通道。";
 const Rml::String kUnlockFramerateHelpText =
-    "<br/>Uses inter-frame interpolation to enable higher frame rates.<br/><br/>May introduce minor "
-    "visual artifacts or animation glitches.";
+    "<br/>使用帧间插值来提供更高的帧率。<br/><br/>可能引入轻微的画面瑕疵或动画异常。";
 const Rml::String kTextureReplacementHelpText =
     "启用已安装的贴图替换。";
 
@@ -517,8 +516,8 @@ SettingsWindow::SettingsWindow(bool prelaunch) : mPrelaunch(prelaunch) {
                     })
                     .on_pressed([] { open_iso_picker(); }),
                 rightPane, [](Pane& pane) {
-                    pane.add_rml("Set the disc image that Dusklight uses to launch the game.<br/><br/>"
-                                 "Changes require a restart.");
+                    pane.add_rml("设置暮光用来启动游戏的光盘镜像。<br/><br/>"
+                                 "更改后需要重启。");
                 });
             if (data::manager().capabilities().canChangeLocation &&
                 borealis::file_select::capabilities().canOpenFolder)
@@ -530,7 +529,7 @@ SettingsWindow::SettingsWindow(bool prelaunch) : mPrelaunch(prelaunch) {
                         .isModified = [] { return data::is_data_path_restart_pending(); },
                     }),
                     rightPane, [](Pane& pane) {
-                        pane.add_text("数据文件夹用于存放 Dusklight 的设置、存档、日志、贴图替换以及其他应用数据。");
+                        pane.add_text("数据文件夹用于存放暮光的设置、存档、日志、贴图替换以及其他应用数据。");
                         pane.add_child<DataFolderPathText>();
 #if DUSK_CAN_OPEN_DATA_FOLDER
                         pane.add_button("打开数据文件夹").on_pressed([] {
@@ -611,7 +610,7 @@ SettingsWindow::SettingsWindow(bool prelaunch) : mPrelaunch(prelaunch) {
                                 config::save();
                             });
                     }
-                    pane.add_rml("<br/>Changes require a restart.");
+                    pane.add_rml("<br/>更改后需要重启。");
                 });
             leftPane.register_control(
                 leftPane.add_select_button({
@@ -634,7 +633,7 @@ SettingsWindow::SettingsWindow(bool prelaunch) : mPrelaunch(prelaunch) {
                                 config::save();
                             });
                     }
-                    pane.add_rml("<br/>Changes require a restart.");
+                    pane.add_rml("<br/>更改后需要重启。");
                 });
             leftPane.register_control(
                 leftPane.add_select_button({
@@ -762,12 +761,12 @@ SettingsWindow::SettingsWindow(bool prelaunch) : mPrelaunch(prelaunch) {
                         });
                 }
                 pane.add_rml(
-                    "<br/>Display the current framerate in a corner of the screen while playing.");
+                    "<br/>游戏时在屏幕一角显示当前帧率。");
             });
         config_bool_select(leftPane, rightPane, getSettings().video.rememberWindowSize,
             {
                 .key = "记住窗口大小",
-                .helpText = "打开 Dusklight 时恢复上次会话的窗口大小。",
+                .helpText = "打开暮光时恢复上次会话的窗口大小。",
                 .onChange =
                     [](bool value) {
                         if (value && !getSettings().video.enableFullscreen) {
@@ -782,7 +781,7 @@ SettingsWindow::SettingsWindow(bool prelaunch) : mPrelaunch(prelaunch) {
 
         config_int_select(leftPane, rightPane, getSettings().video.uiScale,
             "界面缩放",
-            "相对于显示器 DPI 缩放 Dusklight 界面。不影响游戏内 UI 与 HUD。",
+            "相对于显示器 DPI 缩放暮光界面。不影响游戏内 UI 与 HUD。",
             50, 200, 25, {}, {}, "%");
 
         leftPane.add_section("分辨率");
@@ -907,8 +906,7 @@ SettingsWindow::SettingsWindow(bool prelaunch) : mPrelaunch(prelaunch) {
                         });
                 }
                 pane.add_rml(
-                    "<br/>Disable the top and bottom black bars during L-targeting, aiming, "
-                    "cutscenes, dialogue, etc.");
+                    "<br/>在 L 锁定、瞄准、过场动画、对话等期间禁用上下黑边。");
             });
     });
 
@@ -945,8 +943,7 @@ SettingsWindow::SettingsWindow(bool prelaunch) : mPrelaunch(prelaunch) {
 #if TOUCH_CONTROLS_AVAILABLE
         leftPane.add_section("触屏");
         addOption("触屏控制", getSettings().game.enableTouchControls,
-            "Enables controls overlay for touch screens.<br/><br/>Press and drag on the left side "
-            "of the screen to move, and on the right side of the screen to control the camera.");
+            "为触屏启用控制浮层。<br/><br/>在屏幕左侧按住并拖动来移动，在右侧按住并拖动来控制镜头。");
         auto& customizeTouchLayout = leftPane.add_group_button(GroupButton::Props{
             .text = "自定义布局",
             .isDisabled = [] { return !getSettings().game.enableTouchControls; },
@@ -989,17 +986,17 @@ SettingsWindow::SettingsWindow(bool prelaunch) : mPrelaunch(prelaunch) {
                             config::save();
                         });
                 }
-                pane.add_rml(fmt::format("<br/>Hybrid: {}<br/>Hold: {}<br/>Switch: {}",
+                pane.add_rml(fmt::format("<br/>混合：{}<br/>按住：{}<br/>切换：{}",
                     kTouchTargetingDescriptions[0], kTouchTargetingDescriptions[1],
                     kTouchTargetingDescriptions[2]));
             });
         config_percent_select(leftPane, rightPane, getSettings().game.touchCameraXSensitivity,
             "触屏镜头 X 灵敏度",
-            "Adjusts touch camera horizontal sensitivity.<br/><br/>Applies to touch input only.",
+            "调整触屏镜头的水平灵敏度。<br/><br/>仅适用于触屏输入。",
             25, 400, 5, [] { return !getSettings().game.enableTouchControls; });
         config_percent_select(leftPane, rightPane, getSettings().game.touchCameraYSensitivity,
             "触屏镜头 Y 灵敏度",
-            "Adjusts touch camera vertical sensitivity.<br/><br/>Applies to touch input only.", 25,
+            "调整触屏镜头的垂直灵敏度。<br/><br/>仅适用于触屏输入。", 25,
             400, 5, [] { return !getSettings().game.enableTouchControls; });
 #endif
 
@@ -1008,27 +1005,26 @@ SettingsWindow::SettingsWindow(bool prelaunch) : mPrelaunch(prelaunch) {
             "启用自由镜头控制，可用 C 摇杆完全控制镜头。");
         config_percent_select(leftPane, rightPane, getSettings().game.freeCameraXSensitivity,
             "自由镜头 X 灵敏度",
-            "Adjusts horizontal free camera sensitivity.<br/><br/>Applies to the control stick only.",
+            "调整自由镜头的水平灵敏度。<br/><br/>仅适用于控制摇杆。",
             50, 200, 5, [] { return !getSettings().game.freeCamera; });
         config_percent_select(leftPane, rightPane, getSettings().game.freeCameraYSensitivity,
             "自由镜头 Y 灵敏度",
-            "Adjusts vertical free camera sensitivity.<br/><br/>Applies to the control stick only.",
+            "调整自由镜头的垂直灵敏度。<br/><br/>仅适用于控制摇杆。",
             50, 200, 5, [] { return !getSettings().game.freeCamera; });
         addOption("反转镜头 X 轴", getSettings().game.invertCameraXAxis,
-            "Invert horizontal camera movement.<br/><br/>Applies to the control stick only.");
+            "反转镜头的水平移动。<br/><br/>仅适用于控制摇杆。");
         addOption("反转镜头 Y 轴", getSettings().game.invertCameraYAxis,
-            "Invert vertical camera movement.<br/><br/>Applies to the control stick only.",
+            "反转镜头的垂直移动。<br/><br/>仅适用于控制摇杆。",
             [] { return !getSettings().game.freeCamera; });
         addOption("反转第一人称 X 轴", getSettings().game.invertFirstPersonXAxis,
-            "Invert horizontal movement while aiming with items or first person camera.<br/><br/>Applies to the control stick only.");
+            "使用道具瞄准或第一人称视角时反转水平移动。<br/><br/>仅适用于控制摇杆。");
         addOption("反转第一人称 Y 轴", getSettings().game.invertFirstPersonYAxis,
-            "Invert vertical movement while aiming with items or first person camera.<br/><br/>Applies to the control stick only.");
+            "使用道具瞄准或第一人称视角时反转垂直移动。<br/><br/>仅适用于控制摇杆。");
 
         leftPane.add_section("陀螺仪");
         addOption("陀螺仪瞄准", getSettings().game.enableGyroAim,
-            "Enables gyro controls while in look mode, aiming a hawk, and aiming "
-            "supported items.<br/><br/>Supported items include the Slingshot, Gale Boomerang, "
-            "Hero's Bow, Clawshot(s), Ball and Chain, and Dominion Rod.");
+            "在观察模式、瞄准视觉之鹰以及瞄准支持的道具时启用陀螺仪控制。"
+            "<br/><br/>支持的道具包括弹弓、疾风回旋镖、英雄之弓、钩爪、铁球链和支配之棒。");
         addOption("陀螺仪滚木球", getSettings().game.enableGyroRollgoal,
             "在海纳小屋的滚木球游戏中启用陀螺仪控制。");
         config_percent_select(leftPane, rightPane, getSettings().game.gyroSensitivityY,
@@ -1054,9 +1050,8 @@ SettingsWindow::SettingsWindow(bool prelaunch) : mPrelaunch(prelaunch) {
 
         leftPane.add_section("鼠标");
         addOption("鼠标瞄准", getSettings().game.enableMouseAim,
-            "Enables mouse input while in look mode, aiming a hawk, and aiming "
-            "supported items.<br/><br/>Supported items include the Slingshot, Gale Boomerang, "
-            "Hero's Bow, Clawshot(s), Ball and Chain, and Dominion Rod.");
+            "在观察模式、瞄准视觉之鹰以及瞄准支持的道具时启用鼠标输入。"
+            "<br/><br/>支持的道具包括弹弓、疾风回旋镖、英雄之弓、钩爪、铁球链和支配之棒。");
         addOption("鼠标镜头", getSettings().game.enableMouseCamera,
             "启用鼠标控制第三人称镜头。");
         config_percent_select(leftPane, rightPane, getSettings().game.mouseAimSensitivity,
@@ -1070,11 +1065,11 @@ SettingsWindow::SettingsWindow(bool prelaunch) : mPrelaunch(prelaunch) {
             [] { return !getSettings().game.enableMouseAim || !getSettings().game.enableMouseCamera; });
 
         leftPane.add_section("玩法");
-        addOption("Mouse/Touch in Menus", getSettings().game.enableMenuPointer,
+        addOption("菜单中的鼠标/触屏", getSettings().game.enableMenuPointer,
             "为支持的游戏内菜单启用鼠标和触屏输入。");
-        addOption("Invert Air/Swim X Axis", getSettings().game.invertAirSwimX,
+        addOption("反转空中/游泳 X 轴", getSettings().game.invertAirSwimX,
             "飞行或游泳时反转水平移动。");
-        addOption("Invert Air/Swim Y Axis", getSettings().game.invertAirSwimY,
+        addOption("反转空中/游泳 Y 轴", getSettings().game.invertAirSwimY,
             "飞行或游泳时反转垂直移动。");
         addOption("交换直选输入", getSettings().game.swapDirectSelect,
             "交换物品轮盘上直选的操作方式，改为默认直选、按住 L 滚动轮盘。");
@@ -1176,8 +1171,8 @@ SettingsWindow::SettingsWindow(bool prelaunch) : mPrelaunch(prelaunch) {
             });
         config_bool_select(leftPane, rightPane, getSettings().audio.menuSounds,
             {
-                .key = "Dusklight 菜单音效",
-                .helpText = "在 Dusklight 菜单中操作时播放音效。",
+                .key = "暮光菜单音效",
+                .helpText = "在暮光菜单中操作时播放音效。",
             });
 
         leftPane.add_section("调整");
@@ -1214,8 +1209,7 @@ SettingsWindow::SettingsWindow(bool prelaunch) : mPrelaunch(prelaunch) {
         addOption("镜像模式", getSettings().game.enableMirrorMode,
             "将世界水平镜像，与 Wii 版一致。");
         addOption("简约 HUD", getSettings().game.minimalHUD,
-            "Disables the elements of the main HUD of the game.<br/>Useful for a more immersive "
-            "experience.");
+            "禁用游戏主 HUD 的各个元素。<br/>适合追求更沉浸的体验。");
         config_percent_select(leftPane, rightPane, getSettings().game.hudScale,
             "HUD 缩放",
             "缩放游戏 HUD 的大小（心、按钮、小地图等）。不影响对话框和菜单。",
@@ -1289,7 +1283,7 @@ SettingsWindow::SettingsWindow(bool prelaunch) : mPrelaunch(prelaunch) {
         addOption("按键钓鱼", getSettings().game.buttonFishing,
             "允许使用钓竿所绑定的按键进行钓鱼。");
         addOption("在地图上显示波伊数量", getSettings().game.enhancedMapMenus,
-            "Displays collected/total number of Poe Souls for a region on the map.");
+            "在地图上显示某区域已收集的波伊灵魂数量/总数。");
         addSpeedrunDisabledOption("太阳之歌（R+X）", getSettings().game.sunsSong,
             "允许狼林克嚎叫并改变时间。");
         addOption("快速变身（R+Y）", getSettings().game.enableQuickTransform,
@@ -1304,7 +1298,7 @@ SettingsWindow::SettingsWindow(bool prelaunch) : mPrelaunch(prelaunch) {
             {
                 .key = "速通模式",
                 .helpText =
-                    "在 Dusklight 启动菜单中启用速通模式选项。",
+                    "在暮光启动菜单中启用速通模式选项。",
                 .onChange =
                     [this](bool enabled) {
                         if (enabled) {
@@ -1404,7 +1398,7 @@ SettingsWindow::SettingsWindow(bool prelaunch) : mPrelaunch(prelaunch) {
                             config::save();
                         });
                 }
-                pane.add_rml("<br/>Allows the Great Spin attack without requiring full health.");
+                pane.add_rml("<br/>无需满血即可使用大回旋斩。");
             });
         addCheat("快速铁靴", getSettings().game.enableFastIronBoots,
             "加速负重状态下的移动，包括穿铁靴、持铁球链、无卢比穿魔法护甲等。");
@@ -1445,7 +1439,7 @@ SettingsWindow::SettingsWindow(bool prelaunch) : mPrelaunch(prelaunch) {
                         });
                 }
                 pane.add_rml(
-                    "<br/>Control the behavior of the Magic Armor.");
+                    "<br/>控制魔法护甲的行为。");
             });
         addCheat("敌人无敌", getSettings().game.invincibleEnemies,
             "使敌人不会受到伤害。");
@@ -1457,7 +1451,7 @@ SettingsWindow::SettingsWindow(bool prelaunch) : mPrelaunch(prelaunch) {
         auto& leftPane = add_child<Pane>(content, Pane::Type::Controlled);
         auto& rightPane = add_child<Pane>(content, Pane::Type::Uncontrolled);
 
-        leftPane.add_section("Dusklight");
+        leftPane.add_section("暮光");
 #if DUSK_CAN_OPEN_DATA_FOLDER
         leftPane.register_control(
             leftPane.add_button("打开数据文件夹").on_pressed([] {
@@ -1466,7 +1460,7 @@ SettingsWindow::SettingsWindow(bool prelaunch) : mPrelaunch(prelaunch) {
             }),
             rightPane, [](Pane& pane) {
                 pane.add_text(
-                    "打开 Dusklight 存放设置、存档、日志、贴图替换和其他应用数据的文件夹。");
+                    "打开暮光存放设置、存档、日志、贴图替换和其他应用数据的文件夹。");
             });
 #endif
         leftPane.register_control(leftPane.add_button("重启回主菜单").on_pressed([this] {
@@ -1476,7 +1470,7 @@ SettingsWindow::SettingsWindow(bool prelaunch) : mPrelaunch(prelaunch) {
             JUTGamePad::C3ButtonReset::sResetSwitchPushing = true;
         }),
             rightPane, [](Pane& pane) {
-                pane.add_text("重启 Dusklight 回到预启动菜单，以更改设置、游戏模式或 mod。");
+                pane.add_text("重启暮光回到预启动菜单，以更改设置、游戏模式或 mod。");
             });
         leftPane.register_control(
             leftPane.add_select_button({
@@ -1540,7 +1534,7 @@ SettingsWindow::SettingsWindow(bool prelaunch) : mPrelaunch(prelaunch) {
                         v.setValue(!v.getValue());
                         config::save();
                     });
-                pane.add_rml("<br/>Choose which notifications can be displayed.");
+                pane.add_rml("<br/>选择可以显示哪些通知。");
             });
 #if BOREALIS_HAS_SENTRY
         auto& crashReporting = leftPane.add_child<BoolButton>(BoolButton::Props{
@@ -1557,36 +1551,28 @@ SettingsWindow::SettingsWindow(bool prelaunch) : mPrelaunch(prelaunch) {
         });
         leftPane.register_control(crashReporting, rightPane, [](Pane& pane) {
             pane.clear();
-            pane.add_rml("Dusklight can automatically send crash reports to the developers. Crash "
-                         "reports contain the following:<br/>• Operating system version<br/>• CPU "
-                         "architecture<br/>• GPU model & driver version<br/>• File paths (may "
-                         "include account username)<br/>• Stack trace");
+            pane.add_rml("暮光可以自动向开发者发送崩溃报告。崩溃报告包含以下内容："
+                         "<br/>• 操作系统版本<br/>• CPU 架构<br/>• GPU 型号与驱动版本"
+                         "<br/>• 文件路径（可能包含账户用户名）<br/>• 堆栈跟踪");
         });
 #endif
         config_bool_select(leftPane, rightPane, getSettings().backend.skipPreLaunchUI,
             {
-                .key = "跳过 Dusklight 主菜单",
+                .key = "跳过暮光主菜单",
                 .helpText =
-                    "When starting Dusklight, skip the main menu and boot straight into the "
-                    "game if a disc image is available.<br/><br/>Note: If any mods register game "
-                    "modes, this option will be ignored.",
+                    "启动暮光时，如果存在光盘镜像，则跳过主菜单直接进入游戏。"
+                    "<br/><br/>注意：如果有任何 mod 注册了游戏模式，此选项将被忽略。",
             });
         config_bool_select(leftPane, rightPane, getSettings().backend.showPipelineCompilation,
             {
                 .key = "显示着色器编译",
                 .helpText = "为当前硬件编译着色器时显示浮层。",
             });
-        config_bool_select(leftPane, rightPane, getSettings().backend.checkForUpdates,
-            {
-                .key = "检查 Dusklight 更新",
-                .helpText = "Checks GitHub releases for a new Dusklight version on startup.<br/><br/>"
-                            "No personal information is transmitted or collected.",
-            });
 #if BOREALIS_HAS_DISCORD
         config_bool_select(leftPane, rightPane, getSettings().game.enableDiscordPresence,
             {
                 .key = "启用 Discord Rich Presence",
-                .helpText = "启用 Dusklight 与 Discord Rich Presence 集成，让 Discord 显示你的游戏状态。",
+                .helpText = "启用暮光与 Discord Rich Presence 集成，让 Discord 显示你的游戏状态。",
                 .onChange = [](bool enabled) {
                     if (enabled) {
                         discord::initialize();
@@ -1600,9 +1586,9 @@ SettingsWindow::SettingsWindow(bool prelaunch) : mPrelaunch(prelaunch) {
             {
                 .key = "启用高级设置",
                 .icon = "warning",
-                .helpText = "Show advanced settings and debugging tools with "
-                            "Shift+F1.<br/><br/><icon class=\"warning\"/> WARNING: Debugging tools "
-                            "can easily break your game. Do not use on a regular save!",
+                .helpText = "按 Shift+F1 显示高级设置和调试工具。"
+                            "<br/><br/><icon class=\"warning\"/> 警告：调试工具"
+                            "很容易破坏你的游戏。请勿在常用存档上使用！",
                 .onChange = [](bool) { MenuBar::refresh_tabs(); },
                 .isDisabled = [] { return speedrun::isActive(); },
             });
@@ -1650,8 +1636,7 @@ SettingsWindow::SettingsWindow(bool prelaunch) : mPrelaunch(prelaunch) {
                             config::save();
                         });
                 }
-                pane.add_rml("<br/>Changes how the Collection and File Select menus scale to your "
-                             "aspect ratio.");
+                pane.add_rml("<br/>更改道具收藏和存档选择菜单随画面宽高比的缩放方式。");
             });
         config_bool_select(leftPane, rightPane, getSettings().game.hideTvSettingsScreen,
             {
@@ -1660,7 +1645,7 @@ SettingsWindow::SettingsWindow(bool prelaunch) : mPrelaunch(prelaunch) {
             });
         add_speedrun_disabled_option(leftPane, rightPane, getSettings().game.recordingMode,
             "录制模式",
-            "Disables the game HUD and all background music.<br/><br/>Useful for recording footage.");
+            "禁用游戏 HUD 和所有背景音乐。<br/><br/>适合录制视频素材。");
     });
 
     add_tab("工具", [this](Rml::Element* content) {
@@ -1672,9 +1657,9 @@ SettingsWindow::SettingsWindow(bool prelaunch) : mPrelaunch(prelaunch) {
             "移动林克（L+R+Y）",
             "启用 L+R+Y 组合键自由移动林克。");
         add_speedrun_disabled_option(leftPane, rightPane, getSettings().game.enableTeleportCombo,
-            "Teleport (R+D-pad Up/Down)",
-            "R+D-pad Up stores Link's current position.<br/>"
-            "R+D-pad Down teleports Link back to it.");
+            "传送（R+十字键上/下）",
+            "R+十字键上存储林克当前所在位置。<br/>"
+            "R+十字键下将林克传送回该位置。");
     });
 }
 

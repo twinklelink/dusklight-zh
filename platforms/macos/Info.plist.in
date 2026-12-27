@@ -3,7 +3,7 @@
 <plist version="1.0">
 <dict>
 	<key>CFBundleDevelopmentRegion</key>
-	<string>en-US</string>
+	<string>zh-CN</string>
 	<key>CFBundleInfoDictionaryVersion</key>
 	<string>6.0</string>
 	<key>CFBundlePackageType</key>
@@ -38,6 +38,6 @@
 		<true/>
 	</dict>
 	<key>NSLocalNetworkUsageDescription</key>
-	<string>Dusklight allows network-enabled mods to connect to devices on your local network.</string>
+	<string>暮光允许启用了网络功能的 mod 连接你局域网中的设备。</string>
 </dict>
 </plist>

@@ -555,7 +555,7 @@ void ModsWindow::build_detail(Pane& pane, mods::LoadedMod& mod) {
     if (mod.active && !activeDependents.empty()) {
         append_text(append(pane.root(), "mod-restart-note"),
             fmt::format(
-                "Disabling or reloading also restarts: {}", fmt::join(activeDependents, ", ")));
+                "禁用或重新加载还会重启：{}", fmt::join(activeDependents, ", ")));
     }
 
     if (!mod.metadata.description.empty()) {

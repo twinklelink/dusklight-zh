@@ -280,7 +280,7 @@ uint64_t texture_register_raw(
     entry.height = data.height;
     entry.mipCount = data.mipCount;
     entry.gxFormat = data.gxFormat;
-    entry.label = fmt::format("mod {} texture {}", mod.metadata.id, entry.handle);
+    entry.label = fmt::format("mod {} 贴图 {}", mod.metadata.id, entry.handle);
     register_runtime_entry(entry, record.appliedPriority);
     if (entry.registration.id == 0) {
         Log.error("[{}] texture register_data 失败：替换被拒绝", mod.metadata.id);

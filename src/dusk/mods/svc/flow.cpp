@@ -381,7 +381,7 @@ const PatchRecord* winning_patch(uint16_t group, uint16_t index, bool edge) {
                 static_cast<uint64_t>(edge) << 63 | static_cast<uint64_t>(group) << 16 | index;
             if (s_warnedConflicts.insert(key).second) {
                 DuskLog.warn("流程 {} {}:{} 被多个 mod 修改，后加载者生效",
-                    edge ? "edge" : "node", group, index);
+                    edge ? "边" : "节点", group, index);
             }
         }
         const int32_t priority = mod_priority(*patch.owner);
@@ -554,13 +554,13 @@ std::shared_ptr<const std::vector<uint8_t>> resolve_override(
             }
             if (accepted) {
                 dusk::mods::fail_mod(*local.owner, MOD_INVALID_ARGUMENT,
-                    "message override returned malformed encoded text");
+                    "消息覆写返回了格式错误的编码文本");
             }
         } catch (const std::exception& error) {
             dusk::mods::fail_mod(*local.owner, MOD_ERROR,
-                fmt::format("exception in message override: {}", error.what()));
+                fmt::format("消息覆写中发生异常：{}", error.what()));
         } catch (...) {
-            dusk::mods::fail_mod(*local.owner, MOD_ERROR, "unknown exception in message override");
+            dusk::mods::fail_mod(*local.owner, MOD_ERROR, "消息覆写中发生未知异常");
         }
     }
     return nullptr;
@@ -732,7 +732,7 @@ bool bind_resource(const void* bmgData, uint16_t group) {
                              static_cast<uint64_t>(group) << 32 | patch.index;
         if (s_warnedUnresolved.insert(key).second) {
             DuskLog.error("[{}] 流程 {} 的补丁 {}:{:#06x} 在已加载资源中无法解析",
-                patch.owner->metadata.id, patch.edge ? "edge" : "node", group, patch.index);
+                patch.owner->metadata.id, patch.edge ? "边" : "节点", group, patch.index);
         }
     }
     return true;
@@ -855,14 +855,14 @@ uint16_t dispatch_query(uint16_t queryId, const void* speakerActor, uint16_t par
             return result;
         }
         dusk::mods::fail_mod(*local.owner, MOD_INVALID_ARGUMENT,
-            fmt::format("flow query '{}' returned {} for {} results at node {:#06x}",
+            fmt::format("流程查询 '{}' 返回了 {}（结果数 {}，节点 {:#06x}）",
                 local.debugName, result, resultCount, nodeIndex));
     } catch (const std::exception& error) {
         dusk::mods::fail_mod(*local.owner, MOD_ERROR,
-            fmt::format("exception in flow query '{}': {}", local.debugName, error.what()));
+            fmt::format("流程查询 '{}' 中发生异常：{}", local.debugName, error.what()));
     } catch (...) {
         dusk::mods::fail_mod(*local.owner, MOD_ERROR,
-            fmt::format("unknown exception in flow query '{}'", local.debugName));
+            fmt::format("流程查询 '{}' 中发生未知异常", local.debugName));
     }
     return 0;
 }
@@ -883,10 +883,10 @@ void dispatch_event(uint8_t eventId, const void* speakerActor, const uint8_t par
         local.fn(local.owner->context.get(), &context, local.userData);
     } catch (const std::exception& error) {
         dusk::mods::fail_mod(*local.owner, MOD_ERROR,
-            fmt::format("exception in flow event '{}': {}", local.debugName, error.what()));
+            fmt::format("流程事件 '{}' 中发生异常：{}", local.debugName, error.what()));
     } catch (...) {
         dusk::mods::fail_mod(*local.owner, MOD_ERROR,
-            fmt::format("unknown exception in flow event '{}'", local.debugName));
+            fmt::format("流程事件 '{}' 中发生未知异常", local.debugName));
     }
 }
 

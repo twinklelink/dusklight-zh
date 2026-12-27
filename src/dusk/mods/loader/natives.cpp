@@ -133,7 +133,7 @@ NativeLocateResult locate_native_runtime(ModBundle& bundle) {
             return NativeLocateFailure{
                 NativeModStatus::InvalidBundle,
                 fmt::format(
-                    "native library '{}' found at the root (natives go in /lib/{{platform}})",
+                    "原生库「{}」位于根目录（原生库应放在 /lib/{{platform}}）",
                     name),
             };
         }
@@ -175,7 +175,7 @@ NativeLocateResult locate_native_runtime(ModBundle& bundle) {
 bool parse_meta(NativeMod& native, LoadedMod& mod) {
     const ModMeta* meta = native.meta;
     if (meta->struct_size < sizeof(ModMeta)) {
-        log::write(mod.metadata.id, LOG_LEVEL_ERROR, "mod_meta descriptor has invalid size {}",
+        log::write(mod.metadata.id, LOG_LEVEL_ERROR, "mod_meta 描述符大小 {} 无效",
             meta->struct_size);
         mod.nativeStatus = NativeModStatus::InvalidMetadata;
         return false;
@@ -185,7 +185,7 @@ bool parse_meta(NativeMod& native, LoadedMod& mod) {
     if (cursor == nullptr || end == nullptr || cursor > end ||
         (reinterpret_cast<uintptr_t>(cursor) & 7) != 0)
     {
-        log::write(mod.metadata.id, LOG_LEVEL_ERROR, "mod_meta section bounds are invalid");
+        log::write(mod.metadata.id, LOG_LEVEL_ERROR, "mod_meta 段边界无效");
         mod.nativeStatus = NativeModStatus::InvalidMetadata;
         return false;
     }
@@ -193,7 +193,7 @@ bool parse_meta(NativeMod& native, LoadedMod& mod) {
     ModMetaParsed parsed;
     size_t headerCount = 0;
     const auto invalid = [&](std::string_view why) {
-        log::write(mod.metadata.id, LOG_LEVEL_ERROR, "invalid metadata record at offset {}: {}",
+        log::write(mod.metadata.id, LOG_LEVEL_ERROR, "偏移 {} 处的元数据记录无效：{}",
             cursor - static_cast<const uint8_t*>(meta->records_begin), why);
         mod.nativeStatus = NativeModStatus::InvalidMetadata;
         return false;
@@ -201,7 +201,7 @@ bool parse_meta(NativeMod& native, LoadedMod& mod) {
 
     while (cursor < end) {
         if (end - cursor < 8) {
-            return invalid("trailing bytes");
+            return invalid("存在多余字节");
         }
         uint64_t first = 0;
         std::memcpy(&first, cursor, sizeof(first));
@@ -213,7 +213,7 @@ bool parse_meta(NativeMod& native, LoadedMod& mod) {
         const auto* rec = reinterpret_cast<const ModMetaRecord*>(cursor);
         const size_t size = rec->size;
         if (size < 8 || size % 8 != 0 || size > static_cast<size_t>(end - cursor)) {
-            return invalid("bad record size");
+            return invalid("记录大小错误");
         }
 
         switch (rec->kind) {
@@ -221,7 +221,7 @@ bool parse_meta(NativeMod& native, LoadedMod& mod) {
             break;
         case MOD_META_HEADER: {
             if (size < sizeof(ModMetaHeader)) {
-                return invalid("truncated header record");
+                return invalid("头部记录被截断");
             }
             const auto* header = reinterpret_cast<const ModMetaHeader*>(rec);
             ++headerCount;
@@ -230,31 +230,31 @@ bool parse_meta(NativeMod& native, LoadedMod& mod) {
         }
         case MOD_META_IMPORT: {
             if (size < sizeof(ModMetaImport)) {
-                return invalid("truncated import record");
+                return invalid("导入记录被截断");
             }
             auto* record = reinterpret_cast<ModMetaImport*>(const_cast<uint8_t*>(cursor));
             if (!utils::bounded_string(record->service_id.chars, sizeof(record->service_id.chars)))
             {
-                return invalid("unterminated import service id");
+                return invalid("导入服务 id 未终止");
             }
             parsed.imports.push_back(record);
             break;
         }
         case MOD_META_EXPORT: {
             if (size < sizeof(ModMetaExport)) {
-                return invalid("truncated export record");
+                return invalid("导出记录被截断");
             }
             auto* record = reinterpret_cast<ModMetaExport*>(const_cast<uint8_t*>(cursor));
             if (!utils::bounded_string(record->service_id.chars, sizeof(record->service_id.chars)))
             {
-                return invalid("unterminated export service id");
+                return invalid("导出服务 id 未终止");
             }
             parsed.exports.push_back(record);
             break;
         }
         case MOD_META_HOOK_FN: {
             if (size < sizeof(ModMetaHookFn)) {
-                return invalid("truncated hook record");
+                return invalid("hook 记录被截断");
             }
             parsed.hookFns.push_back(
                 reinterpret_cast<ModMetaHookFn*>(const_cast<uint8_t*>(cursor)));
@@ -262,60 +262,60 @@ bool parse_meta(NativeMod& native, LoadedMod& mod) {
         }
         case MOD_META_HOOK_MEM: {
             if (size <= sizeof(ModMetaHookMem)) {
-                return invalid("truncated hook record");
+                return invalid("hook 记录被截断");
             }
             auto* record = reinterpret_cast<ModMetaHookMem*>(const_cast<uint8_t*>(cursor));
             const char* strings = reinterpret_cast<const char*>(cursor) + sizeof(ModMetaHookMem);
             const size_t capacity = size - sizeof(ModMetaHookMem);
             const auto vtableName = utils::bounded_string(strings, capacity);
             if (!vtableName) {
-                return invalid("unterminated hook vtable symbol");
+                return invalid("hook vtable 符号未终止");
             }
             const size_t vtableLen = vtableName->size();
             if (!utils::bounded_string(strings + vtableLen + 1, capacity - vtableLen - 1)) {
-                return invalid("unterminated hook display name");
+                return invalid("hook 显示名称未终止");
             }
             parsed.hookMems.push_back(record);
             break;
         }
         case MOD_META_HOOK_MEM_EXT: {
             if (size <= sizeof(ModMetaHookMemExt)) {
-                return invalid("truncated extended hook record");
+                return invalid("扩展 hook 记录被截断");
             }
             auto* record = reinterpret_cast<ModMetaHookMemExt*>(const_cast<uint8_t*>(cursor));
             if (record->pmf_size <= MOD_META_HOOK_MEM_CAPACITY ||
                 record->pmf_size > MOD_META_HOOK_MEM_EXT_CAPACITY || record->materialize == nullptr)
             {
-                return invalid("bad extended hook member-pointer size");
+                return invalid("扩展 hook 成员指针大小错误");
             }
             const char* strings = reinterpret_cast<const char*>(cursor) + sizeof(ModMetaHookMemExt);
             const size_t capacity = size - sizeof(ModMetaHookMemExt);
             const auto vtableName = utils::bounded_string(strings, capacity);
             if (!vtableName) {
-                return invalid("unterminated extended hook vtable symbol");
+                return invalid("扩展 hook vtable 符号未终止");
             }
             const size_t vtableLen = vtableName->size();
             if (!utils::bounded_string(strings + vtableLen + 1, capacity - vtableLen - 1)) {
-                return invalid("unterminated extended hook display name");
+                return invalid("扩展 hook 显示名称未终止");
             }
             parsed.hookMemExts.push_back(record);
             break;
         }
         case MOD_META_HOOK_NAME: {
             if (size <= sizeof(ModMetaHookName)) {
-                return invalid("truncated hook record");
+                return invalid("hook 记录被截断");
             }
             auto* record = reinterpret_cast<ModMetaHookName*>(const_cast<uint8_t*>(cursor));
             const char* name = reinterpret_cast<const char*>(cursor) + sizeof(ModMetaHookName);
             if (!utils::bounded_string(name, size - sizeof(ModMetaHookName))) {
-                return invalid("unterminated hook symbol name");
+                return invalid("hook 符号名未终止");
             }
             parsed.hookNames.push_back(record);
             break;
         }
         default:
             // Additive record kinds may appear within a format version; skip them.
-            log::write(mod.metadata.id, LOG_LEVEL_DEBUG, "skipping unknown metadata record kind {}",
+            log::write(mod.metadata.id, LOG_LEVEL_DEBUG, "正在跳过未知的元数据记录类型 {}",
                 rec->kind);
             break;
         }
@@ -323,13 +323,13 @@ bool parse_meta(NativeMod& native, LoadedMod& mod) {
     }
 
     if (headerCount != 1) {
-        log::write(mod.metadata.id, LOG_LEVEL_ERROR, "expected 1 metadata header record, found {}",
+        log::write(mod.metadata.id, LOG_LEVEL_ERROR, "应有 1 条元数据头部记录，实际找到 {} 条",
             headerCount);
         mod.nativeStatus = NativeModStatus::InvalidMetadata;
         return false;
     }
     if (parsed.abiVersion != MOD_ABI_VERSION) {
-        log::write(mod.metadata.id, LOG_LEVEL_ERROR, "expects ABI v{} but engine is v{}, skipping",
+        log::write(mod.metadata.id, LOG_LEVEL_ERROR, "需要 ABI v{}，但引擎为 v{}，正在跳过",
             parsed.abiVersion, MOD_ABI_VERSION);
         mod.nativeStatus = NativeModStatus::ApiVersionMismatch;
         return false;
@@ -342,25 +342,25 @@ bool parse_meta(NativeMod& native, LoadedMod& mod) {
 std::string native_status_message(const NativeModStatus status) {
     switch (status) {
     case NativeModStatus::BuildDisabled:
-        return "Code mods are disabled on this Dusklight build";
+        return "此暮光构建已禁用代码 mod";
     case NativeModStatus::ModMissingPlatform:
-        return fmt::format("Mod not supported on this platform ({})", k_nativePlatform);
+        return fmt::format("此平台不支持 Mod（{}）", k_nativePlatform);
     case NativeModStatus::ApiVersionMismatch:
-        // TODO: differentiate whether mod or Dusklight is out of date
-        return "Mod ABI version mismatch";
+        // TODO: differentiate whether mod or 暮光 is out of date
+        return "Mod ABI 版本不匹配";
     case NativeModStatus::MissingExport:
-        return "Missing required mod API exports";
+        return "缺少必需的 mod API 导出";
     case NativeModStatus::InvalidMetadata:
-        return "Invalid mod metadata records";
+        return "mod 元数据记录无效";
     case NativeModStatus::InvalidBundle:
-        return "Invalid mod bundle layout (old mod?)";
+        return "mod 捆绑包布局无效（是否为旧版 mod？）";
     case NativeModStatus::Unknown:
-        return "Unknown mod load failure";
+        return "未知的 mod 加载失败";
     case NativeModStatus::None:
     case NativeModStatus::Loaded:
         break;
     }
-    return "native mod failed to load";
+    return "原生 mod 加载失败";
 }
 
 }  // namespace
@@ -386,7 +386,7 @@ fs::path ModLoader::external_native_lib_path(const LoadedMod& mod) const {
 void ModLoader::load_native(
     LoadedMod& mod, const std::string& dllEntry, const std::vector<std::string>& runtimeEntries) {
     if (!EnableCodeMods) {
-        log::write(mod.metadata.id, LOG_LEVEL_ERROR, "Code mods are not available in this build");
+        log::write(mod.metadata.id, LOG_LEVEL_ERROR, "此构建不支持代码 mod");
         mod.nativeStatus = NativeModStatus::BuildDisabled;
         return;
     }
@@ -396,7 +396,7 @@ void ModLoader::load_native(
     std::error_code ec;
     fs::create_directories(scratchDir, ec);
     if (ec) {
-        log::write(mod.metadata.id, LOG_LEVEL_ERROR, "failed to create mod directory {}: {}",
+        log::write(mod.metadata.id, LOG_LEVEL_ERROR, "无法创建 mod 目录 {}：{}",
             data::abbreviated_path_string(scratchDir), ec.message());
         return;
     }
@@ -413,7 +413,7 @@ void ModLoader::load_native(
             libPath = std::move(external);
         } else {
             log::write(mod.metadata.id, LOG_LEVEL_ERROR,
-                "no native library named {} found; skipping", k_nativeLibName);
+                "未找到名为 {} 的原生库，正在跳过", k_nativeLibName);
             mod.nativeStatus = NativeModStatus::ModMissingPlatform;
             return;
         }
@@ -421,7 +421,7 @@ void ModLoader::load_native(
     } else {
         if (dllEntry.empty()) {
             log::write(mod.metadata.id, LOG_LEVEL_ERROR,
-                "no native library named {} found; skipping", k_nativeLibName);
+                "未找到名为 {} 的原生库，正在跳过", k_nativeLibName);
             mod.nativeStatus = NativeModStatus::ModMissingPlatform;
             return;
         }
@@ -434,7 +434,7 @@ void ModLoader::load_native(
         fs::create_directories(runtimeDir, ec);
         if (ec) {
             log::write(mod.metadata.id, LOG_LEVEL_ERROR,
-                "failed to create native runtime directory {}: {}",
+                "无法创建原生运行时目录 {}：{}",
                 data::abbreviated_path_string(runtimeDir), ec.message());
             return;
         }
@@ -448,7 +448,7 @@ void ModLoader::load_native(
                 entry.data() + platformPrefix.size(), entry.size() - platformPrefix.size()};
             if (!utils::is_safe_resource_path(relativeName)) {
                 log::write(mod.metadata.id, LOG_LEVEL_ERROR,
-                    "unsafe native runtime path '{}'; skipping", entry);
+                    "原生运行时路径「{}」不安全，正在跳过", entry);
                 return;
             }
 
@@ -456,7 +456,7 @@ void ModLoader::load_native(
             fs::create_directories(outputPath.parent_path(), ec);
             if (ec) {
                 log::write(mod.metadata.id, LOG_LEVEL_ERROR,
-                    "failed to create directory for {}: {}", entry, ec.message());
+                    "无法为 {} 创建目录：{}", entry, ec.message());
                 return;
             }
 
@@ -465,19 +465,19 @@ void ModLoader::load_native(
                 data = mod.bundle->readFile(entry);
             } catch (const std::exception& e) {
                 log::write(
-                    mod.metadata.id, LOG_LEVEL_ERROR, "failed to extract {}: {}", entry, e.what());
+                    mod.metadata.id, LOG_LEVEL_ERROR, "无法解压 {}：{}", entry, e.what());
                 return;
             }
 
             std::ofstream out(outputPath, std::ios::binary | std::ios::out);
             if (!out) {
-                log::write(mod.metadata.id, LOG_LEVEL_ERROR, "failed to write {}", entry);
+                log::write(mod.metadata.id, LOG_LEVEL_ERROR, "无法写入 {}", entry);
                 return;
             }
             out.write(reinterpret_cast<const char*>(data.data()),
                 static_cast<std::streamsize>(data.size()));
             if (!out) {
-                log::write(mod.metadata.id, LOG_LEVEL_ERROR, "failed to write {}", entry);
+                log::write(mod.metadata.id, LOG_LEVEL_ERROR, "无法写入 {}", entry);
                 return;
             }
         }
@@ -489,7 +489,7 @@ void ModLoader::load_native(
     try {
         nativeMod->handle = std::make_unique<loader::NativeModule>(libPath);
     } catch (const std::runtime_error& e) {
-        log::write(mod.metadata.id, LOG_LEVEL_ERROR, "failed to open {}: {}",
+        log::write(mod.metadata.id, LOG_LEVEL_ERROR, "无法打开 {}：{}",
             data::abbreviated_path_string(libPath), e.what());
         return;
     }
@@ -504,7 +504,7 @@ void ModLoader::load_native(
         !nativeMod->fn_update || !nativeMod->fn_shutdown)
     {
         log::write(mod.metadata.id, LOG_LEVEL_ERROR,
-            "{} missing required mod API exports; skipping",
+            "{} 缺少必需的 mod API 导出，正在跳过",
             data::abbreviated_path_string(libPath));
         mod.nativeStatus = NativeModStatus::MissingExport;
         return;
@@ -515,7 +515,7 @@ void ModLoader::load_native(
     }
 
     if (nativeMod->contextSymbol == nullptr) {
-        log::write(mod.metadata.id, LOG_LEVEL_ERROR, "missing required mod_ctx export");
+        log::write(mod.metadata.id, LOG_LEVEL_ERROR, "缺少必需的 mod_ctx 导出");
         mod.nativeStatus = NativeModStatus::MissingExport;
         return;
     }
@@ -543,7 +543,7 @@ bool ModLoader::load_native_if_present(LoadedMod& mod) {
         (native.anyLibs || (mod.nativeInPlace && !external_native_lib_path(mod).empty())))
     {
         mod.nativeStatus = NativeModStatus::InvalidBundle;
-        fail_mod(mod, MOD_CONFLICT, "A mod cannot declare both runtime and native code");
+        fail_mod(mod, MOD_CONFLICT, "mod 不能同时声明运行时与原生代码");
         return false;
     }
     if (!native.anyLibs && !(mod.nativeInPlace && !external_native_lib_path(mod).empty())) {

@@ -237,7 +237,7 @@ void install_globals(Vm& vm) {
 bool load_source_module(
     lua_State* caller, Vm& vm, const std::string& path, bool keepResult, std::string& outError) {
     if (svc_resource == nullptr) {
-        outError = "ResourceService is not available in this Dusklight build";
+        outError = "ResourceService is not available in this 暮光 build";
         return false;
     }
 
@@ -495,7 +495,7 @@ void set_function(lua_State* state, Vm& vm, const char* name, lua_CFunction func
 }
 
 [[noreturn]] void service_unavailable(lua_State* state, const char* name) {
-    luaL_error(state, "%s is not available in this Dusklight build", name);
+    luaL_error(state, "%s is not available in this 暮光 build", name);
 }
 
 void check_result(lua_State* state, ModResult result, const char* operation) {

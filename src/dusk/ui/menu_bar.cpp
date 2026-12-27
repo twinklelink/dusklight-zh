@@ -94,8 +94,8 @@ void MenuBar::build_tabs() {
         const auto dismiss = [](Modal& modal) { modal.pop(); };
         push(std::make_unique<Modal>(Modal::Props{
             .title = "重置游戏",
-            .bodyRml = "Unsaved progress will be lost.<br/>"
-                       "<modal-tip>Tip: You can also reset by holding Start+X+B</modal-tip>",
+            .bodyRml = "未保存的进度将会丢失。<br/>"
+                       "<modal-tip>提示：也可以按住 Start+X+B 来重置</modal-tip>",
             .actions =
                 {
                     ModalAction{
@@ -134,7 +134,7 @@ void MenuBar::build_tabs() {
         mTabBar->set_active_tab(-1);
         const auto dismiss = [](Modal& modal) { modal.pop(); };
         push(std::make_unique<Modal>(Modal::Props{
-            .title = "退出 Dusklight",
+            .title = "退出暮光",
             .bodyText = "未保存的进度将会丢失。",
             .actions =
                 {

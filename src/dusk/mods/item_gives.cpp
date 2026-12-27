@@ -88,9 +88,9 @@ void notify_gives(const char* checkName, uint8_t itemNo, fopAc_ac_c* giver, Item
             observer.fn(observer.mod->context.get(), &info, observer.userData);
         } catch (const std::exception& e) {
             fail_mod(*observer.mod, MOD_ERROR,
-                fmt::format("Exception in item give observer: {}", e.what()));
+                fmt::format("道具给予观察器中发生异常：{}", e.what()));
         } catch (...) {
-            fail_mod(*observer.mod, MOD_ERROR, "Unknown exception in item give observer");
+            fail_mod(*observer.mod, MOD_ERROR, "道具给予观察器中发生未知异常");
         }
     }
 }

@@ -87,7 +87,7 @@ void resource_free(ModContext* context, ResourceBuffer* buffer) {
     }
     if (mod == nullptr || it->second != mod) {
         Log.error("[{}] 释放资源：缓冲区归「{}」所有", mod_id_from_context(context),
-            it->second != nullptr ? it->second->metadata.id : "unknown");
+            it->second != nullptr ? it->second->metadata.id : "未知");
         return;
     }
     s_buffers.erase(it);

@@ -1091,7 +1091,7 @@ inline int daDemo00_c::execute() {
                         }
                         case 1:
 #if TARGET_PC
-                            // Suppress demo22_01's M_077 write. On Dusklight, the transform flag
+                            // Suppress demo22_01's M_077 write. On 暮光, the transform flag
                             // is set by the Shadow Crystal item.
                             if (dSv_event_flag_c::saveBitLabels[sp0E] == dSv_event_flag_c::M_077) {
                                 break;

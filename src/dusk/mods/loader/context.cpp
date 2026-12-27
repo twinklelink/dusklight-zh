@@ -33,7 +33,7 @@ void fail_mod(LoadedMod& mod, ModResult code, std::string_view message) {
     mod.servicesRegistered = false;
     ModLoader::instance().notify_mod_failure(mod, firstFailure);
     log::write(
-        mod.metadata.id, LOG_LEVEL_ERROR, "failed: {} ({})", message, static_cast<int>(code));
+        mod.metadata.id, LOG_LEVEL_ERROR, "失败：{}（{}）", message, static_cast<int>(code));
 }
 
 }  // namespace dusk::mods

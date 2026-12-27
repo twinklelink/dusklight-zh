@@ -295,9 +295,9 @@ bool window_dispatch_event(const SDL_Event& event) {
         callback(owner->context.get(), handle, &windowEvent, userData);
     } catch (const std::exception& e) {
         fail_mod(
-            *owner, MOD_ERROR, fmt::format("Exception in window event callback: {}", e.what()));
+            *owner, MOD_ERROR, fmt::format("窗口事件回调中发生异常：{}", e.what()));
     } catch (...) {
-        fail_mod(*owner, MOD_ERROR, "Unknown exception in window event callback");
+        fail_mod(*owner, MOD_ERROR, "窗口事件回调中出现未知异常");
     }
     return true;
 }

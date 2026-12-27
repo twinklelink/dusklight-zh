@@ -26,7 +26,7 @@ namespace {
 
 FILE* ThrowIfNotOpen(const FileStream& file) {
     if (!file.GetFileHandle()) {
-        throw std::runtime_error("Invalid file handle!");
+        throw std::runtime_error("文件句柄无效！");
     }
 
     return static_cast<FILE*>(file.GetFileHandle());
@@ -70,7 +70,7 @@ FileStream::FileStream() noexcept : file(nullptr) {}
 
 FileStream::FileStream(FILE* file) : file(file) {
     if (!file) {
-        CRASH("Invalid file handle");
+        CRASH("文件句柄无效");
     }
 }
 

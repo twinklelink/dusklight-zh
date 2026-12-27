@@ -52,7 +52,7 @@ struct Range {
 struct State {
     std::vector<Range> executableRanges;
     std::vector<Range> writableRanges;
-    std::string failureReason = "not initialized";
+    std::string failureReason = "未初始化";
     bool loaded = false;
     bool initialized = false;
 };
@@ -129,7 +129,7 @@ void initialize() {
         (imageHeader->cpusubtype & ~CPU_SUBTYPE_MASK) == CPU_SUBTYPE_ARM64E ||
         (imageHeader->cpusubtype & CPU_SUBTYPE_ARM64_PTR_AUTH_MASK) != 0)
     {
-        fail("main image is not a supported 64-bit arm64 Mach-O image");
+        fail("主镜像不是受支持的 64 位 arm64 Mach-O 镜像");
         return;
     }
 
@@ -140,25 +140,25 @@ void initialize() {
         if (commandOffset > imageHeader->sizeofcmds ||
             imageHeader->sizeofcmds - commandOffset < sizeof(load_command))
         {
-            fail("main image has malformed load commands");
+            fail("主镜像的加载命令格式错误");
             return;
         }
         const auto* command = reinterpret_cast<const load_command*>(commands + commandOffset);
         if (command->cmdsize < sizeof(load_command) ||
             command->cmdsize > imageHeader->sizeofcmds - commandOffset)
         {
-            fail("main image has malformed load commands");
+            fail("主镜像的加载命令格式错误");
             return;
         }
         if (command->cmd == LC_SEGMENT_64) {
             if (command->cmdsize < sizeof(segment_command_64)) {
-                fail("main image has a truncated segment command");
+                fail("主镜像的段命令被截断");
                 return;
             }
             const auto* segment = reinterpret_cast<const segment_command_64*>(command);
             const uint64_t vmEnd = segment->vmaddr + segment->vmsize;
             if (vmEnd < segment->vmaddr) {
-                fail("main image segment range overflows");
+                fail("主镜像段范围溢出");
                 return;
             }
             uintptr_t begin = 0;
@@ -166,7 +166,7 @@ void initialize() {
             if (!slide_address(slide, segment->vmaddr, begin) ||
                 !slide_address(slide, vmEnd, end) || end < begin)
             {
-                fail("main image runtime segment range overflows");
+                fail("主镜像运行时段范围溢出");
                 return;
             }
             constexpr vm_prot_t kRx = VM_PROT_READ | VM_PROT_EXECUTE;
@@ -182,14 +182,14 @@ void initialize() {
     if (commandOffset != imageHeader->sizeofcmds || s_state.executableRanges.empty() ||
         s_state.writableRanges.empty())
     {
-        fail("main image has no usable executable or writable segments");
+        fail("主镜像没有可用的可执行或可写段");
         return;
     }
 
     s_state.failureReason.clear();
     s_state.loaded = true;
 #else
-    unavailable("prepatch support is not available in this build");
+    unavailable("此构建不支持预补丁");
 #endif
 }
 

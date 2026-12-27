@@ -45,7 +45,7 @@ ModResult host_publish_service(
 void host_fail(ModContext* context, const ModResult code, const char* message) {
     auto* mod = mod_from_context(context);
     if (mod != nullptr) {
-        fail_mod(*mod, code, message != nullptr ? message : "Mod reported an unknown failure");
+        fail_mod(*mod, code, message != nullptr ? message : "Mod 报告了未知失败");
     }
 }
 
@@ -91,14 +91,14 @@ ModResult host_data_dir(ModContext* context, const char** outPath) {
         const fs::path path = fs::absolute(dusk::ConfigPath / "mod_data" / mod->metadata.id, ec);
         if (ec) {
             log::write(mod->metadata.id, LOG_LEVEL_ERROR,
-                "failed to resolve persistent mod data directory: {}", ec.message());
+                "无法解析 mod 持久数据目录：{}", ec.message());
             return MOD_ERROR;
         }
 
         fs::create_directories(path, ec);
         if (ec) {
             log::write(mod->metadata.id, LOG_LEVEL_ERROR,
-                "failed to create persistent mod data directory {}: {}",
+                "无法创建 mod 持久数据目录 {}：{}",
                 borealis::io::fs_path_to_string(path), ec.message());
             return MOD_ERROR;
         }
@@ -167,9 +167,9 @@ void host_mod_detached(LoadedMod& mod) {
                 MOD_LIFECYCLE_DETACHED, watcher.userData);
         } catch (const std::exception& e) {
             fail_mod(*owner, MOD_ERROR,
-                fmt::format("Exception in mod lifecycle callback: {}", e.what()));
+                fmt::format("mod 生命周期回调中发生异常：{}", e.what()));
         } catch (...) {
-            fail_mod(*owner, MOD_ERROR, "Unknown exception in mod lifecycle callback");
+            fail_mod(*owner, MOD_ERROR, "mod 生命周期回调中出现未知异常");
         }
     }
 }

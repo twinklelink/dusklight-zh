@@ -43,10 +43,10 @@ std::string resolve_image_path(ModBundle& bundle, const std::string& modId, std:
     if (!manifestPath.empty()) {
         if (!utils::is_safe_resource_path(manifestPath)) {
             log::write(
-                modId, LOG_LEVEL_WARN, "invalid {} path '{}' in mod.json", key, manifestPath);
+                modId, LOG_LEVEL_WARN, "mod.json 中的 {} 路径「{}」无效", key, manifestPath);
         } else if (!bundle_has_file(bundle, manifestPath)) {
             log::write(
-                modId, LOG_LEVEL_WARN, "{} path '{}' not found in bundle", key, manifestPath);
+                modId, LOG_LEVEL_WARN, "安装包中找不到 {} 路径「{}」", key, manifestPath);
         } else {
             return manifestPath;
         }
@@ -63,7 +63,7 @@ uint16_t parse_runtime_version_component(std::string_view text, std::string_view
     if (text.empty() || error != std::errc{} || end != text.data() + text.size() ||
         value > UINT16_MAX)
     {
-        throw InvalidModDataException(fmt::format("Invalid {} in runtime version pin", fieldName));
+        throw InvalidModDataException(fmt::format("运行时版本锁定中的{}无效", fieldName));
     }
     return static_cast<uint16_t>(value);
 }
@@ -74,7 +74,7 @@ std::optional<DelegatedModRuntime> parse_runtime(const nlohmann::json& manifest)
         return std::nullopt;
     }
     if (!field->is_string()) {
-        throw InvalidModDataException("runtime must be a string");
+        throw InvalidModDataException("runtime 必须是字符串");
     }
 
     const std::string pin = field->get<std::string>();
@@ -83,21 +83,21 @@ std::optional<DelegatedModRuntime> parse_runtime(const nlohmann::json& manifest)
         at >= MOD_META_SERVICE_ID_SIZE)
     {
         throw InvalidModDataException(
-            "runtime must be a service id followed by @major or @major.minor");
+            "runtime 必须是服务 ID 后跟 @major 或 @major.minor");
     }
 
     const std::string_view version{pin.data() + at + 1, pin.size() - at - 1};
     const auto dot = version.find('.');
     if (dot != std::string_view::npos && version.find('.', dot + 1) != std::string_view::npos) {
-        throw InvalidModDataException("runtime version pin has too many components");
+        throw InvalidModDataException("runtime 版本锁定包含过多组件");
     }
 
     DelegatedModRuntime result;
     result.id = pin.substr(0, at);
     result.major = parse_runtime_version_component(
-        dot == std::string_view::npos ? version : version.substr(0, dot), "major version");
+        dot == std::string_view::npos ? version : version.substr(0, dot), "主版本号");
     if (dot != std::string_view::npos) {
-        result.minMinor = parse_runtime_version_component(version.substr(dot + 1), "minor version");
+        result.minMinor = parse_runtime_version_component(version.substr(dot + 1), "次版本号");
     }
     return result;
 }
@@ -118,8 +118,8 @@ LoadedManifest load_manifest(const std::filesystem::path& modPath, ModBundle& bu
 
     if (!utils::is_valid_mod_id(metaId)) {
         throw InvalidModDataException{fmt::format(
-            "Invalid mod ID '{}'; expected lowercase letters, digits, or underscores separated "
-            "by single periods, with no leading or trailing period.",
+            "mod ID「{}」无效；应为小写字母、数字或下划线，以单个点分隔，"
+            "且开头和结尾不能是点。",
             metaId)};
     }
 
@@ -130,7 +130,7 @@ LoadedManifest load_manifest(const std::filesystem::path& modPath, ModBundle& bu
         metaVersion = "?"s;
     }
     if (metaAuthor.empty()) {
-        metaAuthor = "unknown"s;
+        metaAuthor = "未知"s;
     }
 
     std::string iconPath = resolve_image_path(bundle, metaId, "icon", metaIcon, "res/icon.png"s);
@@ -166,7 +166,7 @@ bool inspect_mod_bundle(
     } catch (const std::exception& exception) {
         error = exception.what();
     } catch (...) {
-        error = "Unknown bundle validation error";
+        error = "未知的安装包校验错误";
     }
     return false;
 }

@@ -79,35 +79,35 @@ static const char* ActorShortName(s16 profname) {
 static base_process_class* ParseProcArg(
     const std::string& s, unsigned int foundProcId, const CommandOutput& output) {
     if (s.empty() || s[0] != '@') {
-        output("Error: proc reference must start with @");
+        output("错误：proc 引用必须以 @ 开头");
         return nullptr;
     }
     const std::string inner = s.substr(1);
     unsigned int id;
     if (inner == "found") {
         if (foundProcId == 0) {
-            output("Error: @found is not set");
+            output("错误：@found 未设置");
             return nullptr;
         }
         id = foundProcId;
     } else if (inner == "link") {
         auto* player = dComIfGp_getPlayer(0);
         if (player == nullptr) {
-            output("Error: player not available");
+            output("错误：玩家不可用");
             return nullptr;
         }
         id = (unsigned int)fpcM_GetID(player);
     } else {
         const auto v = ParseLong(inner);
         if (!v) {
-            output("Error: invalid proc ID");
+            output("错误：无效的 proc ID");
             return nullptr;
         }
         id = (unsigned int)*v;
     }
     auto* proc = fpcM_SearchByID(id);
     if (proc == nullptr) {
-        output(fmt::format(FMT_STRING("Error: proc {} not found"), id));
+        output(fmt::format(FMT_STRING("错误：找不到 proc {}"), id));
         return nullptr;
     }
     return proc;
@@ -121,7 +121,7 @@ static fopAc_ac_c* ParseActorArg(
         return nullptr;
     }
     if (!fopAcM_IsActor(proc)) {
-        output("Error: proc is not an actor");
+        output("错误：proc 不是 actor");
         return nullptr;
     }
     return static_cast<fopAc_ac_c*>(proc);
@@ -147,7 +147,7 @@ static bool TryAngle(
     }
     const auto a = ParseLong(args[i]);
     if (!a) {
-        output("Error: invalid angle");
+        output("错误：无效的角度");
         return false;
     }
     out = (s16)*a;
@@ -288,7 +288,7 @@ void runCommand(std::string_view cmdLine, CommandState& state, const CommandOutp
     auto requirePlayer = [&]() -> daAlink_c* {
         auto* p = (daAlink_c*)dComIfGp_getPlayer(0);
         if (p == nullptr) {
-            output("Error: player not available");
+            output("错误：玩家不可用");
         }
         return p;
     };
@@ -312,7 +312,7 @@ void runCommand(std::string_view cmdLine, CommandState& state, const CommandOutp
                 }
                 const cXyz destPos = destAc->current.pos;
                 ac->current.pos = destPos;
-                output(fmt::format(FMT_STRING("Moved actor {} to ({:.2f}, {:.2f}, {:.2f})"), ac->id,
+                output(fmt::format(FMT_STRING("已把 actor {} 移动到 ({:.2f}, {:.2f}, {:.2f})"), ac->id,
                     destPos.x, destPos.y, destPos.z));
                 return;
             }
@@ -320,31 +320,31 @@ void runCommand(std::string_view cmdLine, CommandState& state, const CommandOutp
             if (args.size() >= 5) {
                 const auto pos = ParseXYZ(args, 2);
                 if (!pos) {
-                    output("Error: invalid coordinates");
+                    output("错误：无效的坐标");
                     return;
                 }
                 ac->current.pos = *pos;
                 if (!TryAngle(ac->shape_angle.y, args, 5, output)) {
                     return;
                 }
-                output(fmt::format(FMT_STRING("Moved actor {} to ({:.2f}, {:.2f}, {:.2f})"), ac->id,
+                output(fmt::format(FMT_STRING("已把 actor {} 移动到 ({:.2f}, {:.2f}, {:.2f})"), ac->id,
                     pos->x, pos->y, pos->z));
                 return;
             }
 
             player->current.pos = ac->current.pos;
-            output(fmt::format(FMT_STRING("Teleported to actor {} ({:.2f}, {:.2f}, {:.2f})"),
+            output(fmt::format(FMT_STRING("已传送到 actor {} ({:.2f}, {:.2f}, {:.2f})"),
                 ac->id, ac->current.pos.x, ac->current.pos.y, ac->current.pos.z));
             return;
         }
 
         if (args.size() < 4) {
-            output("Usage: tp <x> <y> <z> [angle]  |  tp @<procId> [<x> <y> <z> [angle] | @link]");
+            output("用法：tp <x> <y> <z> [angle]  |  tp @<procId> [<x> <y> <z> [angle] | @link]");
             return;
         }
         const auto pos = ParseXYZ(args, 1);
         if (!pos) {
-            output("Error: invalid coordinates");
+            output("错误：无效的坐标");
             return;
         }
         player->current.pos = *pos;
@@ -352,13 +352,13 @@ void runCommand(std::string_view cmdLine, CommandState& state, const CommandOutp
             return;
         }
         output(fmt::format(
-            FMT_STRING("Teleported to ({:.2f}, {:.2f}, {:.2f})"), pos->x, pos->y, pos->z));
+            FMT_STRING("已传送到 ({:.2f}, {:.2f}, {:.2f})"), pos->x, pos->y, pos->z));
         return;
     }
 
     if (cmd == "spawn") {
         if (args.size() < 2) {
-            output("Usage: spawn <actorId> [params] [x y z] [angle]");
+            output("用法：spawn <actorId> [params] [x y z] [angle]");
             return;
         }
         auto* player = requirePlayer();
@@ -368,7 +368,7 @@ void runCommand(std::string_view cmdLine, CommandState& state, const CommandOutp
 
         const auto actorId = ParseActorId(args[1]);
         if (!actorId) {
-            output("Error: unknown actor ID or name");
+            output("错误：未知的 actor ID 或名称");
             return;
         }
 
@@ -376,7 +376,7 @@ void runCommand(std::string_view cmdLine, CommandState& state, const CommandOutp
         if (args.size() >= 3) {
             const auto p = ParseLong(args[2]);
             if (!p) {
-                output("Error: invalid params");
+                output("错误：无效的参数");
                 return;
             }
             paramsL = *p;
@@ -386,7 +386,7 @@ void runCommand(std::string_view cmdLine, CommandState& state, const CommandOutp
         if (args.size() >= 6) {
             const auto spawnPos = ParseXYZ(args, 3);
             if (!spawnPos) {
-                output("Error: invalid spawn coordinates");
+                output("错误：无效的生成坐标");
                 return;
             }
             pos = *spawnPos;
@@ -409,42 +409,42 @@ void runCommand(std::string_view cmdLine, CommandState& state, const CommandOutp
             *actorId, (u32)paramsL, &pos, player->current.roomNo, &angle, &scale, (s8)-1);
         fpcLy_SetCurrentLayer(savedLayer);
 
-        output(result != 0 ? fmt::format(FMT_STRING("Spawned actorId=0x{:04X} procId={}"),
+        output(result != 0 ? fmt::format(FMT_STRING("已生成 actorId=0x{:04X} procId={}"),
                                  (unsigned int)(u16)*actorId, result) :
-                             fmt::format(FMT_STRING("Failed to spawn actorId=0x{:04X}"),
+                             fmt::format(FMT_STRING("生成 actorId=0x{:04X} 失败"),
                                  (unsigned int)(u16)*actorId));
         return;
     }
 
     if (cmd == "reset") {
         JUTGamePad::C3ButtonReset::sResetSwitchPushing = true;
-        output("Soft reset triggered");
+        output("已触发软重置");
         return;
     }
 
     if (cmd == "warp") {
         if (args.size() < 4) {
-            output("Usage: warp <stageName> <point> <roomNo> [layer=-1]");
-            output("  e.g.  warp F_SP121 0 0");
+            output("用法：warp <stageName> <point> <roomNo> [layer=-1]");
+            output("  例如  warp F_SP121 0 0");
             return;
         }
         const auto pointL = ParseLong(args[2]), roomL = ParseLong(args[3]);
         if (!pointL || !roomL) {
-            output("Error: invalid point or room number");
+            output("错误：无效的 point 或 room 编号");
             return;
         }
         long layerL = -1;
         if (args.size() >= 5) {
             const auto l = ParseLong(args[4]);
             if (!l) {
-                output("Error: invalid layer");
+                output("错误：无效的 layer");
                 return;
             }
             layerL = *l;
         }
         state.lastWarpStage = args[1];
         dComIfGp_setNextStage(state.lastWarpStage.c_str(), (s16)*pointL, (s8)*roomL, (s8)layerL);
-        output(fmt::format(FMT_STRING("Warping to {} point={} room={} layer={}"), args[1],
+        output(fmt::format(FMT_STRING("正在传送到 {} point={} room={} layer={}"), args[1],
             (int)(s16)*pointL, (int)(s8)*roomL, (int)(s8)layerL));
         return;
     }
@@ -454,7 +454,7 @@ void runCommand(std::string_view cmdLine, CommandState& state, const CommandOutp
         if (args.size() >= 2) {
             const auto id = ParseActorId(args[1]);
             if (!id) {
-                output("Error: unknown actor ID or name");
+                output("错误：未知的 actor ID 或名称");
                 return;
             }
             targetId = *id;
@@ -462,8 +462,8 @@ void runCommand(std::string_view cmdLine, CommandState& state, const CommandOutp
         std::vector<std::string> results;
         ListContext ctx{targetId, &results};
         fpcLyIt_OnlyHere(fpcLy_RootLayer(), ListActorCallback, &ctx);
-        output(results.empty() ? "No matching actors found" :
-                                 fmt::format(FMT_STRING("Found {} actor(s):"), results.size()));
+        output(results.empty() ? "未找到匹配的 actor" :
+                                 fmt::format(FMT_STRING("找到 {} 个 actor："), results.size()));
         for (const auto& r : results) {
             output(r);
         }
@@ -472,12 +472,12 @@ void runCommand(std::string_view cmdLine, CommandState& state, const CommandOutp
 
     if (cmd == "killall") {
         if (args.size() < 2) {
-            output("Usage: killall <actorId|name>");
+            output("用法：killall <actorId|name>");
             return;
         }
         const auto targetId = ParseActorId(args[1]);
         if (!targetId) {
-            output("Error: unknown actor ID or name");
+            output("错误：未知的 actor ID 或名称");
             return;
         }
         FindContext ctx{*targetId, {}};
@@ -485,7 +485,7 @@ void runCommand(std::string_view cmdLine, CommandState& state, const CommandOutp
         for (auto* proc : ctx.matches) {
             fpcM_Delete(proc);
         }
-        output(fmt::format(FMT_STRING("Deleted {} actor(s) of type {} ({})"),
+        output(fmt::format(FMT_STRING("已删除 {} 个类型为 {} ({}) 的 actor"),
             (int)ctx.matches.size(), (unsigned int)(u16)*targetId, ActorShortName(*targetId)));
         return;
     }
@@ -500,14 +500,14 @@ void runCommand(std::string_view cmdLine, CommandState& state, const CommandOutp
         if (args.size() >= 2) {
             const auto amount = ParseLong(args[1]);
             if (!amount) {
-                output("Error: invalid amount");
+                output("错误：无效的数量");
                 return;
             }
             newLife =
                 (u16)std::max(0L, std::min((long)maxLife, (long)dComIfGs_getLife() + *amount));
         }
         dComIfGs_setLife(newLife);
-        output(fmt::format(FMT_STRING("Health: {}/{}"), (int)newLife, (int)maxLife));
+        output(fmt::format(FMT_STRING("生命：{}/{}"), (int)newLife, (int)maxLife));
         return;
     }
 
@@ -518,14 +518,14 @@ void runCommand(std::string_view cmdLine, CommandState& state, const CommandOutp
                 return;
             }
             fpcM_Delete(proc);
-            output(fmt::format(FMT_STRING("Deleted proc {}"), proc->id));
+            output(fmt::format(FMT_STRING("已删除 proc {}"), proc->id));
         } else {
             auto* player = requirePlayer();
             if (player == nullptr) {
                 return;
             }
             dComIfGs_setLife(0);
-            output("Set Link's health to 0");
+            output("已把林克生命设为 0");
         }
         return;
     }
@@ -534,7 +534,7 @@ void runCommand(std::string_view cmdLine, CommandState& state, const CommandOutp
         const bool doFreeze = (cmd == "freeze");
         if (args.size() < 2) {
             g_dComIfAc_gameInfo.mPause = doFreeze;
-            output(doFreeze ? "Global freeze on" : "Global freeze off");
+            output(doFreeze ? "全局冻结已开启" : "全局冻结已关闭");
             return;
         }
         auto* ac = ParseActorArg(args[1], state.foundProcId, output);
@@ -543,10 +543,10 @@ void runCommand(std::string_view cmdLine, CommandState& state, const CommandOutp
         }
         if (doFreeze) {
             fpcM_PauseEnable(ac, 1);
-            output(fmt::format(FMT_STRING("Froze actor {}"), (unsigned int)ac->id));
+            output(fmt::format(FMT_STRING("已冻结 actor {}"), (unsigned int)ac->id));
         } else {
             fpcM_PauseDisable(ac, 1);
-            output(fmt::format(FMT_STRING("Unfroze actor {}"), (unsigned int)ac->id));
+            output(fmt::format(FMT_STRING("已解冻 actor {}"), (unsigned int)ac->id));
         }
         return;
     }
@@ -555,12 +555,12 @@ void runCommand(std::string_view cmdLine, CommandState& state, const CommandOutp
         if (args.size() >= 2) {
             const auto hz = ParseLong(args[1]);
             if (!hz || *hz <= 0) {
-                output("Error: rate must be a positive integer");
+                output("错误：rate 必须是正整数");
                 return;
             }
             dusk::game_clock::set_sim_rate((float)*hz);
         }
-        output(fmt::format(FMT_STRING("Sim rate: {:.0f} hz"), dusk::game_clock::get_sim_rate()));
+        output(fmt::format(FMT_STRING("模拟速率：{:.0f} hz"), dusk::game_clock::get_sim_rate()));
         return;
     }
 
@@ -568,7 +568,7 @@ void runCommand(std::string_view cmdLine, CommandState& state, const CommandOutp
         if (args.size() >= 2) {
             const auto val = ParseLong(args[1]);
             if (!val || *val < 0 || *val > 255) {
-                output("Error: value must be 0-255");
+                output("错误：数值必须在 0-255 之间");
                 return;
             }
             cDmr_SkipInfo = (u8)*val;
@@ -581,12 +581,12 @@ void runCommand(std::string_view cmdLine, CommandState& state, const CommandOutp
         if (args.size() >= 2) {
             const auto t = ParseFloat(args[1]);
             if (!t || *t < 0.0f || *t > 360.0f) {
-                output("Error: time must be a float between 0 and 360");
+                output("错误：time 必须是 0 到 360 之间的浮点数");
                 return;
             }
             dKy_instant_timechg(*t);
         }
-        output(fmt::format(FMT_STRING("Time: {:.2f} ({}:{:02d})"), dComIfGs_getTime(),
+        output(fmt::format(FMT_STRING("时间：{:.2f} ({}:{:02d})"), dComIfGs_getTime(),
             dKy_getdaytime_hour(), dKy_getdaytime_minute()));
         return;
     }
@@ -596,32 +596,32 @@ void runCommand(std::string_view cmdLine, CommandState& state, const CommandOutp
         if (args.size() >= 2) {
             const auto amount = ParseLong(args[1]);
             if (!amount) {
-                output("Error: invalid amount");
+                output("错误：无效的数量");
                 return;
             }
             dComIfGs_setRupee((u16)std::max(0L, std::min((long)maxRupees, *amount)));
         }
-        output(fmt::format(FMT_STRING("Rupees: {}/{}"), (int)dComIfGs_getRupee(), (int)maxRupees));
+        output(fmt::format(FMT_STRING("卢比：{}/{}"), (int)dComIfGs_getRupee(), (int)maxRupees));
         return;
     }
 
     if (cmd == "find") {
         if (args.size() < 2) {
             if (state.foundProcId == 0) {
-                output("@found is not set");
+                output("@found 未设置");
                 return;
             }
             auto* proc = fpcM_SearchByID(state.foundProcId);
             output(proc != nullptr && fopAcM_IsActor(proc) ?
                        "@found = " + actorLine(proc) :
-                       fmt::format(FMT_STRING("@found = {} (no longer exists)"),
+                       fmt::format(FMT_STRING("@found = {} (已不存在)"),
                            (unsigned int)state.foundProcId));
             return;
         }
 
         const auto targetId = ParseActorId(args[1]);
         if (!targetId) {
-            output("Error: unknown actor ID or name");
+            output("错误：未知的 actor ID 或名称");
             return;
         }
 
@@ -629,7 +629,7 @@ void runCommand(std::string_view cmdLine, CommandState& state, const CommandOutp
         if (args.size() >= 3) {
             const auto n = ParseLong(args[2]);
             if (!n || *n < 1) {
-                output("Error: index must be >= 1");
+                output("错误：索引必须 >= 1");
                 return;
             }
             targetN = (int)*n;
@@ -639,7 +639,7 @@ void runCommand(std::string_view cmdLine, CommandState& state, const CommandOutp
         fpcLyIt_OnlyHere(fpcLy_RootLayer(), FindActorCallback, &ctx);
 
         if (ctx.matches.empty()) {
-            output(fmt::format(FMT_STRING("No actors found for '{}'"), args[1]));
+            output(fmt::format(FMT_STRING("找不到 '{}' 对应的 actor"), args[1]));
             return;
         }
 
@@ -648,7 +648,7 @@ void runCommand(std::string_view cmdLine, CommandState& state, const CommandOutp
 
         if (targetN > (int)ctx.matches.size()) {
             output(fmt::format(
-                FMT_STRING("Error: only {} actor(s) of that type exist"), (int)ctx.matches.size()));
+                FMT_STRING("错误：该类型只有 {} 个 actor"), (int)ctx.matches.size()));
             return;
         }
 
@@ -664,19 +664,19 @@ void runCommand(std::string_view cmdLine, CommandState& state, const CommandOutp
 
         if (sub == "attach") {
             s_cameraFly.active = false;
-            output("Camera attached");
+            output("相机已附加");
             return;
         }
 
         auto* cam = getCamera();
-        if (cam == nullptr) { output("Error: camera not available"); return; }
+        if (cam == nullptr) { output("错误：相机不可用"); return; }
 
         if (sub == "detach") {
             s_cameraFly.active      = true;
             s_cameraFly.duration    = 0.0f;
             s_cameraFly.startEye    = s_cameraFly.endEye    = cam->iEye();
             s_cameraFly.startCenter = s_cameraFly.endCenter = cam->iCenter();
-            output("Camera detached");
+            output("相机已分离");
             return;
         }
 
@@ -693,26 +693,26 @@ void runCommand(std::string_view cmdLine, CommandState& state, const CommandOutp
                 s_cameraFly.active = true; s_cameraFly.duration = 0.0f;
                 s_cameraFly.startEye = s_cameraFly.endEye = newEye;
                 s_cameraFly.startCenter = s_cameraFly.endCenter = actorPos;
-                    output(fmt::format(FMT_STRING("Camera moved to actor {}"), ac->id));
+                    output(fmt::format(FMT_STRING("相机已移动到 actor {}"), ac->id));
                 return;
             }
             // camera tp x y z [h] [v]
             if (args.size() < 5) {
-                output("Usage: camera tp <x> <y> <z> [h_angle] [v_angle]  |  camera tp @<ref>");
+                output("用法：camera tp <x> <y> <z> [h_angle] [v_angle]  |  camera tp @<ref>");
                 return;
             }
             const auto pos = ParseXYZ(args, 2);
-            if (!pos) { output("Error: invalid coordinates"); return; }
+            if (!pos) { output("错误：无效的坐标"); return; }
             s16 h = 0, v = 0;
             cameraToAngles(cam, h, v);
             if (args.size() >= 6) {
                 const auto hv = ParseLong(args[5]);
-                if (!hv) { output("Error: invalid h_angle"); return; }
+                if (!hv) { output("错误：无效的 h_angle"); return; }
                 h = (s16)*hv;
             }
             if (args.size() >= 7) {
                 const auto vv = ParseLong(args[6]);
-                if (!vv) { output("Error: invalid v_angle"); return; }
+                if (!vv) { output("错误：无效的 v_angle"); return; }
                 v = (s16)*vv;
             }
             const cXyz dir = anglesToDir(h, v);
@@ -722,7 +722,7 @@ void runCommand(std::string_view cmdLine, CommandState& state, const CommandOutp
             s_cameraFly.active = true; s_cameraFly.duration = 0.0f;
             s_cameraFly.startEye = s_cameraFly.endEye = *pos;
             s_cameraFly.startCenter = s_cameraFly.endCenter = center;
-            output(fmt::format(FMT_STRING("Camera teleported to ({:.2f}, {:.2f}, {:.2f})"),
+            output(fmt::format(FMT_STRING("相机已传送到 ({:.2f}, {:.2f}, {:.2f})"),
                 pos->x, pos->y, pos->z));
             return;
         }
@@ -731,7 +731,7 @@ void runCommand(std::string_view cmdLine, CommandState& state, const CommandOutp
             s16 h = 0, v = 0;
             cameraToAngles(cam, h, v);
             const cXyz eye = cam->iEye();
-            output(fmt::format(FMT_STRING("Camera: ({:.2f}, {:.2f}, {:.2f}) h={} v={}"),
+            output(fmt::format(FMT_STRING("相机：({:.2f}, {:.2f}, {:.2f}) h={} v={}"),
                 eye.x, eye.y, eye.z, (int)h, (int)v));
             return;
         }
@@ -739,11 +739,11 @@ void runCommand(std::string_view cmdLine, CommandState& state, const CommandOutp
         if (sub == "fly") {
             // camera fly <time> <x> <y> <z> [h] [v]  |  camera fly <time> @<ref>
             if (args.size() < 4) {
-                output("Usage: camera fly <time> <x> <y> <z> [h_angle] [v_angle]  |  camera fly <time> @<ref>");
+                output("用法：camera fly <time> <x> <y> <z> [h_angle] [v_angle]  |  camera fly <time> @<ref>");
                 return;
             }
             const auto t = ParseFloat(args[2]);
-            if (!t || *t <= 0) { output("Error: invalid time"); return; }
+            if (!t || *t <= 0) { output("错误：无效的时间"); return; }
             const float flyTime = *t;
 
             cXyz targetPos;
@@ -757,18 +757,18 @@ void runCommand(std::string_view cmdLine, CommandState& state, const CommandOutp
                 v = 0;
             } else {
                 if (args.size() < 6) {
-                    output("Usage: camera fly <time> <x> <y> <z> [h_angle] [v_angle]  |  camera fly <time> @<ref>");
+                    output("用法：camera fly <time> <x> <y> <z> [h_angle] [v_angle]  |  camera fly <time> @<ref>");
                     return;
                 }
                 const auto pos = ParseXYZ(args, 3);
-                if (!pos) { output("Error: invalid coordinates"); return; }
+                if (!pos) { output("错误：无效的坐标"); return; }
                 targetPos = *pos;
                 cameraToAngles(cam, h, v);
                 if (args.size() >= 7) {
-                    const auto hv = ParseLong(args[6]); if (!hv) { output("Error: invalid h_angle"); return; } h = (s16)*hv;
+                    const auto hv = ParseLong(args[6]); if (!hv) { output("错误：无效的 h_angle"); return; } h = (s16)*hv;
                 }
                 if (args.size() >= 8) {
-                    const auto vv = ParseLong(args[7]); if (!vv) { output("Error: invalid v_angle"); return; } v = (s16)*vv;
+                    const auto vv = ParseLong(args[7]); if (!vv) { output("错误：无效的 v_angle"); return; } v = (s16)*vv;
                 }
             }
 
@@ -784,24 +784,24 @@ void runCommand(std::string_view cmdLine, CommandState& state, const CommandOutp
             s_cameraFly.endCenter   = endCenter;
             s_cameraFly.duration    = flyTime;
             s_cameraFly.elapsed     = 0.0f;
-            output(fmt::format(FMT_STRING("Camera flying to ({:.2f}, {:.2f}, {:.2f}) over {:.1f}s"),
+            output(fmt::format(FMT_STRING("相机将在 {:.1f} 秒内飞到 ({:.2f}, {:.2f}, {:.2f})"),
                 targetPos.x, targetPos.y, targetPos.z, flyTime));
             return;
         }
 
-        output("Usage: camera detach | attach | tp ... | fly ... | pos");
+        output("用法：camera detach | attach | tp ... | fly ... | pos");
         return;
     }
 
     if (cmd == "echo") {
         if (args.size() >= 2 && args[1] == "off") {
             state.echoEnabled = false;
-            output("Echo disabled");
+            output("回显已关闭");
         } else if (args.size() >= 2 && args[1] == "on") {
             state.echoEnabled = true;
-            output("Echo enabled");
+            output("回显已开启");
         } else {
-            output(state.echoEnabled ? "Echo: on" : "Echo: off");
+            output(state.echoEnabled ? "回显：开" : "回显：关");
         }
         return;
     }
@@ -810,7 +810,7 @@ void runCommand(std::string_view cmdLine, CommandState& state, const CommandOutp
         auto* player = requirePlayer();
         if (player == nullptr) { return; }
         player->procCoMetamorphoseInit();
-        output("Transforming");
+        output("正在变身");
         return;
     }
 
@@ -819,11 +819,11 @@ void runCommand(std::string_view cmdLine, CommandState& state, const CommandOutp
         if (player == nullptr) { return; }
         if (args.size() >= 2) {
             const auto a = ParseLong(args[1]);
-            if (!a) { output("Error: invalid angle"); return; }
+            if (!a) { output("错误：无效的角度"); return; }
             player->shape_angle.y = (s16)*a;
-            output(fmt::format(FMT_STRING("Angle set to {}"), (int)(s16)*a));
+            output(fmt::format(FMT_STRING("角度已设为 {}"), (int)(s16)*a));
         } else {
-            output(fmt::format(FMT_STRING("Angle: {}"), (int)player->shape_angle.y));
+            output(fmt::format(FMT_STRING("角度：{}"), (int)player->shape_angle.y));
         }
         return;
     }
@@ -833,10 +833,10 @@ void runCommand(std::string_view cmdLine, CommandState& state, const CommandOutp
         if (player == nullptr) {
             return;
         }
-        output(fmt::format(FMT_STRING("pos: {:.4f} {:.4f} {:.4f}"), player->current.pos.x,
+        output(fmt::format(FMT_STRING("位置：{:.4f} {:.4f} {:.4f}"), player->current.pos.x,
             player->current.pos.y, player->current.pos.z));
         output(
-            fmt::format(FMT_STRING("stage: {}  room: {}  entry: {}"), dComIfGp_getStartStageName(),
+            fmt::format(FMT_STRING("区域：{}  房间：{}  入口：{}"), dComIfGp_getStartStageName(),
                 (int)player->current.roomNo, (int)dComIfGp_getStartStagePoint()));
         return;
     }
@@ -844,39 +844,39 @@ void runCommand(std::string_view cmdLine, CommandState& state, const CommandOutp
     if (cmd == "help") {
         output("@<ref>  =  @<procId> | @found | @link");
         output("");
-        output("angle [value]                               Get or set Link's facing angle");
-        output("camera detach | attach                      Detach or reattach camera");
-        output("camera pos                                  Print camera position and angles");
-        output("camera tp <x> <y> <z> [h] [v]               Teleport camera (h/v are s16 angles)");
-        output("camera tp @<ref>                            Teleport camera to actor");
-        output("camera fly <t> <x> <y> <z> [h] [v]          Fly camera over t seconds (h/v are s16 angles)");
-        output("camera fly <t> @<ref>                       Fly camera to actor");
-        output("ebf [0-255]                                 Get or set cDmr_SkipInfo");
-        output("echo on | off                               Enable or disable command echo");
-        output("find <id|name> [n=1]                        Store nth actor as @found");
-        output("freeze [@<ref>]                             Freeze globally, or freeze actor");
-        output("heal [amount]                               Heal to max, or by relative amount");
-        output("kill                                        Set Link health to 0");
-        output("kill @<ref>                                 Delete proc");
-        output("killall <id|name>                           Delete all actors of a type");
-        output("list [id|name]                              List actors in scene");
-        output("pos                                         Print player position and stage");
-        output("rate [hz]                                   Get or set sim rate (1-480, default 30)");
-        output("reset                                       Soft reset");
-        output("rupees [amount]                             Get or set rupee count");
-        output("spawn <id|name> [params] [x y z] [angle]    Spawn actor");
-        output("time [0-360]                                Get or set time of day");
-        output("tp <x> <y> <z> [angle]                      Teleport Link to coords");
-        output("tp @<ref>                                   Teleport Link to actor");
-        output("tp @<ref> <x> <y> <z> [angle]               Move actor to coords");
-        output("tp @<ref> @<ref>                            Move actor to actor");
-        output("transform                                   Force transform");
-        output("unfreeze [@<ref>]                           Unfreeze globally, or unfreeze actor");
-        output("warp <stage> <point> <room> [layer]         Warp to stage");
+        output("angle [value]                               获取或设置林克的朝向角度");
+        output("camera detach | attach                      分离或重新附加相机");
+        output("camera pos                                  打印相机位置与角度");
+        output("camera tp <x> <y> <z> [h] [v]               传送相机（h/v 为 s16 角度）");
+        output("camera tp @<ref>                            把相机传送到 actor");
+        output("camera fly <t> <x> <y> <z> [h] [v]          在 t 秒内飞行相机（h/v 为 s16 角度）");
+        output("camera fly <t> @<ref>                       把相机飞向 actor");
+        output("ebf [0-255]                                 获取或设置 cDmr_SkipInfo");
+        output("echo on | off                               开启或关闭命令回显");
+        output("find <id|name> [n=1]                        把第 n 个 actor 存为 @found");
+        output("freeze [@<ref>]                             全局冻结，或冻结指定 actor");
+        output("heal [amount]                               回满生命，或按相对量回复");
+        output("kill                                        把林克的生命设为 0");
+        output("kill @<ref>                                 删除 proc");
+        output("killall <id|name>                           删除该类型的所有 actor");
+        output("list [id|name]                              列出场景中的 actor");
+        output("pos                                         打印玩家位置与区域");
+        output("rate [hz]                                   获取或设置模拟速率（1-480，默认 30）");
+        output("reset                                       软重置");
+        output("rupees [amount]                             获取或设置卢比数量");
+        output("spawn <id|name> [params] [x y z] [angle]    生成 actor");
+        output("time [0-360]                                获取或设置一天中的时间");
+        output("tp <x> <y> <z> [angle]                      把林克传送到坐标");
+        output("tp @<ref>                                   把林克传送到 actor");
+        output("tp @<ref> <x> <y> <z> [angle]               把 actor 移动到坐标");
+        output("tp @<ref> @<ref>                            把 actor 移动到另一个 actor");
+        output("transform                                   强制变身");
+        output("unfreeze [@<ref>]                           全局解冻，或解冻指定 actor");
+        output("warp <stage> <point> <room> [layer]         传送到区域");
         return;
     }
 
-    output(fmt::format(FMT_STRING("Unknown command '{}' (try 'help')"), cmd));
+    output(fmt::format(FMT_STRING("未知命令 '{}'（试试 'help'）"), cmd));
 }
 
 }  // namespace dusk

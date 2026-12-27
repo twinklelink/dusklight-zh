@@ -262,10 +262,10 @@ ItemCheckResolution item_check_resolve(const char* name, uint8_t itemNo, fopAc_a
             }
         } catch (const std::exception& e) {
             fail_mod(*resolve.mod, MOD_ERROR,
-                fmt::format("Exception in item check resolver for '{}': {}", name, e.what()));
+                fmt::format("道具判定解析器「{}」中发生异常：{}", name, e.what()));
         } catch (...) {
             fail_mod(*resolve.mod, MOD_ERROR,
-                fmt::format("Unknown exception in item check resolver for '{}'", name));
+                fmt::format("道具判定解析器「{}」中发生未知异常", name));
         }
     }
     return {

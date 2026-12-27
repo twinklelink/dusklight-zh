@@ -355,7 +355,7 @@ public:
                     }
                 }
             } catch (const std::exception& exception) {
-                mError = fmt::format("The mod request failed: {}", exception.what());
+                mError = fmt::format("mod 请求失败：{}", exception.what());
             } catch (...) {
                 mError = "mod 请求失败。";
             }
@@ -399,7 +399,7 @@ private:
                 "正在获取 mod 详情和图片...");
             return;
         }
-        append_status(status, fmt::format("Could not load {}", mSummary.name), mError);
+        append_status(status, fmt::format("无法加载 {}", mSummary.name), mError);
         auto* retryRoot = append(status, "catalog-retry-actions");
         auto& retry = add_child<NavGroup>(retryRoot, NavGroup::Props{});
         retry.add_item<Button>("重试").on_pressed([this] { begin_fetch(); });
@@ -477,7 +477,7 @@ public:
                 mAction = Action::Resume;
                 icon = "play_arrow";
                 label = "继续";
-                caption = fmt::format("{} kept on disk", format_bytes(queued->completed));
+                caption = fmt::format("{} 已保留在磁盘上", format_bytes(queued->completed));
                 break;
             case Retrying:
                 icon = "warning";
@@ -838,7 +838,7 @@ DetailContent::DetailContent(
         }
         if (requiredDusklight != 0) {
             auto* row = append(dependencyList, "catalog-dependency");
-            append_text_element(row, "catalog-dependency-name", "Dusklight 服务");
+            append_text_element(row, "catalog-dependency-name", "暮光服务");
             append_text_element(row, "catalog-dependency-status",
                 dusklightProblems.empty() ?
                     fmt::format("{} required · Available", requiredDusklight) :
@@ -1159,7 +1159,7 @@ void ModBrowser::update() {
             }
         } catch (const std::exception& exception) {
             finish_fetch(
-                {.error = fmt::format("The catalog request failed: {}", exception.what())});
+                {.error = fmt::format("目录请求失败：{}", exception.what())});
         } catch (...) {
             finish_fetch({.error = "目录请求失败。"});
         }

@@ -188,7 +188,7 @@ borealis::http::Result publish_download(borealis::http::Result result,
             std::error_code ignored;
             std::filesystem::remove(temporary, ignored);
             result.error = borealis::http::Error::Io;
-            result.message = fmt::format("Failed to publish download: {}", copyError);
+            result.message = fmt::format("无法发布下载：{}", copyError);
             return result;
         }
 
@@ -196,18 +196,18 @@ borealis::http::Result publish_download(borealis::http::Result result,
         if (!borealis::io::atomic_replace(temporary, destination, replaceError)) {
             std::filesystem::remove(temporary, ec);
             result.error = borealis::http::Error::Io;
-            result.message = fmt::format("Failed to publish download: {}", replaceError);
+            result.message = fmt::format("无法发布下载：{}", replaceError);
             return result;
         }
         std::filesystem::remove(staging, ec);
         return result;
     } catch (const std::exception& exception) {
         result.error = borealis::http::Error::Io;
-        result.message = fmt::format("Failed to publish download: {}", exception.what());
+        result.message = fmt::format("无法发布下载：{}", exception.what());
         return result;
     } catch (...) {
         result.error = borealis::http::Error::Io;
-        result.message = "Failed to publish download";
+        result.message = "无法发布下载";
         return result;
     }
 }
@@ -242,7 +242,7 @@ void http_frame_begin() {
         } catch (...) {
             result = {
                 .error = borealis::http::Error::Io,
-                .message = "HTTP request completion failed",
+                .message = "HTTP 请求完成失败",
             };
         }
 
@@ -275,7 +275,7 @@ void http_frame_begin() {
             .download_path = downloadSucceeded ? publishedPath.c_str() : nullptr,
         };
 
-        guarded_callback(*owner, "HTTP completion callback",
+        guarded_callback(*owner, "HTTP 完成回调",
             [&] { callback(owner->context.get(), handle, &snapshot, userData); });
         s_requests.erase(handle);
     }

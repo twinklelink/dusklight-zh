@@ -81,7 +81,7 @@ static std::string lifecycle_error_message(
     if (error.message[0] != '\0') {
         return error.message;
     }
-    return fmt::format("{} failed with result {}", fnName, static_cast<int>(result));
+    return fmt::format("{} 失败，结果码 {}", fnName, static_cast<int>(result));
 }
 
 std::string escape_mod_id_for_config(std::string_view const id) {
@@ -127,7 +127,7 @@ static void warn_unpublished_deferred_exports(const LoadedMod& mod) {
             svc::find_service_record(serviceExport->service_id.chars, serviceExport->major_version);
         if (record != nullptr && record->service == nullptr) {
             log::write(mod.metadata.id, LOG_LEVEL_WARN,
-                "declared deferred service '{}@{}' but never published it during initialization",
+                "声明了延迟服务「{}@{}」，但初始化期间从未发布",
                 serviceExport->service_id.chars, serviceExport->major_version);
         }
     }
@@ -159,11 +159,11 @@ LoadedMod* ModLoader::try_load_mod(const fs::path& modPath, bool fromDir, uint32
     if (const auto* existing = find_mod(manifest.metadata.id)) {
         if (existing->searchDirIndex < searchDirIndex) {
             log::write(manifest.metadata.id, LOG_LEVEL_INFO,
-                "{} shadowed by higher-priority duplicate {}",
+                "{} 被更高优先级的重复项 {} 覆盖",
                 data::abbreviated_path_string(modPath),
                 data::abbreviated_path_string(existing->modPath));
         } else {
-            log::write(manifest.metadata.id, LOG_LEVEL_ERROR, "duplicate mod id, not loading {}",
+            log::write(manifest.metadata.id, LOG_LEVEL_ERROR, "重复的 mod id，正在跳过 {}",
                 data::abbreviated_path_string(modPath));
         }
         return nullptr;
@@ -195,7 +195,7 @@ LoadedMod* ModLoader::try_load_mod(const fs::path& modPath, bool fromDir, uint32
         }
         if (ec) {
             fail_mod(mod, MOD_ERROR,
-                fmt::format("Failed to create script scratch directory: {}", ec.message()));
+                fmt::format("无法创建脚本暂存目录：{}", ec.message()));
         } else {
             mod.dirUtf8 = borealis::io::fs_path_to_string(mod.dir);
         }
@@ -204,13 +204,13 @@ LoadedMod* ModLoader::try_load_mod(const fs::path& modPath, bool fromDir, uint32
         mod.manifestInfo = build_manifest_info(mod.native->parsed);
     }
 
-    log::write(mod.metadata.id, LOG_LEVEL_INFO, "found '{}' v{} by {} ({})", mod.metadata.name,
+    log::write(mod.metadata.id, LOG_LEVEL_INFO, "找到「{}」v{}，作者 {}（{}）", mod.metadata.name,
         mod.metadata.version, mod.metadata.author, data::abbreviated_path_string(modPath));
     return &mod;
 }
 
 bool ModLoader::activate_mod(LoadedMod& mod) {
-    log::write(mod.metadata.id, LOG_LEVEL_INFO, "activating mod");
+    log::write(mod.metadata.id, LOG_LEVEL_INFO, "正在激活 mod");
     mod.active = true;
 
     // Asset-only mods have no lifecycle beyond their overlay files.
@@ -221,7 +221,7 @@ bool ModLoader::activate_mod(LoadedMod& mod) {
 
     if (mod.native && !mod.servicesRegistered) {
         if (!register_static_service_exports(mod)) {
-            log::write(mod.metadata.id, LOG_LEVEL_ERROR, "failed to register service exports");
+            log::write(mod.metadata.id, LOG_LEVEL_ERROR, "注册服务导出失败");
             deactivate_mod(mod);
             return false;
         }
@@ -229,7 +229,7 @@ bool ModLoader::activate_mod(LoadedMod& mod) {
     }
 
     if (mod.native && !resolve_service_imports(mod)) {
-        log::write(mod.metadata.id, LOG_LEVEL_ERROR, "failed to resolve service imports");
+        log::write(mod.metadata.id, LOG_LEVEL_ERROR, "解析服务导入失败");
         deactivate_mod(mod);
         return false;
     }
@@ -255,7 +255,7 @@ bool ModLoader::activate_mod(LoadedMod& mod) {
             service->update == nullptr || service->deactivate == nullptr)
         {
             fail_mod(mod, MOD_UNAVAILABLE,
-                fmt::format("Runtime service {}@{} has an invalid lifecycle contract", runtime.id,
+                fmt::format("运行时服务 {}@{} 的生命周期契约无效", runtime.id,
                     runtime.major));
             deactivate_mod(mod);
             return false;
@@ -265,7 +265,7 @@ bool ModLoader::activate_mod(LoadedMod& mod) {
     }
 
     const char* initializeName = mod.native ? "mod_initialize" : "runtime activate";
-    log::write(mod.metadata.id, LOG_LEVEL_TRACE, "calling {}", initializeName);
+    log::write(mod.metadata.id, LOG_LEVEL_TRACE, "正在调用 {}", initializeName);
     try {
         ModError error = MOD_ERROR_INIT;
         const auto result = mod.native ?
@@ -274,14 +274,14 @@ bool ModLoader::activate_mod(LoadedMod& mod) {
                                     mod.runtime->providerContext, mod.context.get(), &error);
         if (result == MOD_OK && !mod.loadFailed) {
             mod.initialized = true;
-            log::write(mod.metadata.id, LOG_LEVEL_TRACE, "{} succeeded", initializeName);
+            log::write(mod.metadata.id, LOG_LEVEL_TRACE, "{} 成功", initializeName);
         } else if (result != MOD_OK && !mod.loadFailed) {
             fail_mod(mod, result, lifecycle_error_message(initializeName, result, error));
         }
     } catch (const std::exception& e) {
-        fail_mod(mod, MOD_ERROR, fmt::format("Exception in {}: {}", initializeName, e.what()));
+        fail_mod(mod, MOD_ERROR, fmt::format("{} 中发生异常：{}", initializeName, e.what()));
     } catch (...) {
-        fail_mod(mod, MOD_ERROR, fmt::format("Unknown exception in {}", initializeName));
+        fail_mod(mod, MOD_ERROR, fmt::format("{} 中发生未知异常", initializeName));
     }
 
     warn_unpublished_deferred_exports(mod);
@@ -302,7 +302,7 @@ void ModLoader::deactivate_mod(LoadedMod& mod) {
                                (mod.runtime.has_value() && mod.runtime->service != nullptr)))
     {
         const char* shutdownName = mod.native ? "mod_shutdown" : "runtime deactivate";
-        log::write(mod.metadata.id, LOG_LEVEL_TRACE, "calling {}", shutdownName);
+        log::write(mod.metadata.id, LOG_LEVEL_TRACE, "正在调用 {}", shutdownName);
         try {
             ModError error = MOD_ERROR_INIT;
             const auto result = mod.native ?
@@ -310,17 +310,17 @@ void ModLoader::deactivate_mod(LoadedMod& mod) {
                                     mod.runtime->service->deactivate(
                                         mod.runtime->providerContext, mod.context.get(), &error);
             if (result == MOD_OK) {
-                log::write(mod.metadata.id, LOG_LEVEL_TRACE, "{} succeeded", shutdownName);
+                log::write(mod.metadata.id, LOG_LEVEL_TRACE, "{} 成功", shutdownName);
             } else {
-                log::write(mod.metadata.id, LOG_LEVEL_ERROR, "{} failed: {}", shutdownName,
+                log::write(mod.metadata.id, LOG_LEVEL_ERROR, "{} 失败：{}", shutdownName,
                     lifecycle_error_message(shutdownName, result, error));
             }
         } catch (const std::exception& exception) {
-            log::write(
-                mod.metadata.id, LOG_LEVEL_ERROR, "{} threw: {}", shutdownName, exception.what());
+            log::write(mod.metadata.id, LOG_LEVEL_ERROR, "{} 抛出异常：{}", shutdownName,
+                exception.what());
         } catch (...) {
             log::write(
-                mod.metadata.id, LOG_LEVEL_ERROR, "{} threw an unknown exception", shutdownName);
+                mod.metadata.id, LOG_LEVEL_ERROR, "{} 抛出了未知异常", shutdownName);
         }
     }
     mod.initialized = false;
@@ -369,7 +369,7 @@ void ModLoader::init() {
     for (const auto& package : packages) {
         const auto* selected = select_package(packages, package.metadata.id);
         if (selected != &package) {
-            log::write(package.metadata.id, LOG_LEVEL_INFO, "{} v{} shadowed by {} v{}",
+            log::write(package.metadata.id, LOG_LEVEL_INFO, "{} v{} 被 {} v{} 覆盖",
                 data::abbreviated_path_string(package.path), package.metadata.version,
                 data::abbreviated_path_string(selected->path), selected->metadata.version);
             continue;
@@ -407,14 +407,14 @@ void ModLoader::init() {
     // services until they can actually initialize.
     for (auto& mod : mods()) {
         if (!mod.cvarIsEnabled->getValue()) {
-            log::write(mod.metadata.id, LOG_LEVEL_INFO, "disabled by config");
+            log::write(mod.metadata.id, LOG_LEVEL_INFO, "已被配置禁用");
             mod.active = false;
             mod.suspendedByProvider = false;
             continue;
         }
         if (!mod.loadFailed && !required_deps_active(mod)) {
             log::write(
-                mod.metadata.id, LOG_LEVEL_INFO, "suspended: a required provider is disabled");
+                mod.metadata.id, LOG_LEVEL_INFO, "已挂起：某个必需的服务提供者优先被禁用");
             mod.active = false;
             mod.suspendedByProvider = true;
             continue;
@@ -429,7 +429,7 @@ void ModLoader::init() {
         if (register_static_service_exports(mod)) {
             mod.servicesRegistered = true;
         } else {
-            log::write(mod.metadata.id, LOG_LEVEL_ERROR, "failed to register service exports");
+            log::write(mod.metadata.id, LOG_LEVEL_ERROR, "注册服务导出失败");
             deactivate_mod(mod);
         }
     }
@@ -486,7 +486,7 @@ ModOperationHandle ModLoader::request_reload(std::string_view id) {
             .operation = operation,
         });
     } else {
-        complete_operation(operation, false, "The mod is no longer installed");
+        complete_operation(operation, false, "该 mod 已不再安装");
     }
     return operation;
 }
@@ -567,16 +567,17 @@ void ModLoader::flush_toasts() {
 
     ui::Toast toast{.type = "warning", .duration = std::chrono::seconds{5}};
     if (names.size() == 1) {
-        toast.title = "Mod failed";
+        toast.title = "Mod 失败";
         toast.content =
-            fmt::format("<div><b>{}</b> failed and was disabled.</div><div>Check Mods for "
-                        "more information.</div>",
+            fmt::format("<div><b>{}</b> 激活失败，已被禁用。</div><div>更多信息请查看 "
+                        "mod 列表。</div>",
                 ui::escape(names.front()));
     } else {
-        toast.title = "Mods failed";
-        toast.content = fmt::format("<div><b>{} mods</b> failed and were disabled.</div><div>Check "
-                                    "Mods for more information.</div>",
-            names.size());
+        toast.title = "Mod 失败";
+        toast.content =
+            fmt::format("<div><b>{} 个 mod</b> 激活失败，已被禁用。</div><div>更多信息请查看 "
+                        "mod 列表。</div>",
+                names.size());
     }
     ui::push_toast(std::move(toast));
 }
@@ -611,7 +612,7 @@ std::vector<LoadedMod*> ModLoader::collect_lifecycle_set(LoadedMod& target) cons
 }
 
 bool ModLoader::reload_bundle(LoadedMod& mod) {
-    log::write(mod.metadata.id, LOG_LEVEL_INFO, "reloading from {}",
+    log::write(mod.metadata.id, LOG_LEVEL_INFO, "正在从 {} 重新加载",
         data::abbreviated_path_string(mod.modPath));
 
     std::shared_ptr<ModBundle> newBundle;
@@ -621,14 +622,14 @@ bool ModLoader::reload_bundle(LoadedMod& mod) {
         newBundle = load_bundle(mod.modPath, fs::is_directory(mod.modPath, ec));
         newManifest = load_manifest(mod.modPath, *newBundle);
     } catch (const std::exception& e) {
-        fail_mod(mod, MOD_ERROR, fmt::format("Reload failed: {}", e.what()));
+        fail_mod(mod, MOD_ERROR, fmt::format("重新加载失败：{}", e.what()));
         return false;
     }
 
     if (newManifest.metadata.id != mod.metadata.id) {
         fail_mod(mod, MOD_CONFLICT,
             fmt::format(
-                "Mod ID changed on reload ('{}'); restart required", newManifest.metadata.id));
+                "重新加载后 mod ID 发生变化（「{}」），需要重启", newManifest.metadata.id));
         return false;
     }
 
@@ -658,7 +659,7 @@ bool ModLoader::reload_bundle(LoadedMod& mod) {
         // The reload changes the mod's imports/exports; rebuild the dependency graph so edges,
         // init/tick/shutdown order and cascade sets reflect the new manifest.
         log::write(mod.metadata.id, LOG_LEVEL_INFO,
-            "changed its service imports/exports; rebuilding mod dependency graph");
+            "服务导入/导出发生变化，正在重建 mod 依赖图");
         mod.manifestInfo = std::move(newInfo);
         loader::sort_mods(m_mods);
     }
@@ -678,7 +679,7 @@ void ModLoader::resume_lifecycle_set(const std::vector<LoadedMod*>& affected) {
             if (register_static_service_exports(*mod)) {
                 mod->servicesRegistered = true;
             } else {
-                log::write(mod->metadata.id, LOG_LEVEL_ERROR, "failed to register service exports");
+                log::write(mod->metadata.id, LOG_LEVEL_ERROR, "注册服务导出失败");
                 deactivate_mod(*mod);
             }
         }
@@ -691,7 +692,7 @@ void ModLoader::resume_lifecycle_set(const std::vector<LoadedMod*>& affected) {
         if (!required_deps_active(*mod)) {
             mod->suspendedByProvider = true;
             log::write(
-                mod->metadata.id, LOG_LEVEL_INFO, "suspended: a required provider is disabled");
+                mod->metadata.id, LOG_LEVEL_INFO, "已挂起：某个必需的服务提供者优先被禁用");
             continue;
         }
         mod->suspendedByProvider = false;
@@ -719,7 +720,7 @@ void ModLoader::apply_lifecycle_change(
             continue;
         }
         const bool wasActive = mod->active;
-        log::write(mod->metadata.id, LOG_LEVEL_INFO, "deactivating mod");
+        log::write(mod->metadata.id, LOG_LEVEL_INFO, "正在停用 mod");
         deactivate_mod(*mod);
         if (mod != &target && wasActive) {
             // Provisional; cleared below if the mod comes straight back up.
@@ -801,7 +802,7 @@ void ModLoader::forget_mod(LoadedMod& mod) {
     for (auto* affectedMod : affected | std::views::reverse) {
         const bool wasActive = affectedMod->active;
         if (affectedMod->active || affectedMod->initialized || affectedMod->native != nullptr) {
-            log::write(affectedMod->metadata.id, LOG_LEVEL_INFO, "deactivating mod");
+            log::write(affectedMod->metadata.id, LOG_LEVEL_INFO, "正在停用 mod");
             deactivate_mod(*affectedMod);
         }
         if (affectedMod != &mod && wasActive) {
@@ -834,7 +835,7 @@ void ModLoader::forget_mod(LoadedMod& mod) {
         affectedMod->suspendedByProvider = needsRemovedProvider;
         if (needsRemovedProvider) {
             log::write(affectedMod->metadata.id, LOG_LEVEL_INFO,
-                "suspended: required provider '{}' was removed", modId);
+                "已挂起：必需的服务提供者「{}」已被移除", modId);
         } else {
             resumable.push_back(affectedMod);
         }
@@ -842,7 +843,7 @@ void ModLoader::forget_mod(LoadedMod& mod) {
     resume_lifecycle_set(resumable);
 
     ++m_generation;
-    log::write(modId, LOG_LEVEL_INFO, "forgot removed package");
+    log::write(modId, LOG_LEVEL_INFO, "已忘记被移除的安装包");
 }
 
 ModLoader::OperationResult ModLoader::load_runtime_mod(const fs::path& requestedPath) {
@@ -852,8 +853,8 @@ ModLoader::OperationResult ModLoader::load_runtime_mod(const fs::path& requested
     if (error || !fs::exists(status)) {
         return {
             .success = false,
-            .message = error ? fmt::format("Could not inspect the package: {}", error.message()) :
-                               "The package was not found",
+            .message = error ? fmt::format("无法检查安装包：{}", error.message()) :
+                               "未找到安装包",
         };
     }
 
@@ -866,13 +867,13 @@ ModLoader::OperationResult ModLoader::load_runtime_mod(const fs::path& requested
     } catch (const std::exception& exception) {
         return {
             .success = false,
-            .message = fmt::format("Invalid mod package: {}", exception.what()),
+            .message = fmt::format("mod 安装包无效：{}", exception.what()),
         };
     }
     if (const auto* duplicate = find_mod(metadata->id)) {
         return {
             .success = false,
-            .message = fmt::format("A mod with this ID is already loaded from {}",
+            .message = fmt::format("相同 ID 的 mod 已从 {} 加载",
                 data::abbreviated_path_string(duplicate->modPath)),
         };
     }
@@ -880,7 +881,7 @@ ModLoader::OperationResult ModLoader::load_runtime_mod(const fs::path& requested
     if (mod == nullptr) {
         return {
             .success = false,
-            .message = "The mod could not be loaded",
+            .message = "无法加载该 mod",
         };
     }
 
@@ -890,13 +891,13 @@ ModLoader::OperationResult ModLoader::load_runtime_mod(const fs::path& requested
     if (!mod->cvarIsEnabled->getValue()) {
         mod->active = false;
         mod->suspendedByProvider = false;
-        log::write(mod->metadata.id, LOG_LEVEL_INFO, "installed disabled by config");
+        log::write(mod->metadata.id, LOG_LEVEL_INFO, "已安装，但被配置禁用");
     } else if (!mod->loadFailed) {
         mod->active = false;
         apply_lifecycle_change(*mod, false);
     }
     ++m_generation;
-    log::write(mod->metadata.id, LOG_LEVEL_INFO, "installed at runtime");
+    log::write(mod->metadata.id, LOG_LEVEL_INFO, "已在运行时安装");
     return runtime_result(*mod);
 }
 
@@ -905,7 +906,7 @@ ModLoader::OperationResult ModLoader::reload_runtime_mod(
     if (mod.nativeInPlace && replacement == nullptr) {
         return {
             .success = false,
-            .message = "An in-place native library cannot be reloaded",
+            .message = "原地原生库无法重新加载",
             .mod = &mod,
         };
     }
@@ -923,7 +924,7 @@ ModLoader::OperationResult ModLoader::uninstall_runtime_mod(LoadedMod& mod) {
     }
     record_package_sources(mod, packages);
     if (!can_uninstall(mod)) {
-        return {.success = false, .message = "No installed package to remove"};
+        return {.success = false, .message = "没有可移除的已安装安装包"};
     }
 
     std::string removalError;
@@ -936,7 +937,7 @@ ModLoader::OperationResult ModLoader::uninstall_runtime_mod(LoadedMod& mod) {
         std::error_code error;
         fs::remove(package.path, error);
         if (error) {
-            removalError = fmt::format("Could not remove {}: {}",
+            removalError = fmt::format("无法移除 {}：{}",
                 data::abbreviated_path_string(package.path), error.message());
         }
         return !error;
@@ -965,7 +966,7 @@ ModLoader::OperationResult ModLoader::runtime_result(LoadedMod& mod) {
     if (mod.loadFailed) {
         return {
             .success = false,
-            .message = mod.failureReason.empty() ? "Mod failed to activate" : mod.failureReason,
+            .message = mod.failureReason.empty() ? "Mod 激活失败" : mod.failureReason,
             .mod = &mod,
         };
     }
@@ -978,7 +979,7 @@ ModLoader::OperationResult ModLoader::runtime_result(LoadedMod& mod) {
     }
     if (!mod.cvarIsEnabled->getValue()) {
         return {
-            .message = "Installed, disabled by config",
+            .message = "已安装，但被配置禁用",
             .mod = &mod,
         };
     }
@@ -990,7 +991,7 @@ ModLoader::OperationResult ModLoader::install_staged(
     if (m_searchDirs.empty()) {
         return {
             .success = false,
-            .message = "No writable mods directory is configured",
+            .message = "未配置可写的 mod 目录",
         };
     }
     std::error_code error;
@@ -999,7 +1000,7 @@ ModLoader::OperationResult ModLoader::install_staged(
         return {
             .success = false,
             .message =
-                fmt::format("Could not resolve the user mods directory: {}", error.message()),
+                fmt::format("无法解析用户 mod 目录：{}", error.message()),
         };
     }
     const auto stagingDir = userDir / ".staging";
@@ -1011,7 +1012,7 @@ ModLoader::OperationResult ModLoader::install_staged(
         Log.error("拒绝来自 {} 的暂存安装", data::abbreviated_path_string(requestedPath));
         return {
             .success = false,
-            .message = "The package is not in the mod staging directory",
+            .message = "安装包不在 mod 暂存目录中",
         };
     }
 
@@ -1020,13 +1021,13 @@ ModLoader::OperationResult ModLoader::install_staged(
     if (!inspect_mod_bundle(path, metadata, validationError)) {
         return {
             .success = false,
-            .message = fmt::format("Invalid mod package: {}", validationError),
+            .message = fmt::format("mod 安装包无效：{}", validationError),
         };
     }
 
     if (update) {
         if (metadata.id != update->modId || metadata.version != update->targetVersion) {
-            return {.success = false, .message = "The update package identity changed"};
+            return {.success = false, .message = "更新安装包的身份标识发生变化"};
         }
         if (auto reason = updates::validate(*update); !reason.empty()) {
             return {.success = false, .message = std::move(reason)};
@@ -1038,7 +1039,7 @@ ModLoader::OperationResult ModLoader::install_staged(
     if (installed != nullptr && !can_update(*installed)) {
         return {
             .success = false,
-            .message = "Cannot install mod over a development directory",
+            .message = "无法在开发目录上安装 mod",
         };
     }
 
@@ -1046,14 +1047,14 @@ ModLoader::OperationResult ModLoader::install_staged(
         if (mod.metadata.id != metadata.id && fs::equivalent(mod.modPath, destination, error)) {
             return {
                 .success = false,
-                .message = "The destination filename belongs to a different mod",
+                .message = "目标文件名属于另一个 mod",
             };
         }
     }
     error.clear();
 
     if (!borealis::update::parse_version(metadata.version)) {
-        return {.success = false, .message = "The package version is invalid"};
+        return {.success = false, .message = "安装包版本无效"};
     }
     std::vector<PackageCandidate> packages;
     try {
@@ -1067,7 +1068,7 @@ ModLoader::OperationResult ModLoader::install_staged(
         return {
             .success = false,
             .message = fmt::format(
-                "A newer version ({}) is already installed", selected->metadata.version),
+                "已安装更新的版本（{}）", selected->metadata.version),
         };
     }
 
@@ -1122,7 +1123,7 @@ void ModLoader::apply_pending_requests() {
                             ui::escape(ui::mod_image_source(*result.mod, metadata.iconPath)));
                 ui::push_toast({
                     .type = "mod-installed",
-                    .title = "Mod installed",
+                    .title = "Mod 已安装",
                     .content = fmt::format(
                         R"(<row><mod-icon>{}</mod-icon><mod-info><mod-name><b>{}</b><small class="version">v{}</small></mod-name><small>{}</small></mod-info></row>)",
                         iconRml, ui::escape(metadata.name), ui::escape(metadata.version),
@@ -1132,9 +1133,9 @@ void ModLoader::apply_pending_requests() {
             } else if (!result.success && result.mod == nullptr) {
                 ui::push_toast({
                     .type = "warning",
-                    .title = "Mod install failed",
+                    .title = "Mod 安装失败",
                     .content =
-                        result.message.empty() ? "The loader rejected the package" : result.message,
+                        result.message.empty() ? "加载器拒绝了该安装包" : result.message,
                     .duration = std::chrono::seconds{6},
                 });
             }
@@ -1155,7 +1156,7 @@ void ModLoader::apply_pending_requests() {
         if (const auto* reload = std::get_if<ReloadRequest>(&request)) {
             auto* mod = find_mod(reload->modId);
             if (mod == nullptr) {
-                complete_operation(reload->operation, false, "The mod is no longer installed");
+                complete_operation(reload->operation, false, "该 mod 已不再安装");
                 continue;
             }
             auto result = reload_runtime_mod(*mod);
@@ -1174,7 +1175,7 @@ void ModLoader::apply_pending_requests() {
             if (result.success) {
                 queue::remove_by_mod_id(removedId);
                 ui::push_toast({
-                    .title = result.mod != nullptr ? "User update removed" : "Mod uninstalled",
+                    .title = result.mod != nullptr ? "用户更新已移除" : "Mod 已卸载",
                     .content = removedName,
                     .duration = std::chrono::seconds{2},
                 });
@@ -1188,7 +1189,7 @@ void ModLoader::apply_pending_requests() {
             std::ranges::find(coalesced, lifecycle.modId, &LifecycleRequest::modId);
         if (existing != coalesced.end()) {
             complete_operation(
-                existing->operation, false, "Superseded by a newer lifecycle request");
+                existing->operation, false, "已被更新的生命周期请求取代");
             *existing = lifecycle;
         } else {
             coalesced.push_back(lifecycle);
@@ -1199,7 +1200,7 @@ void ModLoader::apply_pending_requests() {
         auto* mod = find_mod(request.modId);
         if (mod == nullptr) {
             Log.warn("未知 mod「{}」的生命周期请求", request.modId);
-            complete_operation(request.operation, false, "The mod is no longer installed");
+            complete_operation(request.operation, false, "该 mod 已不再安装");
             continue;
         }
         if (request.action == LifecycleAction::Enable && mod->enabledApplied) {
@@ -1223,7 +1224,7 @@ void ModLoader::apply_pending_requests() {
             std::string error;
             if (mod->loadFailed) {
                 error =
-                    mod->failureReason.empty() ? "The mod failed to activate" : mod->failureReason;
+                    mod->failureReason.empty() ? "该 mod 激活失败" : mod->failureReason;
             } else if (mod->cvarIsEnabled->getValue() && !mod->active) {
                 error = "必需的服务提供者不可用";
             }
@@ -1258,9 +1259,9 @@ void ModLoader::tick() {
                         delegated ? "runtime update" : "mod_update", result, error));
             }
         } catch (const std::exception& e) {
-            fail_mod(mod, MOD_ERROR, fmt::format("Exception in mod update: {}", e.what()));
+            fail_mod(mod, MOD_ERROR, fmt::format("mod 更新时发生异常：{}", e.what()));
         } catch (...) {
-            fail_mod(mod, MOD_ERROR, "Unknown exception in mod_update");
+            fail_mod(mod, MOD_ERROR, "mod_update 中发生未知异常");
         }
     }
 

@@ -20,40 +20,40 @@ std::string status_message(const borealis::data::Status& status) {
     case None:
         return {};
     case NotInitialized:
-        message = "Data folders have not been initialized.";
+        message = "数据文件夹尚未初始化。";
         break;
     case PreferencePathUnavailable:
-        message = "The system data folder is unavailable.";
+        message = "系统数据文件夹不可用。";
         break;
     case EmptyPath:
-        message = "Choose a folder.";
+        message = "请选择一个文件夹。";
         break;
     case CreateDirectoryFailed:
-        message = "The selected folder could not be created.";
+        message = "无法创建所选文件夹。";
         break;
     case NotDirectory:
-        message = "The selected path is not a folder.";
+        message = "所选路径不是文件夹。";
         break;
     case WriteProbeFailed:
-        message = "The selected folder is not writable.";
+        message = "所选文件夹不可写。";
         break;
     case WriteProbeCleanupFailed:
-        message = "The selected folder could not be validated.";
+        message = "无法验证所选文件夹。";
         break;
     case DescriptorWriteFailed:
-        message = "Dusklight could not save the data folder setting.";
+        message = "暮光无法保存数据文件夹设置。";
         break;
     case MigrationIncomplete:
-        message = "Data migration could not be completed.";
+        message = "数据迁移无法完成。";
         break;
     case OverrideActive:
-        message = "The data folder is fixed by --user-dir for this session.";
+        message = "本次会话的数据文件夹由 --user-dir 固定。";
         break;
     case Unsupported:
-        message = "Changing the data folder is not supported on this platform.";
+        message = "此平台不支持更改数据文件夹。";
         break;
     case OpenFolderFailed:
-        message = "The data folder could not be opened.";
+        message = "无法打开数据文件夹。";
         break;
     }
 
@@ -160,7 +160,7 @@ bool set_custom_data_path(const std::filesystem::path& path, std::string* errorO
 bool set_custom_data_path(const char* path, std::string* errorOut) {
     if (path == nullptr) {
         if (errorOut != nullptr) {
-            *errorOut = "Choose a folder.";
+            *errorOut = "请选择一个文件夹。";
         }
         return false;
     }

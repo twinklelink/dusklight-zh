@@ -144,7 +144,7 @@ bool write_mod_sidecar(
             out << json.dump(2);
             out.close();
             if (!out.good()) {
-                throw std::runtime_error{"write failed"};
+                throw std::runtime_error{"写入失败"};
             }
         }
         std::string error;
@@ -182,7 +182,7 @@ void load_mod_sidecar(const std::filesystem::path& path, const std::string& save
     try {
         std::ifstream in{path};
         if (!in.is_open()) {
-            throw std::runtime_error{"open failed"};
+            throw std::runtime_error{"打开失败"};
         }
         const auto json = nlohmann::json::parse(in);
         if (json.value("version", 0) != kModSidecarVersion) {
@@ -308,10 +308,10 @@ void notify(uint32_t slot, SaveEventFn SaveObserverRecord::* which, const char* 
             (observer.*which)(observer.mod->context.get(), slot, observer.userData);
         } catch (const std::exception& e) {
             fail_mod(*observer.mod, MOD_ERROR,
-                fmt::format("exception in {} save callback: {}", what, e.what()));
+                fmt::format("{} 存档回调中发生异常：{}", what, e.what()));
         } catch (...) {
             fail_mod(*observer.mod, MOD_ERROR,
-                fmt::format("unknown exception in {} save callback", what));
+                fmt::format("{} 存档回调中发生未知异常", what));
         }
     }
 }
@@ -332,13 +332,13 @@ save_manager::Result migrate_legacy_sidecar(
         }
         std::ifstream in{path};
         if (!in.is_open()) {
-            throw std::runtime_error{"Unable to open the legacy mod save file."};
+            throw std::runtime_error{"无法打开旧版 mod 存档文件。"};
         }
         const auto json = nlohmann::json::parse(in);
         in.close();
         if (json.value("version", 0) != kLegacySidecarVersion) {
             throw std::runtime_error{
-                fmt::format("Unsupported legacy mod save version {}.", json.value("version", 0))};
+                fmt::format("不支持的旧版 mod 存档版本 {}。", json.value("version", 0))};
         }
 
         SaveStore legacyStore;
@@ -380,13 +380,13 @@ save_manager::Result migrate_legacy_sidecar(
             if (std::filesystem::exists(destination)) {
                 if (!std::filesystem::is_regular_file(destination)) {
                     throw std::runtime_error{
-                        fmt::format("The mod save destination is not a file: {}",
+                        fmt::format("mod 存档目标不是文件：{}",
                             borealis::io::fs_path_to_string(destination))};
                 }
                 continue;
             }
             if (!write_mod_sidecar(destination, modId, legacyStore)) {
-                throw std::runtime_error{fmt::format("Unable to write migrated mod data: {}",
+                throw std::runtime_error{fmt::format("无法写入迁移后的 mod 数据：{}",
                     borealis::io::fs_path_to_string(destination))};
             }
         }
@@ -396,14 +396,14 @@ save_manager::Result migrate_legacy_sidecar(
         std::string error;
         if (!borealis::io::atomic_replace(path, backupPath, error)) {
             throw std::runtime_error{
-                fmt::format("Unable to preserve the legacy mod save file: {}", error)};
+                fmt::format("无法保留旧版 mod 存档文件：{}", error)};
         }
         s_legacyMigrationChecked = true;
         Log.info(
             "已将旧版 mod 存档数据迁移到「{}」", borealis::io::fs_path_to_string(storage.path));
         return {.ok = true};
     } catch (const std::exception& e) {
-        return {.message = fmt::format("Legacy mod save migration failed: {}", e.what())};
+        return {.message = fmt::format("旧版 mod 存档迁移失败：{}", e.what())};
     }
 }
 

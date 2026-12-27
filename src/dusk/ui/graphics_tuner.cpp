@@ -67,7 +67,7 @@ Rml::String format_post_process_mode(int value) {
     case BloomMode::Classic:
         return "经典";
     case BloomMode::Dusk:
-        return "Dusklight";
+        return "暮光";
     default:
         return "";
     }

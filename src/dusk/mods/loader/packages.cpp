@@ -126,7 +126,7 @@ PackageInstallResult install_package(const fs::path& path, const fs::path& desti
     }
     if (error) {
         return {.replaced = false,
-            .error = fmt::format("Could not inspect the destination: {}", error.message())};
+            .error = fmt::format("无法检查目标位置：{}", error.message())};
     }
     if (fs::exists(destinationStatus)) {
         ModMetadata existingMetadata;
@@ -136,7 +136,7 @@ PackageInstallResult install_package(const fs::path& path, const fs::path& desti
         {
             return {
                 .replaced = false,
-                .error = "The destination filename is already used by another package",
+                .error = "目标文件名已被另一个安装包占用",
             };
         }
     }
@@ -164,7 +164,7 @@ PackageInstallResult install_package(const fs::path& path, const fs::path& desti
     }
     if (error) {
         return {.replaced = false,
-            .error = fmt::format("Could not scan the mods directory: {}", error.message())};
+            .error = fmt::format("无法扫描 mod 目录：{}", error.message())};
     }
 
     std::string replaceError;
@@ -190,7 +190,7 @@ PackageInstallResult install_package(const fs::path& path, const fs::path& desti
             fs::remove(duplicate, error);
         }
         if (error) {
-            cleanupError = fmt::format("Installed, but could not consolidate '{}': {}",
+            cleanupError = fmt::format("已安装，但无法合并「{}」：{}",
                 data::abbreviated_path_string(duplicate), error.message());
             Log.warn("{}", cleanupError);
         }

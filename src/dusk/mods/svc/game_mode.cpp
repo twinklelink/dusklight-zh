@@ -39,10 +39,10 @@ bool invoke_mod_callback(LoadedMod& mod, const char* what, Fn&& fn) {
     try {
         result = fn(&error);
     } catch (const std::exception& exception) {
-        fail_mod(mod, MOD_ERROR, fmt::format("exception in {}: {}", what, exception.what()));
+        fail_mod(mod, MOD_ERROR, fmt::format("{} 中发生异常：{}", what, exception.what()));
         return false;
     } catch (...) {
-        fail_mod(mod, MOD_ERROR, fmt::format("unknown exception in {}", what));
+        fail_mod(mod, MOD_ERROR, fmt::format("{} 中出现未知异常", what));
         return false;
     }
 
@@ -50,7 +50,7 @@ bool invoke_mod_callback(LoadedMod& mod, const char* what, Fn&& fn) {
         fail_mod(mod, result,
             error.message[0] != '\0' ?
                 error.message :
-                fmt::format("{} failed with result {}", what, static_cast<int>(result)));
+                fmt::format("{} 失败，结果码 {}", what, static_cast<int>(result)));
     }
     return result == MOD_OK && mod.active;
 }
@@ -138,35 +138,35 @@ ModResult register_game_mode(ModContext* ctx, const GameModeDesc* desc) {
     gamemode::GameMode mode{id, fullName, *saveName};
     if (desc->on_activated) {
         mode.mOnActivatedFunction = wrap_callback(
-            *owner, desc->on_activated, desc->user_data, "game mode activation callback");
+            *owner, desc->on_activated, desc->user_data, "游戏模式激活回调");
     }
     if (desc->on_deactivated) {
         mode.mOnDeactivatedFunction = wrap_callback(
-            *owner, desc->on_deactivated, desc->user_data, "game mode deactivation callback");
+            *owner, desc->on_deactivated, desc->user_data, "游戏模式停用回调");
     }
     if (desc->on_play) {
         mode.mOnPlayFunction =
-            wrap_callback(*owner, desc->on_play, desc->user_data, "game mode play callback");
+            wrap_callback(*owner, desc->on_play, desc->user_data, "游戏模式播放回调");
     }
     if (desc->on_save_loaded) {
         mode.mOnSaveLoadedFunction = wrap_callback(
-            *owner, desc->on_save_loaded, desc->user_data, "game mode save-loaded callback");
+            *owner, desc->on_save_loaded, desc->user_data, "游戏模式存档加载回调");
     }
     if (desc->on_new_save) {
         mode.mOnNewSaveFunction = wrap_callback(
-            *owner, desc->on_new_save, desc->user_data, "game mode new-save callback");
+            *owner, desc->on_new_save, desc->user_data, "游戏模式新建存档回调");
     }
     if (desc->on_new_save_select) {
         mode.mOnNewSaveSelectFunction = wrap_new_save_select_callback(*owner,
-            desc->on_new_save_select, desc->user_data, "game mode new-save selection callback");
+            desc->on_new_save_select, desc->user_data, "游戏模式新建存档选择回调");
     }
     if (desc->on_game_reset) {
         mode.mOnGameResetFunction =
-            wrap_callback(*owner, desc->on_game_reset, desc->user_data, "game mode reset callback");
+            wrap_callback(*owner, desc->on_game_reset, desc->user_data, "游戏模式重置回调");
     }
     if (desc->on_tick) {
         mode.mOnTickFunction =
-            wrap_callback(*owner, desc->on_tick, desc->user_data, "game mode tick callback");
+            wrap_callback(*owner, desc->on_tick, desc->user_data, "游戏模式逐帧回调");
     }
 
     gamemode::getGameModeManager().registerGameMode(mode);

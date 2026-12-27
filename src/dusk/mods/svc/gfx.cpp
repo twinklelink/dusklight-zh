@@ -258,9 +258,9 @@ void draw_trampoline(const aurora::gfx::DrawContext& ctx, const wgpu::RenderPass
         fn(modContext, &drawContext, payload, payloadSize, userData);
         return;
     } catch (const std::exception& e) {
-        failure = fmt::format("exception in gfx draw callback: {}", e.what());
+        failure = fmt::format("gfx 绘制回调中发生异常：{}", e.what());
     } catch (...) {
-        failure = "unknown exception in gfx draw callback";
+        failure = "gfx 绘制回调中发生未知异常";
     }
 
     std::lock_guard lock{s_mutex};
@@ -307,9 +307,9 @@ void compute_trampoline(const aurora::gfx::EncoderTaskContext& ctx, const wgpu::
         fn(modContext, &computeContext, payload, payloadSize, userData);
         return;
     } catch (const std::exception& e) {
-        failure = fmt::format("exception in gfx compute callback: {}", e.what());
+        failure = fmt::format("gfx 计算回调中发生异常：{}", e.what());
     } catch (...) {
-        failure = "unknown exception in gfx compute callback";
+        failure = "gfx 计算回调中发生未知异常";
     }
 
     std::lock_guard lock{s_mutex};
@@ -506,9 +506,9 @@ void present_trampoline(const aurora::gfx::EncoderTaskContext& ctx, const wgpu::
         }
         return;
     } catch (const std::exception& e) {
-        failure = fmt::format("exception in gfx present callback: {}", e.what());
+        failure = fmt::format("gfx 呈现回调中发生异常：{}", e.what());
     } catch (...) {
-        failure = "unknown exception in gfx present callback";
+        failure = "gfx 呈现回调中发生未知异常";
     }
 
     state->presentPending = false;
@@ -993,9 +993,9 @@ void gfx_run_stage(
             entry.fn(entry.context, &stageContext, entry.userData);
         } catch (const std::exception& e) {
             fail_mod(*entry.owner, MOD_ERROR,
-                fmt::format("exception in gfx stage callback: {}", e.what()));
+                fmt::format("gfx 舞台回调中发生异常：{}", e.what()));
         } catch (...) {
-            fail_mod(*entry.owner, MOD_ERROR, "unknown exception in gfx stage callback");
+            fail_mod(*entry.owner, MOD_ERROR, "gfx 舞台回调中发生未知异常");
         }
 
         AuroraGXSync();
@@ -1005,7 +1005,7 @@ void gfx_run_stage(
                 aurora::gfx::ResolveDesc{.color = false, .depth = false}, discarded);
             s_modOffscreenOpen = false;
             fail_mod(*entry.owner, MOD_ERROR,
-                "gfx stage callback returned with its offscreen pass still open");
+                "gfx 舞台回调返回时其离屏通道仍处于开启状态");
         }
     }
 }

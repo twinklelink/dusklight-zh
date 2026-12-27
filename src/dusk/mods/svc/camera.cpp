@@ -220,10 +220,10 @@ bool run_operators(dCamera_c* camera) {
         } catch (const std::exception& e) {
             fail_mod(*entry.owner, MOD_ERROR,
                 fmt::format(
-                    "exception in camera operator '{}': {}", entry.value.debugName, e.what()));
+                    "相机操作器 '{}' 中发生异常：{}", entry.value.debugName, e.what()));
         } catch (...) {
             fail_mod(*entry.owner, MOD_ERROR,
-                fmt::format("unknown exception in camera operator '{}'", entry.value.debugName));
+                fmt::format("相机操作器 '{}' 中出现未知异常", entry.value.debugName));
         }
 
         if (!useState) {

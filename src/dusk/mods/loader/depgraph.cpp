@@ -163,7 +163,7 @@ void sort_mods(std::vector<std::unique_ptr<LoadedMod>>& mods) {
             }
             for (const size_t index : cycleMods) {
                 fail_mod(*mods[index], MOD_CONFLICT,
-                    "Required service import cycle between mods: " + names);
+                    "mod 之间存在必需的服务导入环：" + names);
                 place(index);
             }
             continue;

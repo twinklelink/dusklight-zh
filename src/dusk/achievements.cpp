@@ -58,8 +58,8 @@ std::vector<AchievementSystem::Entry> AchievementSystem::makeEntries() {
         {
             {
                 "hero_of_twilight",
-                "Hero of Twilight",
-                "Deliver the finishing blow to Ganondorf.",
+                "暮光英雄",
+                "对盖侬多夫造成最后一击。",
                 AchievementCategory::Challenge,
                 false, 0, 0, false
             },
@@ -74,8 +74,8 @@ std::vector<AchievementSystem::Entry> AchievementSystem::makeEntries() {
         {
             {
                 "three_heart_clear",
-                "Hero Mode",
-                "Defeat Ganondorf with only 3 heart containers.",
+                "英雄模式",
+                "仅用 3 颗心容器击败盖侬多夫。",
                 AchievementCategory::Challenge,
                 false, 0, 0, false
             },
@@ -93,8 +93,8 @@ std::vector<AchievementSystem::Entry> AchievementSystem::makeEntries() {
         {
             {
                 "completionist",
-                "Completionist",
-                "Complete the game after collecting all equipment, heart containers, portals, bugs, poes, and hidden skills.",
+                "完美收集者",
+                "在集齐所有装备、心容器、传送门、昆虫、波西与隐藏技能后通关。",
                 AchievementCategory::Challenge,
                 false, 0, 0, false
             },
@@ -263,8 +263,8 @@ std::vector<AchievementSystem::Entry> AchievementSystem::makeEntries() {
         {
             {
                 "princess_of_bugs",
-                "The Princess of Bugs",
-                "Deliver all 24 golden bugs to Agitha.",
+                "虫虫公主",
+                "把全部 24 只金色昆虫交给阿吉莎。",
                 AchievementCategory::Collection,
                 true, 24, 0, false
             },
@@ -276,8 +276,8 @@ std::vector<AchievementSystem::Entry> AchievementSystem::makeEntries() {
         {
             {
                 "all_poes",
-                "Poe Collector",
-                "Collect all 60 Poe Souls.",
+                "波西收藏家",
+                "收集全部 60 个波西之魂。",
                 AchievementCategory::Collection,
                 true, 60, 0, false
             },
@@ -289,8 +289,8 @@ std::vector<AchievementSystem::Entry> AchievementSystem::makeEntries() {
         {
             {
                 "hylian_loach",
-                "Legendary Catch",
-                "Obtain the Hylian Loach in your fishing journal.",
+                "传说之钓",
+                "在钓鱼图鉴中登记海拉鲁鳗。",
                 AchievementCategory::Collection,
                 false, 0, 0, false
             },
@@ -304,8 +304,8 @@ std::vector<AchievementSystem::Entry> AchievementSystem::makeEntries() {
         {
             {
                 "all_fish",
-                "Gone Fishin'",
-                "Obtain all 6 species of fish in your fishing journal.",
+                "钓鱼迷",
+                "在钓鱼图鉴中集齐全部 6 种鱼。",
                 AchievementCategory::Collection,
                 true, 6, 0, false
             },
@@ -323,8 +323,8 @@ std::vector<AchievementSystem::Entry> AchievementSystem::makeEntries() {
         {
             {
                 "a_big_heart",
-                "A Big Heart",
-                "Reach maximum health with all 20 heart containers.",
+                "宽广的心",
+                "集齐全部 20 颗心容器达到最大生命值。",
                 AchievementCategory::Collection,
                 true, 20, 0, false
             },
@@ -336,8 +336,8 @@ std::vector<AchievementSystem::Entry> AchievementSystem::makeEntries() {
         {
             {
                 "all_bottles",
-                "Glassware Guardian",
-                "Obtain all 4 bottles.",
+                "玻璃瓶大师",
+                "获得全部 4 个瓶子。",
                 AchievementCategory::Collection,
                 true, 4, 0, false
             },
@@ -358,8 +358,8 @@ std::vector<AchievementSystem::Entry> AchievementSystem::makeEntries() {
         {
             {
                 "all_hidden_skills",
-                "Master of Secrets",
-                "Learn all 7 Hidden Skills.",
+                "秘技大师",
+                "学会全部 7 种隐藏技能。",
                 AchievementCategory::Collection,
                 true, 7, 0, false
             },
@@ -383,8 +383,8 @@ std::vector<AchievementSystem::Entry> AchievementSystem::makeEntries() {
         {
             {
                 "all_letters",
-                "We Deliver!",
-                "Collect all 16 postman letters.",
+                "我们送货！",
+                "收集全部 16 封邮差信件。",
                 AchievementCategory::Collection,
                 true, 16, 0, false
             },
@@ -396,8 +396,8 @@ std::vector<AchievementSystem::Entry> AchievementSystem::makeEntries() {
         {
             {
                 "cave_of_ordeals",
-                "Conqueror of Ordeals",
-                "Clear all 50 floors of the Cave of Ordeals.",
+                "试炼征服者",
+                "通关试炼之穴的全部 50 层。",
                 AchievementCategory::Challenge,
                 false, 0, 0, false
             },
@@ -411,8 +411,8 @@ std::vector<AchievementSystem::Entry> AchievementSystem::makeEntries() {
         {
             {
                 "cave_of_ordeals_heartless",
-                "Indomitable",
-                "Clear all 50 floors of the Cave of Ordeals with only 3 heart containers.",
+                "不屈不挠",
+                "仅用 3 颗心容器通关试炼之穴的全部 50 层。",
                 AchievementCategory::Challenge,
                 false, 0, 0, false
             },
@@ -426,8 +426,8 @@ std::vector<AchievementSystem::Entry> AchievementSystem::makeEntries() {
         {
             {
                 "speedrun_12h",
-                "Been There Done That",
-                "Defeat Ganondorf with a total save file play time under 12 hours.",
+                "手到擒来",
+                "在存档总游戏时间不足 12 小时的情况下击败盖侬多夫。",
                 AchievementCategory::Challenge,
                 false, 0, 0, false
             },
@@ -446,8 +446,8 @@ std::vector<AchievementSystem::Entry> AchievementSystem::makeEntries() {
         {
             {
                 "speedrun_8h",
-                "Swift Blade",
-                "Defeat Ganondorf with a total save file play time under 6 hours.",
+                "迅捷之刃",
+                "在存档总游戏时间不足 6 小时的情况下击败盖侬多夫。",
                 AchievementCategory::Challenge,
                 false, 0, 0, false
             },
@@ -466,8 +466,8 @@ std::vector<AchievementSystem::Entry> AchievementSystem::makeEntries() {
         {
             {
                 "dark_hammer_one_hit",
-                "Mortal Edge",
-                "Defeat Darkhammer in a single hit.",
+                "致命一击",
+                "一刀击败暗锤。",
                 AchievementCategory::Misc,
                 false, 0, 0, false
             },
@@ -481,8 +481,8 @@ std::vector<AchievementSystem::Entry> AchievementSystem::makeEntries() {
         {
             {
                 "no_deaths_clear",
-                "Deathless",
-                "Defeat Ganondorf with 0 deaths on your save file.",
+                "不死之身",
+                "在存档 0 死亡的情况下击败盖侬多夫。",
                 AchievementCategory::Challenge,
                 false, 0, 0, false
             },
@@ -500,8 +500,8 @@ std::vector<AchievementSystem::Entry> AchievementSystem::makeEntries() {
         {
             {
                 "untouchable",
-                "Untouchable",
-                "Kill 25 enemies in a row without taking damage.",
+                "无伤连杀",
+                "连续击杀 25 个敌人且不受到伤害。",
                 AchievementCategory::Challenge,
                 true, 25, 0, false
             },
@@ -519,8 +519,8 @@ std::vector<AchievementSystem::Entry> AchievementSystem::makeEntries() {
         {
             {
                 "bow_100m_hit",
-                "Long Shot",
-                "Hit an enemy from over 100 meters away with the bow.",
+                "超远距离射击",
+                "用弓从 100 米以外命中敌人。",
                 AchievementCategory::Misc,
                 false, 0, 0, false
             },
@@ -534,8 +534,8 @@ std::vector<AchievementSystem::Entry> AchievementSystem::makeEntries() {
         {
             {
                 "rollstab_triple",
-                "Surgical Skewer",
-                "Kill 3 enemies with a single rollstab.",
+                "精准贯穿",
+                "一次翻滚突刺击杀 3 个敌人。",
                 AchievementCategory::Misc,
                 false, 0, 0, false
             },
@@ -558,8 +558,8 @@ std::vector<AchievementSystem::Entry> AchievementSystem::makeEntries() {
         {
             {
                 "plumm_max",
-                "Thank You Berry Much",
-                "Score 61,454 points in the Plumm minigame.",
+                "太感谢了",
+                "在普拉姆小游戏中获得 61,454 分。",
                 AchievementCategory::Minigame,
                 false, 0, 0, false
             },
@@ -573,8 +573,8 @@ std::vector<AchievementSystem::Entry> AchievementSystem::makeEntries() {
         {
             {
                 "rollgoal_8",
-                "Rollgoal Novice",
-                "Complete the first 8 rollgoal stages.",
+                "滚球新手",
+                "完成前 8 个滚球关卡。",
                 AchievementCategory::Minigame,
                 true, 8, 0, false
             },
@@ -586,8 +586,8 @@ std::vector<AchievementSystem::Entry> AchievementSystem::makeEntries() {
         {
             {
                 "rollgoal_all",
-                "Lost Your Marbles",
-                "Complete all rollgoal stages.",
+                "弹珠迷",
+                "完成全部滚球关卡。",
                 AchievementCategory::Minigame,
                 true, 64, 0, false
             },
@@ -603,8 +603,8 @@ std::vector<AchievementSystem::Entry> AchievementSystem::makeEntries() {
         {
             {
                 "goat_30s",
-                "Ranch Hand",
-                "Herd all 20 goats into the pen in under 30 seconds.",
+                "牧场助手",
+                "在 30 秒内把全部 20 只山羊赶进围栏。",
                 AchievementCategory::Minigame,
                 false, 0, 0, false
             },
@@ -616,8 +616,8 @@ std::vector<AchievementSystem::Entry> AchievementSystem::makeEntries() {
         {
             {
                 "goat_20s",
-                "Bane of Howard",
-                "Herd all 20 goats into the pen in under 20 seconds.",
+                "霍华德的噩梦",
+                "在 20 秒内把全部 20 只山羊赶进围栏。",
                 AchievementCategory::Minigame,
                 false, 0, 0, false
             },
@@ -629,8 +629,8 @@ std::vector<AchievementSystem::Entry> AchievementSystem::makeEntries() {
         {
             {
                 "goat_18s",
-                "King of the Ranch",
-                "Herd all 20 goats into the pen in under 18 seconds.",
+                "牧场之王",
+                "在 18 秒内把全部 20 只山羊赶进围栏。",
                 AchievementCategory::Minigame,
                 false, 0, 0, false
             },
@@ -642,8 +642,8 @@ std::vector<AchievementSystem::Entry> AchievementSystem::makeEntries() {
         {
             {
                 "snowboard_70s",
-                "Downhill Dash",
-                "Finish the snowboarding minigame in under 70 seconds.",
+                "速降冲刺",
+                "在 70 秒内完成滑雪小游戏。",
                 AchievementCategory::Minigame,
                 false, 0, 0, false
             },
@@ -662,8 +662,8 @@ std::vector<AchievementSystem::Entry> AchievementSystem::makeEntries() {
         {
             {
                 "canoe_perfect",
-                "River Raider",
-                "Achieve a perfect score in the canoe minigame.",
+                "河道掠夺者",
+                "在独木舟小游戏中获得满分。",
                 AchievementCategory::Minigame,
                 false, 0, 0, false
             },
@@ -685,8 +685,8 @@ std::vector<AchievementSystem::Entry> AchievementSystem::makeEntries() {
         {
             {
                 "star_2_under_40s",
-                "Rising Star",
-                "Complete the STAR Prize 2 minigame in under 40 seconds.",
+                "冉冉新星",
+                "在 40 秒内完成 STAR 奖 2 小游戏。",
                 AchievementCategory::Minigame,
                 false, 0, 0, false
             },
@@ -700,8 +700,8 @@ std::vector<AchievementSystem::Entry> AchievementSystem::makeEntries() {
         {
             {
                 "star_2_under_30s",
-                "Shooting Star",
-                "Complete the STAR Prize 2 minigame in under 30 seconds.",
+                "流星",
+                "在 30 秒内完成 STAR 奖 2 小游戏。",
                 AchievementCategory::Minigame,
                 false, 0, 0, false
             },
@@ -716,8 +716,8 @@ std::vector<AchievementSystem::Entry> AchievementSystem::makeEntries() {
         {
             {
                 "friendly_fire",
-                "Friendly Fire",
-                "Get hit by your own cannonball.",
+                "友军火力",
+                "被自己的炮弹击中。",
                 AchievementCategory::Misc,
                 false, 0, 0, false
             },
@@ -731,8 +731,8 @@ std::vector<AchievementSystem::Entry> AchievementSystem::makeEntries() {
         {
             {
                 "long_jump_attack",
-                "Long Jump Attack",
-                "Travel more than 15 meters in a single jump attack before landing.",
+                "长距跳斩",
+                "单次跳斩飞行超过 15 米后落地。",
                 AchievementCategory::Misc,
                 false, 0, 0, false
             },
@@ -774,8 +774,8 @@ std::vector<AchievementSystem::Entry> AchievementSystem::makeEntries() {
         {
             {
                 "email_me",
-                "Email Me",
-                "Read a letter during the Dark Beast Ganon fight.",
+                "来封信吧",
+                "在对战黑暗兽盖侬时阅读信件。",
                 AchievementCategory::Misc,
                 false, 0, 0, false
             },
@@ -790,8 +790,8 @@ std::vector<AchievementSystem::Entry> AchievementSystem::makeEntries() {
         {
             {
                 "heavy_hitter",
-                "Heavy Hitter",
-                "Wear the Iron Boots during the end credits.",
+                "重甲绅士",
+                "在制作人员名单期间穿着铁靴。",
                 AchievementCategory::Misc,
                 false, 0, 0, false
             },
@@ -809,8 +809,8 @@ std::vector<AchievementSystem::Entry> AchievementSystem::makeEntries() {
         {
             {
                 "fishing_rod_ganondorf",
-                "Here Fishy Fishy",
-                "Confuse Ganondorf with the fishing rod.",
+                "钓竿陷阱",
+                "用钓竿扰乱盖侬多夫。",
                 AchievementCategory::Misc,
                 false, 0, 0, false
             },
@@ -824,8 +824,8 @@ std::vector<AchievementSystem::Entry> AchievementSystem::makeEntries() {
         {
             {
                 "steal_from_trill",
-                "Petty Theft",
-                "Steal from Trill.",
+                "小偷小摸",
+                "从特里尔那里偷窃。",
                 AchievementCategory::Misc,
                 false, 0, 0, false
             },
@@ -839,8 +839,8 @@ std::vector<AchievementSystem::Entry> AchievementSystem::makeEntries() {
         {
             {
                 "cucco_control",
-                "Cucco Whisperer",
-                "Take control of a cucco.",
+                "咕咕低语者",
+                "控制一只咕咕鸡。",
                 AchievementCategory::Misc,
                 false, 0, 0, false
             },
@@ -854,8 +854,8 @@ std::vector<AchievementSystem::Entry> AchievementSystem::makeEntries() {
         {
             {
                 "ganondorf_3hit",
-                "Autospin Annihilation",
-                "Finish off Ganondorf in the final duel after only 3 attacks.",
+                "自动旋斩歼灭",
+                "仅用 3 次攻击就在最终决斗中解决盖侬多夫。",
                 AchievementCategory::Misc,
                 false, 0, 0, false
             },
@@ -915,8 +915,8 @@ std::vector<AchievementSystem::Entry> AchievementSystem::makeEntries() {
         {
             {
                 "back_in_time",
-                "Back in Time",
-                "Perform the Back in Time glitch to play on the title screen.",
+                "回到过去",
+                "触发「回到过去」漏洞，在标题画面开始游戏。",
                 AchievementCategory::Glitched,
                 false, 0, 0, false
             },
@@ -935,8 +935,8 @@ std::vector<AchievementSystem::Entry> AchievementSystem::makeEntries() {
         {
             {
                 "early_master_sword",
-                "Early Master Sword",
-                "Obtain the Master Sword before completing Midna's Desperate Hour.",
+                "早期大师剑",
+                "在完成米多娜的绝望时刻之前获得大师剑。",
                 AchievementCategory::Glitched,
                 false, 0, 0, false
             },
@@ -950,8 +950,8 @@ std::vector<AchievementSystem::Entry> AchievementSystem::makeEntries() {
         {
             {
                 "earliest_master_sword",
-                "Earliest Master Sword",
-                "Obtain the Master Sword before meeting Midna.",
+                "最早的大师剑",
+                "在遇见米多娜之前获得大师剑。",
                 AchievementCategory::Glitched,
                 false, 0, 0, false
             },
@@ -965,8 +965,8 @@ std::vector<AchievementSystem::Entry> AchievementSystem::makeEntries() {
         {
             {
                 "speedrun_4h",
-                "Hero of Time",
-                "Defeat Ganondorf with a total save file play time under 4 hours.",
+                "时间的勇者",
+                "在存档总游戏时间不足 4 小时的情况下击败盖侬多夫。",
                 AchievementCategory::Glitched,
                 false, 0, 0, false
             },
@@ -985,8 +985,8 @@ std::vector<AchievementSystem::Entry> AchievementSystem::makeEntries() {
         {
             {
                 "no_fish_suit",
-                "No Fish Suit No Problem",
-                "Defeat Morpheel without equipping Zora Armor.",
+                "无鱼装通关",
+                "在不装备卓拉铠甲的情况下击败莫菲尔。",
                 AchievementCategory::Glitched,
                 false, 0, 0, false
             },
@@ -1021,8 +1021,8 @@ std::vector<AchievementSystem::Entry> AchievementSystem::makeEntries() {
         {
             {
                 "null_item",
-                "Null Item",
-                "Obtain the mysterious black rupee in the item wheel.",
+                "空白道具",
+                "在道具轮中获得神秘的黑色卢比。",
                 AchievementCategory::Glitched,
                 false, 0, 0, false
             },
@@ -1042,8 +1042,8 @@ std::vector<AchievementSystem::Entry> AchievementSystem::makeEntries() {
         {
             {
                 "stallord_skip",
-                "Stallord Skip",
-                "Leave Stallord's arena through the exit without defeating Stallord.",
+                "史托尔德跳过",
+                "在不击败史托尔德的情况下从出口离开其竞技场。",
                 AchievementCategory::Glitched,
                 false, 0, 0, false
             },
@@ -1071,8 +1071,8 @@ std::vector<AchievementSystem::Entry> AchievementSystem::makeEntries() {
         {
             {
                 "lakebed_before_lanayru",
-                "White Midna Glitch",
-                "Clear the Lakebed Temple before clearing Lanayru's Twilight.",
+                "白色米多娜",
+                "在清除拉奈鲁暮光之前通关湖底神殿。",
                 AchievementCategory::Glitched,
                 false, 0, 0, false
             },
@@ -1087,8 +1087,8 @@ std::vector<AchievementSystem::Entry> AchievementSystem::makeEntries() {
         {
             {
                 "early_hidden_village",
-                "Quick Detour",
-                "Rescue the Hidden Village before clearing Goron Mines.",
+                "急速绕路",
+                "在通关鼓隆矿山之前救出隐藏村庄。",
                 AchievementCategory::Glitched,
                 false, 0, 0, false
             },
@@ -1103,8 +1103,8 @@ std::vector<AchievementSystem::Entry> AchievementSystem::makeEntries() {
         {
             {
                 "forest_temple_no_boomerang",
-                "Must Have Been The Wind",
-                "Complete the Forest Temple without obtaining the Gale Boomerang.",
+                "一定是风",
+                "在未获得疾风回旋镖的情况下通关森林神殿。",
                 AchievementCategory::Glitched,
                 false, 0, 0, false
             },
@@ -1127,8 +1127,8 @@ std::vector<AchievementSystem::Entry> AchievementSystem::makeEntries() {
         {
             {
                 "early_city",
-                "Early City",
-                "Obtain the Double Clawshots without obtaining the Dominion Rod.",
+                "早期城镇",
+                "在未获得支配杖的情况下获得双重爪钩。",
                 AchievementCategory::Glitched,
                 false, 0, 0, false
             },
@@ -1156,8 +1156,8 @@ std::vector<AchievementSystem::Entry> AchievementSystem::makeEntries() {
         {
             {
                 "early_kakariko",
-                "Gorge Skip",
-                "Collect the Kakariko warp portal without warping the gorge bridge.",
+                "峡谷跳过",
+                "在不传送峡谷大桥的情况下取得卡卡利科传送门。",
                 AchievementCategory::Glitched,
                 false, 0, 0, false
             },
@@ -1291,7 +1291,7 @@ void AchievementSystem::processEntry(Entry& e) {
         if (getSettings().game.enableAchievementToasts) {
             ui::push_toast({
                 .type = "achievement",
-                .title = "Achievement Unlocked!",
+                .title = "成就解锁！",
                 .content = e.achievement.name,
                 .duration = std::chrono::seconds(5),
             });

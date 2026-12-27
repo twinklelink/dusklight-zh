@@ -80,12 +80,12 @@ void refresh_entries() {
         }
         const auto* local = ModLoader::instance().find_mod(entry.result.id);
         if (local == nullptr || local->metadata.version != entry.result.installedVersion) {
-            reason = "The installed version changed.";
+            reason = "已安装的版本发生了变化。";
         } else if (!store.fresh) {
-            reason = "Check for updates again.";
+            reason = "请重新检查更新。";
         } else if (entry.result.target) {
             if (!ModLoader::instance().can_update(*local)) {
-                reason = "Development directories cannot be updated in-game.";
+                reason = "开发目录无法在游戏中更新。";
             } else {
                 reason = validate(store.environment, precondition(entry));
             }
@@ -127,7 +127,7 @@ void begin_check() {
     ++store.generation;
     if (store.environment.mods.size() > 512 || store.environment.services.size() > 4096) {
         store.state = State::Failed;
-        store.error = "The installed mod inventory exceeds the catalog limit.";
+        store.error = "已安装 mod 清单超出了目录的上限。";
     } else if (store.targets.empty()) {
         store.entries.clear();
         store.state = State::Ready;
@@ -180,31 +180,31 @@ UpdateEnvironment capture_environment() {
 std::string validate(const UpdateEnvironment& environment, const UpdatePrecondition& update) {
     const auto mod = std::ranges::find(environment.mods, update.modId, &InstalledPackage::id);
     if (mod == environment.mods.end()) {
-        return "The mod is no longer installed.";
+        return "mod 已不在已安装列表中。";
     }
     if (mod->version != update.installedVersion) {
-        return "The installed version changed. Check for updates again.";
+        return "已安装的版本发生了变化。请重新检查更新。";
     }
     const auto installedVersion = borealis::update::parse_version(mod->version);
     const auto targetVersion = borealis::update::parse_version(update.targetVersion);
     if (!installedVersion || !targetVersion) {
-        return "The mod version cannot be compared.";
+        return "无法比较 mod 版本。";
     }
     if (borealis::update::compare_version(*targetVersion, *installedVersion) <= 0) {
-        return "This version is already installed or older.";
+        return "此版本已安装或为更早版本。";
     }
     const auto& candidate = update.compatibility;
     if (candidate.containsNativeCode) {
         if (!catalog::supports_native_installs()) {
-            return "Native mod updates are not supported on this device.";
+            return "此设备不支持原生 mod 更新。";
         }
         if (environment.platform.empty() || std::ranges::find(candidate.platforms,
                                                 environment.platform) == candidate.platforms.end())
         {
-            return "This release does not support this device.";
+            return "此版本不支持此设备。";
         }
         if (candidate.abi != environment.abi) {
-            return "This release requires a different Dusklight ABI.";
+            return "此版本需要不同的暮光 ABI。";
         }
     }
 
@@ -219,7 +219,7 @@ std::string validate(const UpdateEnvironment& environment, const UpdatePrecondit
             service.providerId = update.modId;
             if (!services.emplace(service_key(service.id, service.major), service).second) {
                 return fmt::format(
-                    "Another provider already supplies {}@{}.", service.id, service.major);
+                    "另一个提供者已经提供了 {}@{}。", service.id, service.major);
             }
         }
     }
@@ -231,14 +231,14 @@ std::string validate(const UpdateEnvironment& environment, const UpdatePrecondit
         if (service.providerId == update.modId &&
             !available(service.id, service.major, service.minor))
         {
-            return fmt::format("This release removes or lowers {}@{}.{}.", service.id,
+            return fmt::format("此版本移除或降低了 {}@{}.{}。", service.id,
                 service.major, service.minor);
         }
     }
     for (const auto& required : candidate.imports) {
         if (!required.optional && !available(required.id, required.major, required.minMinor)) {
             return fmt::format(
-                "Requires {}@{}.{} or newer.", required.id, required.major, required.minMinor);
+                "需要 {}@{}.{} 或更新版本。", required.id, required.major, required.minMinor);
         }
     }
 
@@ -269,7 +269,7 @@ std::string validate(const UpdateEnvironment& environment, const UpdatePrecondit
         return edges != graph.end() && std::ranges::any_of(edges->second, reaches_target);
     };
     if (std::ranges::any_of(graph[update.modId], reaches_target)) {
-        return "This release introduces a required dependency cycle.";
+        return "此版本引入了必需的依赖循环。";
     }
     return {};
 }
@@ -277,7 +277,7 @@ std::string validate(const UpdateEnvironment& environment, const UpdatePrecondit
 std::string validate(const UpdatePrecondition& value) {
     const auto* mod = ModLoader::instance().find_mod(value.modId);
     if (mod != nullptr && !ModLoader::instance().can_update(*mod)) {
-        return "Development directories cannot be updated in-game.";
+        return "开发目录无法在游戏中更新。";
     }
     return validate(capture_environment(), value);
 }
@@ -355,7 +355,7 @@ void update() {
             }
         } else {
             store.state = State::Failed;
-            store.error = result ? result->error : "The update check did not return a result.";
+            store.error = result ? result->error : "更新检查没有返回结果。";
             if (result && result->retryable && store.retries < 3 &&
                 (store.automatic || store.tracking))
             {
@@ -421,46 +421,46 @@ uint64_t download_size() noexcept {
 
 std::string status_text() {
     if (!store.initialized) {
-        return "Waiting for mods to initialize.";
+        return "正在等待 mod 初始化。";
     }
     if (store.state == State::Unavailable) {
-        return "Online mod updates are unavailable.";
+        return "在线 mod 更新不可用。";
     }
     if (store.state == State::Checking) {
-        return "Checking for mod updates…";
+        return "正在检查 mod 更新…";
     }
     if (store.state == State::Idle) {
-        return store.requested ? "Checking for mod updates…" : "Automatic update checks are off.";
+        return store.requested ? "正在检查 mod 更新…" : "自动更新检查已关闭。";
     }
     if (!store.error.empty()) {
-        return fmt::format("Could not check: {}", store.error);
+        return fmt::format("无法检查：{}", store.error);
     }
     if (!store.fresh) {
-        return store.requested || store.task ? "Installed mods changed. Checking again…" :
-                                               "Installed mods changed. Check again.";
+        return store.requested || store.task ? "已安装 mod 发生变化。正在重新检查…" :
+                                               "已安装 mod 发生变化。请重新检查。";
     }
     if (const auto count = actionable_count()) {
-        return fmt::format("{} update{} available", count, count == 1 ? "" : "s");
+        return fmt::format("有 {} 个更新可用", count);
     }
     if (std::ranges::any_of(
             store.entries, [](const Entry& entry) { return !entry.queueKey.empty(); }))
     {
-        return "No other updates available.";
+        return "没有其他可用更新。";
     }
     if (std::ranges::any_of(store.entries,
             [](const Entry& entry) {
                 return entry.result.target || !entry.result.blockers.empty();
             }))
     {
-        return "No updates ready to install.";
+        return "没有可安装的更新。";
     }
-    return "Your mods are up to date.";
+    return "mod 已是最新版本。";
 }
 
 EnqueueResult enqueue_update(std::string_view id) {
     const auto* entry = find(id);
     if (!entry || !entry->result.target) {
-        return {.skipped = 1, .error = "Check for updates first."};
+        return {.skipped = 1, .error = "请先检查更新。"};
     }
     if (const auto existing = queue::find_by_mod_id(id);
         existing && !queue::is_terminal(existing->state))
@@ -468,7 +468,7 @@ EnqueueResult enqueue_update(std::string_view id) {
         return {.skipped = 1, .queueKey = existing->id};
     }
     if (!store.fresh) {
-        return {.skipped = 1, .error = "Check for updates again."};
+        return {.skipped = 1, .error = "请重新检查更新。"};
     }
     auto expected = precondition(*entry);
     if (auto error = validate(expected); !error.empty()) {
@@ -487,7 +487,7 @@ EnqueueResult enqueue_update(std::string_view id) {
             },
             &key))
     {
-        return {.skipped = 1, .error = "Could not enqueue this update."};
+        return {.skipped = 1, .error = "无法加入此更新。"};
     }
     refresh_entries();
     return {.accepted = 1, .queueKey = std::move(key)};

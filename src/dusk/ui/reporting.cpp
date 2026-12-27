@@ -21,7 +21,7 @@ CrashReportWindow::CrashReportWindow() : WindowSmall("modal") {
 
     auto* intro = append(mDialog, "modal-body");
     append_text(intro,
-        "Dusklight 可以自动向开发者发送崩溃报告。崩溃报告包含以下内容：");
+        "暮光可以自动向开发者发送崩溃报告。崩溃报告包含以下内容：");
     for (const char* item :
         {
             "• 操作系统版本",
@@ -48,7 +48,7 @@ CrashReportWindow::CrashReportWindow() : WindowSmall("modal") {
 
     static constexpr OptionInfo kOptions[] = {
         {"启用",
-            "向 Dusklight 开发者发送崩溃报告。报告将包含上述信息。",
+            "向暮光开发者发送崩溃报告。报告将包含上述信息。",
             [] { borealis::sentry::set_consent(true); }},
         {"禁用",
             "不发送崩溃报告。这可能会让排查你遇到的问题变得更困难。",

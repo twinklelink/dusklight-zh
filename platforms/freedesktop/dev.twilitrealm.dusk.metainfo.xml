@@ -2,8 +2,8 @@
 <component type="desktop-application">
   <id>dev.twilitrealm.dusk</id>
   <launchable type="desktop-id">dev.twilitrealm.dusk.desktop</launchable>
-  <name>Dusklight</name>
-  <summary>Native port of a classic adventure game</summary>
+  <name>暮光</name>
+  <summary>经典冒险游戏的原生移植版</summary>
   <developer id="dev.twilitrealm">
     <name>Twilit Realm</name>
   </developer>
@@ -18,8 +18,8 @@
   </supports>
   <description>
     <p>
-      Dusklight is a reverse-engineered reimplementation of a classic adventure game.
-      It aims to be as accurate as possible to the original while also providing new options, enhancements, and tools to customize your experience.
+      暮光是经典冒险游戏的逆向重实现。
+      它力求尽可能贴近原版，同时提供新的选项、增强功能和工具，让你自定义自己的体验。
     </p>
   </description>
   

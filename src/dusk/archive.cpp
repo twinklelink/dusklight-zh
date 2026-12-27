@@ -67,10 +67,10 @@ ZipArchive::ZipArchive(const std::filesystem::path& path) : m_impl{std::make_uni
     const auto read = m_impl->file.read_at(
         0, {reinterpret_cast<std::byte*>(header.data()), header.size()}, error);
     if (error) {
-        throw std::runtime_error(fmt::format("Reading ZIP magic failed: {}", error.message()));
+        throw std::runtime_error(fmt::format("读取 ZIP 魔数失败：{}", error.message()));
     }
     if (read != header.size() || header != ZipMagic) {
-        throw std::runtime_error("File does not have ZIP magic");
+        throw std::runtime_error("文件不含 ZIP 魔数");
     }
 
     m_impl->zip.m_pRead = Impl::read_zip;
@@ -78,7 +78,7 @@ ZipArchive::ZipArchive(const std::filesystem::path& path) : m_impl{std::make_uni
     if (!mz_zip_reader_init(&m_impl->zip, m_impl->file.size(), 0)) {
         const auto zipError = mz_zip_get_last_error(&m_impl->zip);
         throw std::runtime_error(
-            fmt::format("Opening ZIP failed: {}", mz_zip_get_error_string(zipError)));
+            fmt::format("打开 ZIP 失败：{}", mz_zip_get_error_string(zipError)));
     }
     m_impl->open = true;
     m_impl->format = detect_package_format(m_impl->zip);
@@ -99,7 +99,7 @@ std::vector<uint8_t> ZipArchive::read_file(const std::string_view name) {
     size_t size = 0;
     void* extracted = mz_zip_reader_extract_file_to_heap(&m_impl->zip, fileName.c_str(), &size, 0);
     if (extracted == nullptr) {
-        throw std::runtime_error(fmt::format("File does not exist: {}", name));
+        throw std::runtime_error(fmt::format("文件不存在：{}", name));
     }
 
     const std::unique_ptr<void, decltype(&mz_free)> owner{extracted, &mz_free};
@@ -166,7 +166,7 @@ size_t ZipArchive::file_size(const std::string& name) {
     std::lock_guard lock{m_impl->mutex};
     auto stat = stat_zip_entry(&m_impl->zip, name);
     if (!stat.has_value()) {
-        throw std::runtime_error(fmt::format("Unable to locate file in ZIP: {}", name));
+        throw std::runtime_error(fmt::format("无法在 ZIP 中定位文件：{}", name));
     }
 
     return static_cast<size_t>(stat->m_uncomp_size);

@@ -263,9 +263,9 @@ T guarded_call(LoadedMod& mod, const char* what, T fallback, Fn&& fn) {
     try {
         return fn();
     } catch (const std::exception& e) {
-        fail_mod(mod, MOD_ERROR, fmt::format("exception in {}: {}", what, e.what()));
+        fail_mod(mod, MOD_ERROR, fmt::format("{} 中发生异常：{}", what, e.what()));
     } catch (...) {
-        fail_mod(mod, MOD_ERROR, fmt::format("unknown exception in {}", what));
+        fail_mod(mod, MOD_ERROR, fmt::format("{} 中发生未知异常", what));
     }
     return fallback;
 }
@@ -278,9 +278,9 @@ void guarded_call(LoadedMod& mod, const char* what, Fn&& fn) {
     try {
         fn();
     } catch (const std::exception& e) {
-        fail_mod(mod, MOD_ERROR, fmt::format("exception in {}: {}", what, e.what()));
+        fail_mod(mod, MOD_ERROR, fmt::format("{} 中发生异常：{}", what, e.what()));
     } catch (...) {
-        fail_mod(mod, MOD_ERROR, fmt::format("unknown exception in {}", what));
+        fail_mod(mod, MOD_ERROR, fmt::format("{} 中发生未知异常", what));
     }
 }
 
@@ -292,7 +292,7 @@ void invoke_mod_ui_callback(LoadedMod& mod, const char* what, Fn&& fn) {
     const ModResult result = guarded_call(mod, what, MOD_OK, [&] { return fn(&error); });
     if (result != MOD_OK && mod.active) {
         fail_mod(
-            mod, result, error.message[0] != '\0' ? error.message : fmt::format("{} failed", what));
+            mod, result, error.message[0] != '\0' ? error.message : fmt::format("{} 失败", what));
     }
 }
 
@@ -320,7 +320,7 @@ std::function<bool()> wrap_predicate(
         if (!slot_live(guardHandle)) {
             return false;
         }
-        return guarded_call(*modPtr, "control predicate", false,
+        return guarded_call(*modPtr, "控件谓词", false,
             [&] { return fn(modPtr->context.get(), userData); });
     };
 }
@@ -337,7 +337,7 @@ void wire_callback_binding(
             return value;
         }
         guarded_call(
-            *modPtr, "control getter", [&] { get(modPtr->context.get(), userData, &value); });
+            *modPtr, "控件 getter", [&] { get(modPtr->context.get(), userData, &value); });
         return value;
     };
     const auto setValue = [modPtr, set, userData, guardHandle](const UiControlValue& value) {
@@ -345,7 +345,7 @@ void wire_callback_binding(
             return;
         }
         guarded_call(
-            *modPtr, "control setter", [&] { set(modPtr->context.get(), userData, &value); });
+            *modPtr, "控件 setter", [&] { set(modPtr->context.get(), userData, &value); });
     };
     switch (desc.kind) {
     case UI_CONTROL_TOGGLE:
@@ -497,7 +497,7 @@ void on_mod_window_destroyed(uint64_t handle) {
     const UiWindowClosedFn onClosed = released->value.onClosed;
     void* userData = released->value.onClosedUserData;
     if (mod != nullptr && onClosed != nullptr) {
-        guarded_call(*mod, "window on_closed callback",
+        guarded_call(*mod, "窗口 on_closed 回调",
             [&] { onClosed(mod->context.get(), handle, userData); });
     }
 }
@@ -544,7 +544,7 @@ ui::ModalAction make_dialog_action(LoadedMod& mod, uint64_t handle, const UiDial
                     return;  // already being torn down
                 }
                 if (fn != nullptr) {
-                    guarded_call(*modPtr, "dialog action callback",
+                    guarded_call(*modPtr, "对话框动作回调",
                         [&] { fn(modPtr->context.get(), handle, userData); });
                 }
                 // The callback may have closed the dialog already
@@ -559,7 +559,7 @@ ui::ModalAction make_dialog_action(LoadedMod& mod, uint64_t handle, const UiDial
             if (!dialog_open(handle)) {
                 return false;
             }
-            return guarded_call(*modPtr, "dialog action is_disabled callback", false,
+            return guarded_call(*modPtr, "对话框动作 is_disabled 回调", false,
                 [&] { return fn(modPtr->context.get(), userData); });
         };
     }
@@ -583,7 +583,7 @@ void ui_build_mods_panels(LoadedMod& mod, ui::Pane& pane) {
     if (!mod.active || panel.build == nullptr) {
         return;
     }
-    invoke_mod_ui_callback(mod, "mod UI panel build", [&](ModError* error) {
+    invoke_mod_ui_callback(mod, "mod UI 面板构建", [&](ModError* error) {
         return panel.build(mod.context.get(), paneHandle, panel.userData, error);
     });
 }
@@ -597,7 +597,7 @@ void ui_update_mods_panels(LoadedMod& mod) {
     if (!mod.active || panel.update == nullptr) {
         return;
     }
-    invoke_mod_ui_callback(mod, "mod UI panel update",
+    invoke_mod_ui_callback(mod, "mod UI 面板更新",
         [&](ModError* error) { return panel.update(mod.context.get(), panel.userData, error); });
 }
 
@@ -728,7 +728,7 @@ ModResult ui_pane_add_control(
             if (!slot_live(guardHandle)) {
                 return;
             }
-            guarded_call(*modPtr, "control on_pressed callback",
+            guarded_call(*modPtr, "控件 on_pressed 回调",
                 [&] { fn(modPtr->context.get(), userData); });
         };
         break;
@@ -843,7 +843,7 @@ ModResult ui_pane_add_list(LoadedMod& mod, uint64_t pane, const UiListDesc& desc
         if (!slot_live(handle)) {
             return;
         }
-        guarded_call(*modPtr, "list on_pressed callback",
+        guarded_call(*modPtr, "列表 on_pressed 回调",
             [&] { fn(modPtr->context.get(), handle, key, userData); });
     };
     if (desc.is_selected != nullptr) {
@@ -852,7 +852,7 @@ ModResult ui_pane_add_list(LoadedMod& mod, uint64_t pane, const UiListDesc& desc
             if (!slot_live(handle)) {
                 return false;
             }
-            return guarded_call(*modPtr, "list is_selected callback", false,
+            return guarded_call(*modPtr, "列表 is_selected 回调", false,
                 [&] { return fn(modPtr->context.get(), handle, key, userData); });
         };
     }
@@ -862,7 +862,7 @@ ModResult ui_pane_add_list(LoadedMod& mod, uint64_t pane, const UiListDesc& desc
             if (!slot_live(handle)) {
                 return false;
             }
-            return guarded_call(*modPtr, "list is_disabled callback", false,
+            return guarded_call(*modPtr, "列表 is_disabled 回调", false,
                 [&] { return fn(modPtr->context.get(), handle, key, userData); });
         };
     }
@@ -909,7 +909,7 @@ ModResult ui_pane_add_group(LoadedMod& mod, uint64_t groupPaneHandle, uint64_t t
             if (!slot_live(groupPaneHandle) || !slot_live(targetPaneHandle) || !modPtr->active) {
                 return;
             }
-            invoke_mod_ui_callback(*modPtr, "mod UI group build", [&](ModError* error) {
+            invoke_mod_ui_callback(*modPtr, "mod UI 分组构建", [&](ModError* error) {
                 return build(modPtr->context.get(), targetPaneHandle, userData, error);
             });
         });
@@ -1144,7 +1144,7 @@ ModResult ui_context_menu_push(LoadedMod& mod, uint64_t anchorHandle,
             .onPressed =
                 [modPtr = &mod, anchorHandle, fn = item.on_pressed, data = item.user_data] {
                     if (slot_live(anchorHandle) && fn != nullptr) {
-                        guarded_call(*modPtr, "context menu action",
+                        guarded_call(*modPtr, "上下文菜单动作",
                             [&] { fn(modPtr->context.get(), data); });
                     }
                 },
@@ -1207,7 +1207,7 @@ ModResult ui_window_push(LoadedMod& mod, const UiWindowDesc& desc, uint64_t& out
             }
             const uint64_t leftHandle = wrap_pane(*modPtr, left, &right);
             const uint64_t rightHandle = wrap_pane(*modPtr, right, nullptr);
-            invoke_mod_ui_callback(*modPtr, "mod UI tab build", [&](ModError* error) {
+            invoke_mod_ui_callback(*modPtr, "mod UI 标签页构建", [&](ModError* error) {
                 return build(
                     modPtr->context.get(), handle, leftHandle, rightHandle, userData, error);
             });
@@ -1218,7 +1218,7 @@ ModResult ui_window_push(LoadedMod& mod, const UiWindowDesc& desc, uint64_t& out
                 if (!slot_live(handle) || !modPtr->active) {
                     return;
                 }
-                invoke_mod_ui_callback(*modPtr, "mod UI tab update", [&](ModError* error) {
+                invoke_mod_ui_callback(*modPtr, "mod UI 标签页更新", [&](ModError* error) {
                     return update(modPtr->context.get(), userData, error);
                 });
             };
@@ -1276,7 +1276,7 @@ ModResult ui_dialog_push(LoadedMod& mod, const UiDialogDesc& desc, uint64_t& out
             return;  // already being torn down
         }
         if (fn != nullptr) {
-            guarded_call(*modPtr, "dialog on_dismiss callback",
+            guarded_call(*modPtr, "对话框 on_dismiss 回调",
                 [&] { fn(modPtr->context.get(), handle, userData); });
         }
         if (dialog_open(handle)) {
@@ -1295,7 +1295,7 @@ ModResult ui_dialog_push(LoadedMod& mod, const UiDialogDesc& desc, uint64_t& out
     if (desc.build != nullptr) {
         auto& pane = dialog->content_pane();
         const uint64_t paneHandle = wrap_pane(mod, pane, nullptr);
-        invoke_mod_ui_callback(mod, "mod UI dialog build", [&](ModError* error) {
+        invoke_mod_ui_callback(mod, "mod UI 对话框构建", [&](ModError* error) {
             return desc.build(mod.context.get(), paneHandle, desc.user_data, error);
         });
         if (!mod.active) {
@@ -1396,7 +1396,7 @@ std::vector<ModMenuTabEntry> ui_mod_menu_tabs() {
                     if (!slot_live(handle) || !modPtr->active) {
                         return;  // registered by a since-unloaded mod image
                     }
-                    guarded_call(*modPtr, "menu tab on_selected callback",
+                    guarded_call(*modPtr, "菜单标签页 on_selected 回调",
                         [&] { fn(modPtr->context.get(), userData); });
                 }});
         }
@@ -2232,7 +2232,7 @@ ModResult ui_v1_dialog_add_action(
         return MOD_INVALID_ARGUMENT;
     }
     log::write(
-        mod->metadata.id, LOG_LEVEL_WARN, "UiService v1 dialog_add_action is no longer supported");
+        mod->metadata.id, LOG_LEVEL_WARN, "UiService v1 的 dialog_add_action 已不再支持");
     return MOD_UNSUPPORTED;
 }
 

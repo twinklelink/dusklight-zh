@@ -162,7 +162,7 @@ const ServiceRecord* find_service_record(const char* serviceId, const uint16_t m
 
 std::string describe_missing_service(const char* serviceId, const uint16_t majorVersion,
     const uint16_t minMinorVersion) {
-    const char* message = "Mod requires a service that is unavailable";
+    const char* message = "Mod 需要的服务不可用";
     if (std::string_view{serviceId}.starts_with(DUSKLIGHT_SERVICE_ID_PREFIX) &&
         !s_unavailableServices.contains(service_key(serviceId, majorVersion)))
     {
@@ -170,7 +170,7 @@ std::string describe_missing_service(const char* serviceId, const uint16_t major
             if (record->provider == nullptr && record->service != nullptr &&
                 record->minorVersion < minMinorVersion)
             {
-                message = "Mod requires a newer Dusklight version";
+                message = "Mod 需要更新版本的暮光";
             }
         } else {
             std::optional<uint16_t> highestMajor;
@@ -181,12 +181,12 @@ std::string describe_missing_service(const char* serviceId, const uint16_t major
             }
             if (highestMajor) {
                 message = majorVersion > *highestMajor ?
-                    "Mod requires a newer Dusklight version" :
-                    "Mod must be updated for the current Dusklight version";
+                    "Mod 需要更新版本的暮光" :
+                    "Mod 需要针对当前暮光版本更新";
             }
         }
     }
-    return fmt::format("{} (missing: {})", message, serviceId);
+    return fmt::format("{}（缺少：{}）", message, serviceId);
 }
 
 ModResult register_module(const ServiceModule& module) {
@@ -303,13 +303,13 @@ bool ModLoader::register_static_service_exports(LoadedMod& mod) {
 
     for (const auto* serviceExport : mod.native->parsed.exports) {
         if (!utils::is_valid_name(serviceExport->service_id.chars)) {
-            fail_mod(mod, MOD_INVALID_ARGUMENT, "Invalid service export descriptor");
+            fail_mod(mod, MOD_INVALID_ARGUMENT, "服务导出描述符无效");
             return false;
         }
 
         const bool deferred = (serviceExport->rec.flags & SERVICE_EXPORT_DEFERRED) != 0;
         if (!deferred && serviceExport->service == nullptr) {
-            fail_mod(mod, MOD_INVALID_ARGUMENT, "Static service export has null service pointer");
+            fail_mod(mod, MOD_INVALID_ARGUMENT, "静态服务导出的服务指针为空");
             return false;
         }
 
@@ -317,7 +317,7 @@ bool ModLoader::register_static_service_exports(LoadedMod& mod) {
             svc::register_service(serviceExport->service_id.chars, serviceExport->major_version,
                 serviceExport->minor_version, serviceExport->service, &mod, deferred);
         if (result != MOD_OK) {
-            fail_mod(mod, result, "Service export registration failed");
+            fail_mod(mod, result, "服务导出注册失败");
             return false;
         }
     }
@@ -332,10 +332,10 @@ std::string ModLoader::describe_missing_import(
     }
     if (const auto* record = svc::find_service_record(serviceId, majorVersion)) {
         if (record->service == nullptr) {
-            return fmt::format("Required service {}@{} was never published by provider '{}'",
+            return fmt::format("所需服务 {}@{} 从未被提供者 '{}' 发布",
                 serviceId, majorVersion, svc::mod_id(record->provider));
         }
-        return fmt::format("Required service {}@{} only provides minor version {} (need >= {})",
+        return fmt::format("所需服务 {}@{} 仅提供次版本 {}（需要 >= {}）",
             serviceId, majorVersion, record->minorVersion, minMinorVersion);
     }
 
@@ -349,9 +349,9 @@ std::string ModLoader::describe_missing_import(
                 std::string_view{serviceExport->service_id.chars} == serviceId &&
                 serviceExport->major_version == majorVersion)
             {
-                return fmt::format("Required service {}@{} unavailable: provider '{}' {}",
+                return fmt::format("所需服务 {}@{} 不可用：提供者 '{}' {}",
                     serviceId, majorVersion, other.metadata.id,
-                    other.loadFailed ? "failed to load" : "is disabled");
+                    other.loadFailed ? "加载失败" : "已禁用");
             }
         }
     }
@@ -368,7 +368,7 @@ bool ModLoader::resolve_service_imports(LoadedMod& mod) {
         if (!utils::is_valid_name(serviceImport->service_id.chars) ||
             serviceImport->slot == nullptr)
         {
-            fail_mod(mod, MOD_INVALID_ARGUMENT, "Invalid service import descriptor");
+            fail_mod(mod, MOD_INVALID_ARGUMENT, "服务导入描述符无效");
             return false;
         }
 

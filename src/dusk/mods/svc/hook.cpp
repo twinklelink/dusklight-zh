@@ -109,8 +109,8 @@ bool declared_target(const ModContext* context, void* fnAddr) {
 
 ModResult reject_undeclared(ModContext* context, void* fnAddr) {
     log::write(mod_id_from_context(context), LOG_LEVEL_ERROR,
-        "tried to hook undeclared target {:p}; hook targets must be declared with "
-        "DEFINE_HOOK/DEFINE_HOOK_SYMBOL",
+        "试图挂钩未声明的目标 {:p}；hook 目标必须用 "
+        "DEFINE_HOOK/DEFINE_HOOK_SYMBOL 声明",
         fnAddr);
     return MOD_INVALID_ARGUMENT;
 }
@@ -124,13 +124,13 @@ HookOptions normalize_options(const HookOptions* options) {
 
 void fail_hook_callback(ModContext* context, const char* kind, const std::exception& e) {
     if (auto* mod = mod_from_context(context)) {
-        fail_mod(*mod, MOD_ERROR, fmt::format("Exception in {} hook callback: {}", kind, e.what()));
+        fail_mod(*mod, MOD_ERROR, fmt::format("{} hook 回调中发生异常：{}", kind, e.what()));
     }
 }
 
 void fail_unknown_hook_callback(ModContext* context, const char* kind) {
     if (auto* mod = mod_from_context(context)) {
-        fail_mod(*mod, MOD_ERROR, fmt::format("Unknown exception in {} hook callback", kind));
+        fail_mod(*mod, MOD_ERROR, fmt::format("{} hook 回调中发生未知异常", kind));
     }
 }
 
@@ -257,7 +257,7 @@ funchook_t* install_funchook(void* fnAddr, void* trampoline, void** outOriginal)
     if (prep != 0 || inst != 0) {
         const char* message = funchook_error_message(fh);
         DuskLog.warn("HookSystem：{:p} 的 funchook 失败（prepare={} install={}）：{}", fnAddr,
-            prep, inst, message != nullptr && message[0] != '\0' ? message : "no details");
+            prep, inst, message != nullptr && message[0] != '\0' ? message : "无详细信息");
         funchook_destroy(fh);
         *outOriginal = nullptr;
         return nullptr;
@@ -289,7 +289,7 @@ bool install_backend(
 #else
 #if DUSK_HAS_PREPATCH
     DuskLog.warn("HookSystem：预补丁后端无法安装目标 {:p}：{}", fnAddr,
-        prepatch::available() ? "target has no valid gateway" : prepatch::unavailable_reason());
+        prepatch::available() ? "目标没有有效的网关" : prepatch::unavailable_reason());
 #else
     DuskLog.warn("HookSystem：没有可用的 hook 后端能安装目标 {:p}", fnAddr);
 #endif
@@ -743,22 +743,22 @@ bool resolve_symbol_checked(const char* symbol, bool requireCode, void** out, st
     switch (manifest::resolve(symbol, out, &flags)) {
     case manifest::ResolveStatus::Ok:
         if (requireCode && (flags & HOOK_SYMBOL_CODE) == 0) {
-            why = fmt::format("'{}' is not a code symbol", symbol);
+            why = fmt::format("'{}' 不是代码符号", symbol);
             return false;
         }
         return true;
     case manifest::ResolveStatus::Unavailable:
-        why = "no symbol manifest for this build";
+        why = "此构建没有符号清单";
         return false;
     case manifest::ResolveStatus::NotFound:
-        why = fmt::format("symbol '{}' not found", symbol);
+        why = fmt::format("未找到符号 '{}'", symbol);
         return false;
     case manifest::ResolveStatus::Ambiguous:
         why = fmt::format(
-            "'{}' maps to more than one address; use a qualified or mangled name", symbol);
+            "'{}' 对应多个地址；请改用限定名或修饰名", symbol);
         return false;
     }
-    why = "unexpected resolve failure";
+    why = "意外的解析失败";
     return false;
 }
 
@@ -769,7 +769,7 @@ bool resolve_symbol_checked(const char* symbol, bool requireCode, void** out, st
 void* resolve_member_record(const unsigned char* pmf, size_t pmfSize, const char* vtableSymbol,
     const char* displayName, std::string& why) {
     if (pmfSize < sizeof(uintptr_t)) {
-        why = "truncated pointer-to-member representation";
+        why = "指向成员的指针表示被截断";
         return nullptr;
     }
     uintptr_t words[2]{};
@@ -778,7 +778,7 @@ void* resolve_member_record(const unsigned char* pmf, size_t pmfSize, const char
 #if defined(_WIN32)
     const void* fn = reinterpret_cast<const void*>(words[0]);
     if (fn == nullptr) {
-        why = "null pointer-to-member target";
+        why = "指向成员的指针目标为空";
         return nullptr;
     }
     const size_t slot = vcall_slot_offset(fn);
@@ -803,8 +803,8 @@ void* resolve_member_record(const unsigned char* pmf, size_t pmfSize, const char
     }
     if (thisAdjustment != 0) {
         why = fmt::format(
-            "virtual member requires a {}-byte this adjustment and its overrider did not "
-            "resolve by name ({})",
+            "虚成员需要 {} 字节的 this 调整，"
+            "但其重写者未能按名称解析（{}）",
             thisAdjustment, displayWhy);
         return nullptr;
     }
@@ -820,11 +820,11 @@ void* resolve_member_record(const unsigned char* pmf, size_t pmfSize, const char
             &secondVirtualField, pmf + sizeof(uintptr_t) + 2 * sizeof(int32_t), sizeof(int32_t));
     }
     if (firstVirtualField != 0 || secondVirtualField != 0) {
-        why = fmt::format("virtual-base member did not resolve by name ({})", displayWhy);
+        why = fmt::format("虚基类成员未能按名称解析（{}）", displayWhy);
         return nullptr;
     }
     if (vtableSymbol[0] == '\0') {
-        why = "class name is not representable as a vtable symbol";
+        why = "类名无法表示为 vtable 符号";
         return nullptr;
     }
     void* vtable = nullptr;
@@ -860,11 +860,11 @@ void* resolve_member_record(const unsigned char* pmf, size_t pmfSize, const char
     if (thisAdjust != 0) {
         // The slot is relative to a secondary vtable whose base path is not encoded in the mfp.
         why = fmt::format(
-            "virtual member of a secondary base did not resolve by name ({})", displayWhy);
+            "次要基类的虚成员未能按名称解析（{}）", displayWhy);
         return nullptr;
     }
     if (vtableSymbol[0] == '\0') {
-        why = "class name is not representable as a vtable symbol";
+        why = "类名无法表示为 vtable 符号";
         return nullptr;
     }
     void* vtable = nullptr;
@@ -876,7 +876,7 @@ void* resolve_member_record(const unsigned char* pmf, size_t pmfSize, const char
     void* target =
         *reinterpret_cast<void**>(static_cast<char*>(vtable) + 2 * sizeof(void*) + slotOffset);
     if (target == nullptr) {
-        why = "vtable slot is empty";
+        why = "vtable 槽位为空";
     }
     return target;
 #endif
@@ -1002,14 +1002,14 @@ void hook_resolve_mod_records(LoadedMod& mod) {
     const auto unresolved = [&](const char* what, std::string_view why, void** slot) {
         *slot = nullptr;
         log::write(mod.metadata.id, LOG_LEVEL_WARN,
-            "hook target '{}' did not resolve ({}); installing this hook will fail", what, why);
+            "hook 目标 '{}' 未能解析（{}）；安装此 hook 将会失败", what, why);
     };
 
     for (auto* record : mod.native->parsed.hookFns) {
         if (record->target != nullptr) {
             resolved(record->target, &record->resolved);
         } else {
-            unresolved("<fn>", "null link-time target", &record->resolved);
+            unresolved("<fn>", "链接期目标为空", &record->resolved);
         }
     }
     const auto resolveMember = [&](auto* record, const unsigned char* pmf, size_t pmfSize) {

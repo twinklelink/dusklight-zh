@@ -171,7 +171,7 @@ borealis::Task<borealis::http::Result> start_request(std::string source) {
         .headers =
             {
                 {.name = "User-Agent", .value = borealis::user_agent(dusk::AppInfo)},
-                {.name = "接受", .value = "image/png"},
+                {.name = "Accept", .value = "image/png"},
             },
         .connectTimeout = 10s,
         .idleTimeout = 10s,

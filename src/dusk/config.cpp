@@ -185,7 +185,7 @@ requires std::is_integral_v<T>&& std::is_signed_v<T> T parse_arg_value(
     if (result >= std::numeric_limits<T>::min() && result <= std::numeric_limits<T>::max()) {
         return static_cast<T>(result);
     }
-    throw std::out_of_range("Value is too large");
+    throw std::out_of_range("数值过大");
 }
 
 template <ConfigValue T>
@@ -196,7 +196,7 @@ requires std::is_integral_v<T>&& std::is_unsigned_v<T> T parse_arg_value(
     if (result <= std::numeric_limits<T>::max()) {
         return static_cast<T>(result);
     }
-    throw std::out_of_range("Value is too large");
+    throw std::out_of_range("数值过大");
 }
 
 f32 parse_arg_value(const ConfigVar<f32>&, const std::string_view stringValue) {
@@ -226,13 +226,13 @@ requires std::is_enum_v<T> T parse_arg_value(
         {
             return sanitizeEnumValue(cVar, static_cast<T>(result));
         }
-        throw std::out_of_range("Value is too large");
+        throw std::out_of_range("数值过大");
     } else {
         const auto result = std::stoull(str);
         if (result <= std::numeric_limits<Underlying>::max()) {
             return sanitizeEnumValue(cVar, static_cast<T>(result));
         }
-        throw std::out_of_range("Value is too large");
+        throw std::out_of_range("数值过大");
     }
 }
 }  // namespace
@@ -258,8 +258,8 @@ template <ConfigValue T>
 void ConfigImpl<T>::loadFromJson(ConfigVar<T>& cVar, const json& jsonValue) {
     if constexpr (std::is_enum_v<T>) {
         if (jsonValue.is_boolean()) {
-            DuskConfigLog.error("Doing default migration of CVar {} from bool, enum values may not "
-                                "be what is expected!",
+            DuskConfigLog.error("正在对 CVar {} 执行从布尔值的默认迁移，枚举值可能与"
+                                "预期不符！",
                 cVar.getName());
 
             using Underlying = std::underlying_type_t<T>;
@@ -296,7 +296,7 @@ void ConfigImpl<bool>::loadFromArg(ConfigVar<bool>& cVar, const std::string_view
     {
         cVar.load_override_value(false);
     } else {
-        throw InvalidConfigError("Value cannot be parsed as boolean");
+        throw InvalidConfigError("无法解析为布尔值");
     }
 }
 
@@ -368,7 +368,7 @@ void ConfigImpl<ui::ControlLayout>::loadFromJson(
 template <>
 void ConfigImpl<ui::ControlLayout>::loadFromArg(
     ConfigVar<ui::ControlLayout>&, const std::string_view) {
-    throw InvalidConfigError("Touch control layout cannot be parsed from launch arguments");
+    throw InvalidConfigError("触屏控制布局无法从启动参数解析");
 }
 
 template <>
@@ -403,7 +403,7 @@ template class ConfigImpl<ui::ControlLayout>;
 void Register(ConfigVarBase& configVar) {
     const std::string_view name = configVar.getName();
     if (RegisteredConfigVars.contains(name)) {
-        DuskConfigLog.fatal("Tried to register CVar {} twice!", name);
+        DuskConfigLog.fatal("试图重复注册 CVar {}！", name);
     }
 
     RegisteredConfigVars[name] = &configVar;
@@ -417,7 +417,7 @@ void Register(ConfigVarBase& configVar) {
         try {
             configVar.getImpl()->loadFromJson(configVar, value);
         } catch (std::exception& e) {
-            DuskConfigLog.error("Failed to load key '{}' from config value: {}", name, e.what());
+            DuskConfigLog.error("从配置值加载键 '{}' 失败：{}", name, e.what());
         }
     }
 
@@ -426,7 +426,7 @@ void Register(ConfigVarBase& configVar) {
         try {
             configVar.getImpl()->loadFromArg(configVar, overridePair->second);
         } catch (std::exception& e) {
-            DuskConfigLog.error("Failed to load key '{}' from override arg: {}", name, e.what());
+            DuskConfigLog.error("从覆盖参数加载键 '{}' 失败：{}", name, e.what());
         }
     }
 }
@@ -435,7 +435,7 @@ void unregister(ConfigVarBase& configVar) {
     const std::string_view name = configVar.getName();
     const auto it = RegisteredConfigVars.find(name);
     if (it == RegisteredConfigVars.end() || it->second != &configVar) {
-        DuskConfigLog.fatal("Tried to unregister CVar '{}' that is not registered!", name);
+        DuskConfigLog.fatal("试图注销未注册的 CVar '{}'！", name);
     }
 
     const auto layer = configVar.getLayer();
@@ -476,7 +476,7 @@ static void LoadFromPath(const char* path) {
 
     json j = json::parse(data);
     if (!j.is_object()) {
-        DuskConfigLog.error("Config JSON is not an object!");
+        DuskConfigLog.error("配置 JSON 不是对象！");
         return;
     }
 
@@ -498,26 +498,26 @@ static void LoadFromPath(const char* path) {
         try {
             configVar->second->getImpl()->loadFromJson(*configVar->second, el.value());
         } catch (std::exception& e) {
-            DuskConfigLog.error("Failed to load key '{}' from config: {}", key, e.what());
+            DuskConfigLog.error("从配置加载键 '{}' 失败：{}", key, e.what());
         }
     }
 }
 
 void load_from_file_name(const char* path) {
-    DuskConfigLog.info("Loading config from '{}'", path);
+    DuskConfigLog.info("正在从 '{}' 加载配置", path);
 
     try {
         LoadFromPath(path);
     } catch (const std::system_error& e) {
         if (e.code() == std::errc::no_such_file_or_directory) {
-            DuskConfigLog.info("Config file did not exist, staying with defaults");
+            DuskConfigLog.info("配置文件不存在，保持默认值");
         } else {
-            DuskConfigLog.error("Failed to load from config! {}", e.what());
+            DuskConfigLog.error("从配置加载失败！{}", e.what());
         }
     } catch (const nlohmann::json::parse_error& e) {
-        DuskConfigLog.error("Failed to parse config JSON, staying with defaults: {}", e.what());
+        DuskConfigLog.error("解析配置 JSON 失败，保持默认值：{}", e.what());
     } catch (const std::exception& e) {
-        DuskConfigLog.error("Failed to load from config, staying with defaults: {}", e.what());
+        DuskConfigLog.error("从配置加载失败，保持默认值：{}", e.what());
     }
 }
 
@@ -542,7 +542,7 @@ void save() {
     }
     const auto configPathString = borealis::io::fs_path_to_string(configJsonPath);
 
-    DuskConfigLog.info("Saving config to '{}'", configPathString);
+    DuskConfigLog.info("正在把配置保存到 '{}'", configPathString);
 
     json j;
 
@@ -562,7 +562,7 @@ void save() {
         io::FileStream::WriteAllText(tempConfigJsonPath, j.dump(4));
         ReplaceFile(tempConfigJsonPath, configJsonPath);
     } catch (const std::exception& e) {
-        DuskConfigLog.error("Failed to save config to '{}': {}", configPathString, e.what());
+        DuskConfigLog.error("把配置保存到 '{}' 失败：{}", configPathString, e.what());
     }
 }
 
@@ -598,7 +598,7 @@ Subscription subscribe(std::string_view name, ChangeCallback callback) {
 void unsubscribe(Subscription token) {
     const auto nameIt = s_changeTokenNames.find(token);
     if (nameIt == s_changeTokenNames.end()) {
-        DuskConfigLog.fatal("Tried to unsubscribe unknown change token {}!", token);
+        DuskConfigLog.fatal("试图取消订阅未知的变更令牌 {}！", token);
     }
 
     const auto subsIt = s_changeSubscriptions.find(nameIt->second);
@@ -621,7 +621,7 @@ void ConfigVarBase::notify_changed(const void* previousValue) {
         return;
     }
     if (std::ranges::find(s_activeChangeNotifications, name) != s_activeChangeNotifications.end()) {
-        DuskConfigLog.error("Recursive change notification for CVar '{}' suppressed", name);
+        DuskConfigLog.error("已抑制 CVar '{}' 的递归变更通知", name);
         return;
     }
 

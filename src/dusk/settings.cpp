@@ -183,7 +183,9 @@ UserSettings g_userSettings = {
         .skipPreLaunchUI {"backend.skipPreLaunchUI", false},
         .showPipelineCompilation {"backend.showPipelineCompilation", true},
         .wasPresetChosen {"backend.wasPresetChosen", false},
-        .checkForUpdates {"backend.checkForUpdates", true},
+        // 汉化版：不检查上游更新。上游版本号与汉化版不同步，
+        // 且更新会覆盖汉化改动，因此默认关闭（设置项已移除）。
+        .checkForUpdates {"backend.checkForUpdates", false},
         .checkForModUpdates {"backend.checkForModUpdates", true},
         .cardFileType {"backend.cardFileType", static_cast<int>(CARD_GCIFOLDER)},
         .enableAdvancedSettings {"backend.enableAdvancedSettings", false},

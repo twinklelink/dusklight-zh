@@ -116,11 +116,11 @@ std::string make_detail_url(std::string_view id) {
 
 const json& required_field(const json& object, const char* name) {
     if (!object.is_object()) {
-        throw std::runtime_error{"expected an object"};
+        throw std::runtime_error{"应为对象"};
     }
     const auto iter = object.find(name);
     if (iter == object.end()) {
-        throw std::runtime_error{fmt::format("missing field '{}'", name)};
+        throw std::runtime_error{fmt::format("缺少字段 '{}'", name)};
     }
     return *iter;
 }
@@ -128,7 +128,7 @@ const json& required_field(const json& object, const char* name) {
 const json& required_array(const json& object, const char* name) {
     const auto& value = required_field(object, name);
     if (!value.is_array()) {
-        throw std::runtime_error{fmt::format("field '{}' is not an array", name)};
+        throw std::runtime_error{fmt::format("字段 '{}' 不是数组", name)};
     }
     return value;
 }
@@ -136,7 +136,7 @@ const json& required_array(const json& object, const char* name) {
 std::string required_string(const json& object, const char* name) {
     const auto& value = required_field(object, name);
     if (!value.is_string()) {
-        throw std::runtime_error{fmt::format("field '{}' is not a string", name)};
+        throw std::runtime_error{fmt::format("字段 '{}' 不是字符串", name)};
     }
     return value.get<std::string>();
 }
@@ -144,7 +144,7 @@ std::string required_string(const json& object, const char* name) {
 bool required_bool(const json& object, const char* name) {
     const auto& value = required_field(object, name);
     if (!value.is_boolean()) {
-        throw std::runtime_error{fmt::format("field '{}' is not a boolean", name)};
+        throw std::runtime_error{fmt::format("字段 '{}' 不是布尔值", name)};
     }
     return value.get<bool>();
 }
@@ -160,13 +160,13 @@ uint64_t required_count(const json& object, const char* name) {
             return static_cast<uint64_t>(count);
         }
     }
-    throw std::runtime_error{fmt::format("field '{}' is not a non-negative integer", name)};
+    throw std::runtime_error{fmt::format("字段 '{}' 不是非负整数", name)};
 }
 
 int required_int(const json& object, const char* name) {
     const uint64_t value = required_count(object, name);
     if (value > static_cast<uint64_t>(std::numeric_limits<int>::max())) {
-        throw std::runtime_error{fmt::format("field '{}' is too large", name)};
+        throw std::runtime_error{fmt::format("字段 '{}' 过大", name)};
     }
     return static_cast<int>(value);
 }
@@ -177,7 +177,7 @@ std::optional<std::string> optional_string(const json& object, const char* name)
         return std::nullopt;
     }
     if (!value.is_string()) {
-        throw std::runtime_error{fmt::format("field '{}' is not a string or null", name)};
+        throw std::runtime_error{fmt::format("字段 '{}' 不是字符串或 null", name)};
     }
     return value.get<std::string>();
 }
@@ -185,7 +185,7 @@ std::optional<std::string> optional_string(const json& object, const char* name)
 uint16_t required_u16(const json& object, const char* name) {
     const auto value = required_count(object, name);
     if (value > std::numeric_limits<uint16_t>::max()) {
-        throw std::runtime_error{fmt::format("field '{}' is too large", name)};
+        throw std::runtime_error{fmt::format("字段 '{}' 过大", name)};
     }
     return static_cast<uint16_t>(value);
 }
@@ -196,7 +196,7 @@ std::optional<uint32_t> optional_u32(const json& object, const char* name) {
     }
     const auto value = required_count(object, name);
     if (value > std::numeric_limits<uint32_t>::max()) {
-        throw std::runtime_error{fmt::format("field '{}' is too large", name)};
+        throw std::runtime_error{fmt::format("字段 '{}' 过大", name)};
     }
     return static_cast<uint32_t>(value);
 }
@@ -230,7 +230,7 @@ Image parse_image(const json& value) {
     if (width > std::numeric_limits<uint32_t>::max() ||
         height > std::numeric_limits<uint32_t>::max())
     {
-        throw std::runtime_error{"image dimensions are too large"};
+        throw std::runtime_error{"图像尺寸过大"};
     }
     Image image{
         .width = static_cast<uint32_t>(width),
@@ -241,7 +241,7 @@ Image parse_image(const json& value) {
     for (const auto& source : sources) {
         const auto sourceWidth = required_count(source, "width");
         if (sourceWidth > std::numeric_limits<uint32_t>::max()) {
-            throw std::runtime_error{"image source width is too large"};
+            throw std::runtime_error{"图像源宽度过大"};
         }
         image.sources.push_back({
             .width = static_cast<uint32_t>(sourceWidth),
@@ -249,7 +249,7 @@ Image parse_image(const json& value) {
         });
     }
     if (image.sources.empty()) {
-        throw std::runtime_error{"image has no sources"};
+        throw std::runtime_error{"图像没有来源"};
     }
     return image;
 }
@@ -314,7 +314,7 @@ Mod parse_mod(const json& value) {
     mod.supportedPlatforms.reserve(platforms.size());
     for (const auto& platform : platforms) {
         if (!platform.is_string()) {
-            throw std::runtime_error{"supported platform is not a string"};
+            throw std::runtime_error{"支持的平台不是字符串"};
         }
         mod.supportedPlatforms.push_back(platform.get<std::string>());
     }
@@ -360,7 +360,7 @@ Page parse_page(std::string_view body) {
     const json root = json::parse(body);
     const auto& game = required_field(root, "game");
     if (required_string(game, "id") != "dusklight") {
-        throw std::runtime_error{"catalog response is for a different game"};
+        throw std::runtime_error{"目录响应属于其他游戏"};
     }
 
     Page page;
@@ -392,7 +392,7 @@ std::string api_error(const borealis::http::Response& response) {
         const auto& error = required_field(body, "error");
         return required_string(error, "message");
     } catch (...) {
-        return fmt::format("The catalog returned HTTP {}.", response.statusCode);
+        return fmt::format("目录返回了 HTTP {}。", response.statusCode);
     }
 }
 
@@ -407,9 +407,9 @@ FetchResult finish_request(borealis::http::Result result) {
     try {
         return {.page = parse_page(result.response.body)};
     } catch (const std::exception& exception) {
-        return {.error = fmt::format("The catalog response was invalid: {}", exception.what())};
+        return {.error = fmt::format("目录响应无效：{}", exception.what())};
     } catch (...) {
-        return {.error = "The catalog response was invalid."};
+        return {.error = "目录响应无效。"};
     }
 }
 
@@ -424,9 +424,9 @@ DetailFetchResult finish_detail_request(borealis::http::Result result) {
     try {
         return {.detail = parse_detail(result.response.body)};
     } catch (const std::exception& exception) {
-        return {.error = fmt::format("The mod response was invalid: {}", exception.what())};
+        return {.error = fmt::format("mod 响应无效：{}", exception.what())};
     } catch (...) {
-        return {.error = "The mod response was invalid."};
+        return {.error = "mod 响应无效。"};
     }
 }
 
@@ -437,7 +437,7 @@ borealis::http::Request make_request(std::string url) {
             {
                 {.name = "User-Agent", .value = borealis::user_agent(dusk::AppInfo)},
                 {.name = "X-Dusklight-Version", .value = BOREALIS_APP_VERSION},
-                {.name = "接受", .value = "application/json"},
+                {.name = "Accept", .value = "application/json"},
             },
         .connectTimeout = 10s,
         .idleTimeout = 10s,
@@ -522,7 +522,7 @@ borealis::Task<UpdateFetchResult> fetch_updates(
             if (result.error != borealis::http::Error::None) {
                 return {
                     .error =
-                        result.message.empty() ? "Could not check mod updates." : result.message,
+                        result.message.empty() ? "无法检查 mod 更新。" : result.message,
                     .retryable = result.error == borealis::http::Error::Network ||
                                  result.error == borealis::http::Error::Timeout,
                 };
@@ -548,7 +548,7 @@ borealis::Task<UpdateFetchResult> fetch_updates(
                 const auto root = json::parse(result.response.body);
                 const auto& rows = required_field(root, "mods");
                 if (!rows.is_array() || rows.size() != targets.size()) {
-                    throw std::runtime_error{"Incomplete update response"};
+                    throw std::runtime_error{"更新响应不完整"};
                 }
                 std::vector<ModUpdate> updates;
                 for (const auto& row : rows) {
@@ -566,14 +566,14 @@ borealis::Task<UpdateFetchResult> fetch_updates(
                         installed->version != update.installedVersion)
                     {
                         throw std::runtime_error{
-                            "Update response does not match the installed inventory"};
+                            "更新响应与已安装的清单不匹配"};
                     }
                     const auto& latest = required_field(row, "latest");
                     if (!latest.is_null()) {
                         update.latestVersion = required_string(latest, "version");
                         const auto& blockers = required_field(latest, "blockers");
                         if (!blockers.is_array()) {
-                            throw std::runtime_error{"Invalid blockers"};
+                            throw std::runtime_error{"阻止项无效"};
                         }
                         for (const auto& blocker : blockers) {
                             update.blockers.push_back(required_string(blocker, "message"));
@@ -608,7 +608,7 @@ borealis::Task<UpdateFetchResult> fetch_updates(
                                     return (c >= '0' && c <= '9') || (c >= 'a' && c <= 'f');
                                 }))
                         {
-                            throw std::runtime_error{"Invalid update download"};
+                            throw std::runtime_error{"更新下载项无效"};
                         }
                         update.target = std::move(parsed);
                     }
@@ -616,7 +616,7 @@ borealis::Task<UpdateFetchResult> fetch_updates(
                 }
                 return {.updates = std::move(updates)};
             } catch (const std::exception& error) {
-                return {.error = fmt::format("Invalid mod update response: {}", error.what())};
+                return {.error = fmt::format("mod 更新响应无效：{}", error.what())};
             }
         });
 }

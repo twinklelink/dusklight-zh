@@ -1596,7 +1596,7 @@ void dName_c::nameWide() {
                 mSelIcon->refreshAspectScale(1.0f);
             }
             break;
-        default: // Wii and Dusklight
+        default: // Wii and 暮光
             // List of Characters Box
             for (dusk::utils::PaneCache& entry : l_tagName) {
                 J2DPane* pane = nameIn.NameInScr->search(entry.tag);

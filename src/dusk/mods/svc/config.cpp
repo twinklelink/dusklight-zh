@@ -350,9 +350,9 @@ ModResult config_subscribe(ModContext* context, ConfigVarHandle var, ConfigChang
                 callback(modPtr->context.get(), varHandle, &currentValue, &previousValue, userData);
             } catch (const std::exception& e) {
                 fail_mod(*modPtr, MOD_ERROR,
-                    fmt::format("Exception in config change callback: {}", e.what()));
+                    fmt::format("配置变更回调中发生异常：{}", e.what()));
             } catch (...) {
-                fail_mod(*modPtr, MOD_ERROR, "Unknown exception in config change callback");
+                fail_mod(*modPtr, MOD_ERROR, "配置变更回调中发生未知异常");
             }
         });
     const auto handle = s_slots.emplace(*mod, ConfigSlot{

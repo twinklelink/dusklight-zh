@@ -333,7 +333,7 @@ static PlainIdAllocator<u16>& id_allocator_for(SoundTableReplacementSlot const* 
     if (auto const se = dynamic_cast<SoundEffectReplacementSlot const*>(slot))
         return sound_effect_id_allocator[se->id];
 
-    CRASH("Unknown type???");
+    CRASH("未知类型？？？");
 }
 
 static bool sound_table_remove(LoadedMod const& mod, AudioSoundTableHandle const handle) {

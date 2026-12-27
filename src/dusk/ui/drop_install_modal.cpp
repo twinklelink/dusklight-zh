@@ -74,7 +74,7 @@ std::vector<DropPackage> inspect_drop_packages(
         std::error_code error;
         package.size = std::filesystem::file_size(path, error);
         if (error) {
-            package.error = fmt::format("Could not read package: {}", error.message());
+            package.error = fmt::format("无法读取包：{}", error.message());
         } else if (!mods::inspect_mod_bundle(
                        path, package.metadata, package.error, &package.hasNative))
         {

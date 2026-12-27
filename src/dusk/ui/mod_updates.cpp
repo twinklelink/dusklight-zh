@@ -188,7 +188,7 @@ void set_mod_update_badge(Component& component, std::string_view label) {
     badge->SetProperty("display", count ? "inline-block" : "none");
     set_text_content(badge, fmt::format("{}", count));
     const auto description =
-        count ? fmt::format("{} · {} mod updates available", label, count) : std::string{label};
+        count ? fmt::format("{} · {} 个 mod 更新可用", label, count) : std::string{label};
     component.root()->SetAttribute("aria-label", description);
     component.root()->SetAttribute("title", description);
 }
@@ -224,7 +224,7 @@ void build_mod_updates(Pane& pane, std::unordered_set<std::string>& expanded) {
     for (const auto& mod : mods::ModLoader::instance().mods()) {
         if (!borealis::update::parse_version(mod.metadata.version)) {
             pane.add_text(fmt::format(
-                "{}: version '{}' cannot be compared.", mod.metadata.name, mod.metadata.version));
+                "{}：版本 '{}' 无法比较。", mod.metadata.name, mod.metadata.version));
         }
     }
 }

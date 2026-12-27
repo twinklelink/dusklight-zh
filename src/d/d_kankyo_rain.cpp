@@ -3770,7 +3770,7 @@ void dKyr_drawHousi(Mtx drawMtx, u8** tex) {
                 GXSetCurrentMtx(GX_PNMTX0);
 
 #if TARGET_PC
-                // Dusklight optimization: we submit a single large draw call, rather than hundreds.
+                // 暮光 optimization: we submit a single large draw call, rather than hundreds.
                 u32 vertCount = 4 * housi_packet->mHousiCount;
                 GXBegin(GX_QUADS, GX_VTXFMT0, vertCount);
 #endif
@@ -4096,7 +4096,7 @@ void dKyr_drawSnow(Mtx drawMtx, u8** tex) {
                     dKyr_set_btitex(&texobj, (ResTIMG*)tex[0]);
 #endif
 #if TARGET_PC
-                    // Dusklight optimization: enable draw call merging
+                    // 暮光 optimization: enable draw call merging
                     // by using vertex color instead of GX_TEVREG0
                     GXSetNumChans(1);
                     GXSetChanCtrl(GX_COLOR0, GX_DISABLE, GX_SRC_REG, GX_SRC_VTX, GX_LIGHT_NULL, GX_DF_CLAMP, GX_AF_NONE);
@@ -5795,7 +5795,7 @@ void dKyr_odour_draw(Mtx drawMtx, u8** tex) {
     MTXRotRad(rotMtx, 'Z', DEG_TO_RAD(rot));
     MTXConcat(camMtx, rotMtx, camMtx);
 
-    // Dusklight opt: enable draw call merging
+    // 暮光 opt: enable draw call merging
     // by using vertex color instead of GX_TEVREG0
 
     GXLoadPosMtxImm(drawMtx, GX_PNMTX0);

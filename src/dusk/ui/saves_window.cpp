@@ -262,10 +262,10 @@ void perform_import(
     std::string message;
     if (result) {
         message = replacingRawImage  ? "记忆卡镜像已导入。" :
-                  importedCount == 1 ? fmt::format("The {} save was imported.", importedLabel) :
-                                       fmt::format("{} saves were imported.", importedCount);
+                  importedCount == 1 ? fmt::format("已导入 {} 存档。", importedLabel) :
+                                       fmt::format("已导入 {} 个存档。", importedCount);
     } else if (importedCount != 0) {
-        message = fmt::format("{} save{} imported before the operation stopped: {}", importedCount,
+        message = fmt::format("操作停止前已导入 {}{}存档：{}", importedCount,
             importedCount == 1 ? " 个" : " 个", result.message);
     } else {
         message = result.message;
@@ -478,7 +478,7 @@ void begin_delete(const std::string& saveName) {
         host->push(std::make_unique<Modal>(Modal::Props{
             .title = "删除存档",
             .bodyRml =
-                fmt::format("Delete the <b>{}</b> save and mod data? A backup will be made first.",
+                fmt::format("确定要删除 <b>{}</b> 的存档和 mod 数据吗？将先创建备份。",
                     escape(mode_label(saveName))),
             .actions =
                 {
@@ -703,8 +703,8 @@ void confirm_delete_mod_data(Context context, std::string id) {
     if (auto* host = top_document()) {
         host->push(std::make_unique<Modal>(Modal::Props{
             .title = "删除 Mod 数据",
-            .bodyRml = fmt::format("Delete saved data for <b>{}</b>? If a game save exists, a "
-                                   "backup will be made first.",
+            .bodyRml = fmt::format("确定要删除 <b>{}</b> 的已保存数据吗？如果存在游戏存档，"
+                                   "将先创建备份。",
                 escape(id)),
             .actions =
                 {
@@ -794,7 +794,7 @@ void build_save_detail(Pane& pane, const std::string& saveName) {
     const bool savePresent = info && info.value.present;
     pane.add_section("转移");
     append_text_element(pane.root(), "small",
-        "导出包含 mod 数据的便携式 Dusklight 存档包，或供其他工具使用的标准 GCI。");
+        "导出包含 mod 数据的便携式暮光存档包，或供其他工具使用的标准 GCI。");
     auto& exportButton = pane.add_button(ControlledButton::Props{
         .text = "导出存档...",
         .isDisabled = [savePresent] { return !savePresent || borealis::file_select::busy(); },
@@ -825,7 +825,7 @@ void build_save_detail(Pane& pane, const std::string& saveName) {
     pane.add_section("存储与恢复");
     append_text_element(pane.root(), "small",
         fmt::format(
-            "The {} most recent backups are preserved.", save_manager::kDefaultBackupRetention));
+            "将保留最近 {} 个备份。", save_manager::kDefaultBackupRetention));
     auto& backupButton = pane.add_button(ControlledButton::Props{
         .text = "创建备份",
         .isDisabled = [savePresent] { return !savePresent || borealis::file_select::busy(); },

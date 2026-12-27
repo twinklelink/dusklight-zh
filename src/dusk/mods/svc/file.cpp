@@ -105,9 +105,9 @@ void invoke_pick(const std::shared_ptr<PendingPick>& pending, ModResult status,
             static_cast<uint32_t>(rawLocations.size()), error.c_str(), pending->userData);
     } catch (const std::exception& exception) {
         fail_mod(*owner, MOD_ERROR,
-            std::string{"exception in file picker callback: "} + exception.what());
+            std::string{"文件选择器回调中发生异常："} + exception.what());
     } catch (...) {
-        fail_mod(*owner, MOD_ERROR, "unknown exception in file picker callback");
+        fail_mod(*owner, MOD_ERROR, "文件选择器回调中出现未知异常");
     }
 }
 
@@ -512,10 +512,10 @@ ModResult file_list(
         callback(mod->context.get(), nullptr, userData);
     } catch (const std::exception& exception) {
         fail_mod(
-            *mod, MOD_ERROR, std::string{"exception in file list callback: "} + exception.what());
+            *mod, MOD_ERROR, std::string{"文件列表回调中发生异常："} + exception.what());
         return MOD_ERROR;
     } catch (...) {
-        fail_mod(*mod, MOD_ERROR, "unknown exception in file list callback");
+        fail_mod(*mod, MOD_ERROR, "文件列表回调中出现未知异常");
         return MOD_ERROR;
     }
     return MOD_OK;
@@ -614,7 +614,7 @@ ModResult copy_picker_override(
         error = exception.what();
         return MOD_ERROR;
     } catch (...) {
-        error = "Unable to copy export source";
+        error = "无法复制导出源文件";
         return MOD_ERROR;
     }
 }

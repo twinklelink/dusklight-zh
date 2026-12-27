@@ -5,6 +5,8 @@ if (NOT CMAKE_BUILD_TYPE)
             "Build type options: Debug Release RelWithDebInfo MinSizeRel" FORCE)
 endif ()
 
+# 汉化版：固定版本描述，不依赖 git tag（fork 没有 tag，自动检测会失败）
+set(BOREALIS_APP_VERSION_OVERRIDE "twinklelink汉化版" CACHE STRING "汉化版版本描述" FORCE)
 include(extern/borealis/cmake/DetectVersion.cmake)
 borealis_detect_version()
 message(STATUS "Build type: ${CMAKE_BUILD_TYPE}")
@@ -263,11 +265,11 @@ include(files.cmake)
 
 # TODO: version handling for res includes
 
-set(DUSK_BUNDLE_NAME Dusklight)
+set(DUSK_BUNDLE_NAME 暮光)
 set(DUSK_BUNDLE_IDENTIFIER dev.twilitrealm.dusk)
 set(DUSK_COMPANY_NAME "Twilit Realm")
-set(DUSK_FILE_DESCRIPTION "Dusklight")
-set(DUSK_PRODUCT_NAME "Dusklight")
+set(DUSK_FILE_DESCRIPTION "暮光")
+set(DUSK_PRODUCT_NAME "暮光")
 set(DUSK_COPYRIGHT "Copyright (C) Twilit Realm contributors")
 
 source_group("dolzel" FILES ${DOLZEL_FILES} ${Z2AUDIOLIB_FILES} ${REL_FILES})

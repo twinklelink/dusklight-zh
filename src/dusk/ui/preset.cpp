@@ -63,7 +63,7 @@ PresetWindow::PresetWindow() : WindowSmall("modal") {
     auto* header = append(mDialog, "modal-header");
 
     auto* title = append(header, "modal-title");
-    append_text(title, "欢迎使用 Dusklight");
+    append_text(title, "欢迎使用暮光");
 
     auto* headIcon = append(header, "icon");
     headIcon->SetClass("celebration", true);
@@ -87,7 +87,7 @@ PresetWindow::PresetWindow() : WindowSmall("modal") {
             applyPresetClassic,
         },
         {
-            "Dusklight",
+            "暮光",
             "画面与体验优化，其中包含部分 Wii U 版的改进。我们推荐的玩法！",
             applyPresetDusk,
         },

@@ -89,17 +89,17 @@ bool valid_raw(const std::vector<uint8_t>& bytes) {
 ValueResult<std::vector<uint8_t>> read_location(std::string_view location, size_t maxSize) {
     auto opened = borealis::io::open(location);
     if (opened.status != borealis::io::Status::Ok || !opened.file) {
-        return {failure(opened.message.empty() ? "The selected file could not be opened." :
+        return {failure(opened.message.empty() ? "无法打开所选文件。" :
                                                  opened.message),
             {}};
     }
     const uint64_t size = opened.file.size();
     if (size > maxSize || size > std::numeric_limits<size_t>::max()) {
-        return {failure("The selected file is too large."), {}};
+        return {failure("所选文件过大。"), {}};
     }
     std::vector<uint8_t> bytes(static_cast<size_t>(size));
     if (!bytes.empty() && opened.file.read(bytes.data(), bytes.size()) != bytes.size()) {
-        return {failure(opened.file.error().empty() ? "The selected file could not be read." :
+        return {failure(opened.file.error().empty() ? "无法读取所选文件。" :
                                                       opened.file.error()),
             {}};
     }
@@ -114,14 +114,14 @@ bool write_bytes(
         }
         std::ofstream out{path, std::ios::binary | std::ios::trunc};
         if (!out.is_open()) {
-            error = "Unable to open the destination file.";
+            error = "无法打开目标文件。";
             return false;
         }
         out.write(reinterpret_cast<const char*>(bytes.data()),
             static_cast<std::streamsize>(bytes.size()));
         out.close();
         if (!out.good()) {
-            error = "Unable to write the destination file.";
+            error = "无法写入目标文件。";
             return false;
         }
         return true;
@@ -179,7 +179,7 @@ ValueResult<std::map<std::string, std::vector<uint8_t>>> read_mod_files(
     std::error_code ec;
     if (!std::filesystem::exists(directory, ec)) {
         if (ec) {
-            return {failure(fmt::format("Unable to inspect mod save data: {}", ec.message())), {}};
+            return {failure(fmt::format("无法检查 Mod 存档数据：{}", ec.message())), {}};
         }
         return {success(), {}};
     }
@@ -200,11 +200,11 @@ ValueResult<std::map<std::string, std::vector<uint8_t>>> read_mod_files(
             }
             files.emplace(id, std::move(read.value));
             if (files.size() > kMaxModFileCount) {
-                return {failure("There are too many mod save data files to archive."), {}};
+                return {failure("待打包的 Mod 存档数据文件过多。"), {}};
             }
         }
     } catch (const std::exception& exception) {
-        return {failure(fmt::format("Unable to read mod save data: {}", exception.what())), {}};
+        return {failure(fmt::format("无法读取 Mod 存档数据：{}", exception.what())), {}};
     }
     return {success(), std::move(files)};
 }
@@ -239,7 +239,7 @@ Result pack_dusksave(const std::filesystem::path& destination, const std::vector
 
     mz_zip_archive zip{};
     if (!mz_zip_writer_init_heap(&zip, 0, 0)) {
-        return failure("Unable to initialize the save archive.");
+        return failure("无法初始化存档压缩包。");
     }
     const std::unique_ptr<mz_zip_archive, decltype(&mz_zip_writer_end)> zipGuard{
         &zip, &mz_zip_writer_end};
@@ -247,21 +247,21 @@ Result pack_dusksave(const std::filesystem::path& destination, const std::vector
             &zip, "save.json", metadataText.data(), metadataText.size(), MZ_BEST_COMPRESSION) ||
         !mz_zip_writer_add_mem(&zip, "save.gci", gci.data(), gci.size(), MZ_BEST_COMPRESSION))
     {
-        return failure("Unable to add the save to the archive.");
+        return failure("无法将存档加入压缩包。");
     }
     for (const auto& [id, data] : modFiles) {
         const std::string name = fmt::format("mods/{}.json", id);
         if (!mz_zip_writer_add_mem(
                 &zip, name.c_str(), data.data(), data.size(), MZ_BEST_COMPRESSION))
         {
-            return failure("Unable to add mod data to the save archive.");
+            return failure("无法将 Mod 数据加入存档压缩包。");
         }
     }
 
     void* archiveData = nullptr;
     size_t archiveSize = 0;
     if (!mz_zip_writer_finalize_heap_archive(&zip, &archiveData, &archiveSize)) {
-        return failure("Unable to finish the save archive.");
+        return failure("无法完成存档压缩包。");
     }
     std::string error;
     const bool written = write_bytes(
@@ -274,11 +274,11 @@ ValueResult<std::vector<uint8_t>> extract_zip_entry(
     mz_zip_archive& zip, mz_uint index, size_t maxSize) {
     mz_zip_archive_file_stat stat{};
     if (!mz_zip_reader_file_stat(&zip, index, &stat) || stat.m_uncomp_size > maxSize) {
-        return {failure("The save archive contains an invalid or oversized entry."), {}};
+        return {failure("存档压缩包中包含无效或过大的条目。"), {}};
     }
     std::vector<uint8_t> bytes(static_cast<size_t>(stat.m_uncomp_size));
     if (!mz_zip_reader_extract_to_mem(&zip, index, bytes.data(), bytes.size(), 0)) {
-        return {failure("The save archive could not be read."), {}};
+        return {failure("无法读取存档压缩包。"), {}};
     }
     return {success(), std::move(bytes)};
 }
@@ -286,13 +286,13 @@ ValueResult<std::vector<uint8_t>> extract_zip_entry(
 ValueResult<Artifact> read_dusksave(std::vector<uint8_t> bytes, std::string sourceName) {
     mz_zip_archive zip{};
     if (!mz_zip_reader_init_mem(&zip, bytes.data(), bytes.size(), 0)) {
-        return {failure("The selected ZIP is not a Dusklight save."), {}};
+        return {failure("所选 ZIP 不是暮光存档。"), {}};
     }
     const std::unique_ptr<mz_zip_archive, decltype(&mz_zip_reader_end)> zipGuard{
         &zip, &mz_zip_reader_end};
     const mz_uint entryCount = mz_zip_reader_get_num_files(&zip);
     if (entryCount > kMaxArchiveEntryCount) {
-        return {failure("The save archive contains too many entries."), {}};
+        return {failure("存档压缩包中的条目过多。"), {}};
     }
 
     int metadataIndex = -1;
@@ -315,7 +315,7 @@ ValueResult<Artifact> read_dusksave(std::vector<uint8_t> bytes, std::string sour
         }
     }
     if (metadataCount != 1 || gciCount != 1) {
-        return {failure("The selected ZIP is not a Dusklight save."), {}};
+        return {failure("所选 ZIP 不是暮光存档。"), {}};
     }
 
     auto metadataBytes =
@@ -346,24 +346,24 @@ ValueResult<Artifact> read_dusksave(std::vector<uint8_t> bytes, std::string sour
             !metadata.contains("created") || !metadata["created"].is_string() ||
             !metadata.contains("mods") || !metadata["mods"].is_array())
         {
-            return {failure("The Dusklight save uses an unsupported format version."), {}};
+            return {failure("暮光存档使用了不支持的格式版本。"), {}};
         }
         std::set<std::string> declaredIds;
         for (const auto& mod : metadata["mods"]) {
             if (!mod.is_object()) {
-                return {failure("The Dusklight save metadata is invalid."), {}};
+                return {failure("暮光存档元数据无效。"), {}};
             }
             const std::string id = mod.value("id", "");
             if (!utils::is_valid_mod_id(id) || !declaredIds.insert(id).second ||
                 !mod.contains("version") || !mod["version"].is_string())
             {
-                return {failure("The Dusklight save metadata is invalid."), {}};
+                return {failure("暮光存档元数据无效。"), {}};
             }
             artifact.declaredMods.push_back(
                 {.id = id, .version = mod["version"].get<std::string>()});
         }
     } catch (const std::exception&) {
-        return {failure("The Dusklight save metadata is invalid."), {}};
+        return {failure("暮光存档元数据无效。"), {}};
     }
 
     for (mz_uint i = 0; i < entryCount; ++i) {
@@ -378,11 +378,11 @@ ValueResult<Artifact> read_dusksave(std::vector<uint8_t> bytes, std::string sour
         }
         const std::string_view child = name.substr(5);
         if (!utils::is_safe_path_component(child) || !child.ends_with(".json")) {
-            return {failure("The save archive contains an unsafe mod data path."), {}};
+            return {failure("存档压缩包包含不安全的 Mod 数据路径。"), {}};
         }
         const std::string id{child.substr(0, child.size() - 5)};
         if (!utils::is_valid_mod_id(id) || artifact.modFiles.contains(id)) {
-            return {failure("The save archive contains an invalid mod data entry."), {}};
+            return {failure("存档压缩包包含无效的 Mod 数据条目。"), {}};
         }
         auto data = extract_zip_entry(zip, i, kMaxModFileSize);
         if (!data) {
@@ -395,7 +395,7 @@ ValueResult<Artifact> read_dusksave(std::vector<uint8_t> bytes, std::string sour
         std::ranges::any_of(artifact.declaredMods,
             [&artifact](const ModFileInfo& mod) { return !artifact.modFiles.contains(mod.id); }))
     {
-        return {failure("The save archive metadata does not match its mod data."), {}};
+        return {failure("存档压缩包元数据与其 Mod 数据不一致。"), {}};
     }
     return {success(), std::move(artifact)};
 }
@@ -416,7 +416,7 @@ ValueResult<std::vector<SaveIdentity>> list_card_saves(
                     },
                     &names))
             {
-                return {failure("The memory card image could not be read."), {}};
+                return {failure("无法读取记忆卡镜像。"), {}};
             }
         } else {
             for (const auto& entry : std::filesystem::directory_iterator{storage.path}) {
@@ -435,7 +435,7 @@ ValueResult<std::vector<SaveIdentity>> list_card_saves(
             }
         }
     } catch (const std::exception& exception) {
-        return {failure(fmt::format("Unable to list saves: {}", exception.what())), {}};
+        return {failure(fmt::format("无法列出存档：{}", exception.what())), {}};
     }
     std::vector<SaveIdentity> identities;
     for (const auto& name : names) {
@@ -496,7 +496,7 @@ ValueResult<std::vector<uint8_t>> read_current_gci(
                 identity.maker.c_str(), identity.saveName.c_str(), gci.data(),
                 gci.size()) != required)
         {
-            return {failure("The save could not be extracted from the card image."), {}};
+            return {failure("无法从卡镜像中提取存档。"), {}};
         }
         return {success(), std::move(gci)};
     }
@@ -505,7 +505,7 @@ ValueResult<std::vector<uint8_t>> read_current_gci(
     if (!std::filesystem::exists(storage.path, ec)) {
         return ec ?
                    ValueResult<std::vector<uint8_t>>{
-                       failure(fmt::format("Unable to inspect the save folder: {}", ec.message())),
+                       failure(fmt::format("无法检查存档文件夹：{}", ec.message())),
                        {}} :
                    ValueResult<std::vector<uint8_t>>{success(), {}};
     }
@@ -516,7 +516,7 @@ ValueResult<std::vector<uint8_t>> read_current_gci(
                 continue;
             }
             if (!entry.is_regular_file()) {
-                return {failure("The expected save path is not a regular file."), {}};
+                return {failure("预期的存档路径不是常规文件。"), {}};
             }
             auto read = read_location(
                 borealis::io::fs_path_to_string(entry.path()), kMaxRawSize + kGciHeaderSize);
@@ -530,18 +530,18 @@ ValueResult<std::vector<uint8_t>> read_current_gci(
             if (parsed.value.game != identity.game || parsed.value.maker != identity.maker ||
                 parsed.value.saveName != identity.saveName)
             {
-                return {failure("The save filename does not match the save data it contains."), {}};
+                return {failure("存档文件名与其包含的存档数据不匹配。"), {}};
             }
             return read;
         }
         if (std::filesystem::exists(std::filesystem::symlink_status(canonical))) {
             return {
-                failure("The expected save path is occupied. Check its filename and letter case."),
+                failure("预期的存档路径已被占用。请检查其文件名和大小写。"),
                 {}};
         }
     } catch (const std::exception& exception) {
         return {
-            failure(fmt::format("Unable to inspect the save folder: {}", exception.what())), {}};
+            failure(fmt::format("无法检查存档文件夹：{}", exception.what())), {}};
     }
     return {success(), {}};
 }
@@ -566,7 +566,7 @@ Result replace_sidecars(const Storage& storage, const SaveIdentity& identity,
                 std::string error;
                 if (!write_bytes(staging / (id + ".json"), data, error)) {
                     std::filesystem::remove_all(staging, ec);
-                    return failure(fmt::format("Unable to stage mod save data: {}", error));
+                    return failure(fmt::format("无法暂存 Mod 存档数据：{}", error));
                 }
             }
         }
@@ -587,13 +587,13 @@ Result replace_sidecars(const Storage& storage, const SaveIdentity& identity,
         return success();
     } catch (const std::exception& exception) {
         std::filesystem::remove_all(staging, ec);
-        return failure(fmt::format("Unable to replace mod save data: {}", exception.what()));
+        return failure(fmt::format("无法替换 Mod 存档数据：{}", exception.what()));
     }
 }
 
 Result ensure_write_allowed(const Storage& storage) {
     if (storage.mounted && !mDoMemCd_isCardCommNone()) {
-        return failure("The memory card is busy. Try again after returning to the main menu.");
+        return failure("记忆卡正忙。请返回主菜单后重试。");
     }
     return success();
 }
@@ -604,7 +604,7 @@ Result finish_write(const Storage& storage, std::span<const SaveIdentity> identi
         mods::svc::invalidate_save(identity.saveName);
     }
     if (!remounted) {
-        return failure("The save changed on disk, but the memory card could not be remounted.");
+        return failure("存档已在磁盘上发生变化，但无法重新挂载记忆卡。");
     }
     return success();
 }
@@ -622,7 +622,7 @@ Result write_file_atomic(const std::filesystem::path& destination, std::span<con
     {
         std::error_code ec;
         std::filesystem::remove(temporary, ec);
-        return failure(fmt::format("The save could not be replaced: {}", error));
+        return failure(fmt::format("无法替换存档：{}", error));
     }
     return success();
 }
@@ -632,7 +632,7 @@ Result write_gci(
     if (storage.kind == StorageKind::RawImage) {
         const std::string path = borealis::io::fs_path_to_string(storage.path);
         if (!aurora_card_raw_insert(path.c_str(), gci.data(), gci.size(), true)) {
-            return failure("The save could not be written to the card image.");
+            return failure("无法将存档写入卡镜像。");
         }
         return success();
     }
@@ -665,7 +665,7 @@ ValueResult<std::filesystem::path> backup_existing_save(
             destination = directory / fmt::format("{}-{}.dusksave", prefix, suffix);
         }
     } catch (const std::exception& exception) {
-        return {failure(fmt::format("Backup failed: {}", exception.what())), {}};
+        return {failure(fmt::format("备份失败：{}", exception.what())), {}};
     }
     std::filesystem::path temporary{destination};
     temporary += ".tmp";
@@ -673,13 +673,13 @@ ValueResult<std::filesystem::path> backup_existing_save(
     if (!packed) {
         std::error_code ec;
         std::filesystem::remove(temporary, ec);
-        return {failure(fmt::format("Backup failed: {}", packed.message)), {}};
+        return {failure(fmt::format("备份失败：{}", packed.message)), {}};
     }
     std::string replaceError;
     if (!borealis::io::atomic_replace(temporary, destination, replaceError)) {
         std::error_code ec;
         std::filesystem::remove(temporary, ec);
-        return {failure(fmt::format("Backup failed: {}", replaceError)), {}};
+        return {failure(fmt::format("备份失败：{}", replaceError)), {}};
     }
 
     auto backups = list_backups(storage, identity);
@@ -703,7 +703,7 @@ Result apply_artifact(const Storage& storage, const SaveIdentity& identity,
     }
 
     if (artifact.kind != ArtifactKind::Gci && artifact.kind != ArtifactKind::DuskSave) {
-        return failure("The selected artifact is not an individual save.");
+        return failure("所选产物不是单个存档。");
     }
     auto parsed = parse_gci(artifact.gci);
     if (!parsed) {
@@ -711,13 +711,13 @@ Result apply_artifact(const Storage& storage, const SaveIdentity& identity,
     }
     const auto compatibility = disc_compatibility(parsed.value, identity);
     if (compatibility == DiscCompatibility::Incompatible) {
-        return failure(fmt::format("This save is for {}-{}, but the configured disc uses {}-{}.",
+        return failure(fmt::format("此存档属于 {}-{}，但当前配置的光盘为 {}-{}。",
             parsed.value.maker, parsed.value.game, identity.maker, identity.game));
     }
     if (!utils::is_valid_save_name(parsed.value.saveName) ||
         parsed.value.saveName != identity.saveName)
     {
-        return failure("The imported save name does not match its destination.");
+        return failure("导入的存档名称与其目标不匹配。");
     }
     if (backupCurrentSave) {
         if (auto backup = backup_existing_save(storage, identity); !backup) {
@@ -784,7 +784,7 @@ std::filesystem::path save_sidecar_directory(const std::filesystem::path& backin
 ValueResult<Storage> resolve_storage(
     std::string_view game, StorageKind preferredKind, int channel) {
     if (game.size() != 4 || channel < 0 || channel > 1) {
-        return {failure("The memory card location could not be resolved."), {}};
+        return {failure("无法解析记忆卡位置。"), {}};
     }
     Storage storage{.kind = preferredKind, .channel = channel};
     const auto activeType = aurora_card_get_type(channel);
@@ -798,13 +798,13 @@ ValueResult<Storage> resolve_storage(
                                                                       AURORA_CARD_RAW_IMAGE;
     const size_t required = aurora_card_get_path(gameName.c_str(), cardType, channel, nullptr, 0);
     if (required == 0) {
-        return {failure("The memory card location could not be resolved."), {}};
+        return {failure("无法解析记忆卡位置。"), {}};
     }
     std::vector<char> path(required);
     const size_t copied =
         aurora_card_get_path(gameName.c_str(), cardType, channel, path.data(), path.size());
     if (copied != required) {
-        return {failure("The memory card location could not be resolved."), {}};
+        return {failure("无法解析记忆卡位置。"), {}};
     }
     storage.path = borealis::io::fs_path_from_utf8(path.data());
     return {success(), std::move(storage)};
@@ -869,7 +869,7 @@ ValueResult<std::vector<SaveIdentity>> list_saves(
         }
     } catch (const std::exception& exception) {
         return {
-            failure(fmt::format("Unable to list save data and backups: {}", exception.what())), {}};
+            failure(fmt::format("无法列出存档数据与备份：{}", exception.what())), {}};
     }
     std::ranges::sort(saves.value, {}, &SaveIdentity::saveName);
     return saves;
@@ -877,17 +877,17 @@ ValueResult<std::vector<SaveIdentity>> list_saves(
 
 ValueResult<GciHeader> parse_gci(const std::vector<uint8_t>& bytes) {
     if (bytes.size() < kGciHeaderSize || (bytes.size() - kGciHeaderSize) % kCardBlockSize != 0) {
-        return {failure("The selected file is not a valid GCI save."), {}};
+        return {failure("所选文件不是有效的 GCI 存档。"), {}};
     }
     const uint16_t blockCount = read_bits<uint16_t>(bytes.data() + 0x38);
     if (blockCount == 0 || blockCount != (bytes.size() - kGciHeaderSize) / kCardBlockSize) {
-        return {failure("The selected file has an invalid GCI header."), {}};
+        return {failure("所选文件的 GCI 头部无效。"), {}};
     }
     const std::string saveName = fixed_string(bytes.data() + 8, 32);
     const std::string game = fixed_string(bytes.data(), 4);
     const std::string maker = fixed_string(bytes.data() + 4, 2);
     if (saveName.empty() || game.size() != 4 || maker.size() != 2) {
-        return {failure("The selected file has an invalid GCI filename."), {}};
+        return {failure("所选文件的 GCI 文件名无效。"), {}};
     }
     return {
         success(),
@@ -953,13 +953,13 @@ ValueResult<Artifact> read_artifact(std::string_view location) {
             },
         };
     }
-    return {failure("The selected file is not a GCI, raw card image, or Dusklight save."), {}};
+    return {failure("所选文件不是 GCI、原始卡镜像或暮光存档。"), {}};
 }
 
 ValueResult<std::vector<Artifact>> extract_raw_saves(
     const Artifact& artifact, std::string_view game, std::string_view maker) {
     if (artifact.kind != ArtifactKind::Raw) {
-        return {failure("The selected artifact is not a raw card image."), {}};
+        return {failure("所选产物不是原始卡镜像。"), {}};
     }
     const auto staged = temporary_path(".raw");
     const auto removeStaged = [](const std::filesystem::path* path) {
@@ -989,7 +989,7 @@ ValueResult<std::vector<Artifact>> extract_raw_saves(
         if (!parsed || parsed.value.game != identity.game || parsed.value.maker != identity.maker ||
             parsed.value.saveName != identity.saveName)
         {
-            return {failure("The selected card image contains an invalid save entry."), {}};
+            return {failure("所选卡镜像包含无效的存档条目。"), {}};
         }
         extracted.push_back({
             .kind = ArtifactKind::Gci,
@@ -1037,7 +1037,7 @@ ValueResult<ExportArtifact> build_export(
         return {gci.result, {}};
     }
     if (gci.value.empty()) {
-        return {failure("There is no save file to export."), {}};
+        return {failure("没有可导出的存档文件。"), {}};
     }
     const std::string extension = includeModData ? ".dusksave" : ".gci";
     ExportArtifact artifact{
@@ -1071,7 +1071,7 @@ ValueResult<ExportArtifact> raw_card_export(const Storage& storage) {
     if (storage.kind != StorageKind::RawImage ||
         !std::filesystem::is_regular_file(storage.path, ec))
     {
-        return {failure("There is no raw card image to export."), {}};
+        return {failure("没有可导出的原始卡镜像。"), {}};
     }
     return {
         success(),
@@ -1090,13 +1090,13 @@ Result import_artifact(const Storage& storage, const SaveIdentity& identity,
 Result import_raw_image(const Storage& storage, std::string_view game, std::string_view maker,
     const Artifact& artifact, ModDataAction modDataAction) {
     if (storage.kind != StorageKind::RawImage || artifact.kind != ArtifactKind::Raw) {
-        return failure("The raw card image import target is invalid.");
+        return failure("原始卡镜像导入目标无效。");
     }
     if (const Result allowed = ensure_write_allowed(storage); !allowed) {
         return allowed;
     }
     if (!valid_raw(artifact.raw)) {
-        return failure("The selected artifact is not a valid raw card image.");
+        return failure("所选产物不是有效的原始卡镜像。");
     }
     auto identities = list_saves(storage, game, maker);
     if (!identities) {
@@ -1138,7 +1138,7 @@ Result delete_save(const Storage& storage, const SaveIdentity& identity) {
         return current.result;
     }
     if (current.value.empty()) {
-        return failure("There is no save file to delete.");
+        return failure("没有可删除的存档文件。");
     }
     auto backup = backup_existing_save(storage, identity);
     if (!backup) {
@@ -1150,15 +1150,15 @@ Result delete_save(const Storage& storage, const SaveIdentity& identity) {
         if (!aurora_card_raw_delete(path.c_str(), identity.game.c_str(), identity.maker.c_str(),
                 identity.saveName.c_str()))
         {
-            return failure("The save could not be deleted from the card image.");
+            return failure("无法从卡镜像中删除存档。");
         }
     } else {
         try {
             if (!std::filesystem::remove(gci_path(storage, identity))) {
-                return failure("The save file could not be deleted.");
+                return failure("无法删除存档文件。");
             }
         } catch (const std::exception& exception) {
-            return failure(fmt::format("The save could not be deleted: {}", exception.what()));
+            return failure(fmt::format("无法删除存档：{}", exception.what()));
         }
     }
     if (const Result sidecars = replace_sidecars(storage, identity, {}); !sidecars) {
@@ -1171,7 +1171,7 @@ Result delete_save(const Storage& storage, const SaveIdentity& identity) {
 Result delete_mod_data(
     const Storage& storage, const SaveIdentity& identity, std::string_view modId) {
     if (!utils::is_valid_mod_id(modId)) {
-        return failure("The mod ID is invalid.");
+        return failure("Mod ID 无效。");
     }
     if (const Result allowed = ensure_write_allowed(storage); !allowed) {
         return allowed;
@@ -1184,10 +1184,10 @@ Result delete_mod_data(
     std::error_code ec;
     const bool removed = std::filesystem::remove(directory / (std::string{modId} + ".json"), ec);
     if (ec) {
-        return failure(fmt::format("The mod data could not be deleted: {}", ec.message()));
+        return failure(fmt::format("无法删除 Mod 数据：{}", ec.message()));
     }
     if (!removed) {
-        return failure("The mod data no longer exists.");
+        return failure("Mod 数据已不存在。");
     }
     mods::svc::invalidate_save(identity.saveName);
     return success();
@@ -1201,7 +1201,7 @@ Result create_backup(const Storage& storage, const SaveIdentity& identity) {
     if (!backup) {
         return backup.result;
     }
-    return backup.value.empty() ? failure("There is no save file to back up.") : success();
+    return backup.value.empty() ? failure("没有可备份的存档文件。") : success();
 }
 
 ValueResult<std::vector<BackupInfo>> list_backups(
@@ -1212,7 +1212,7 @@ ValueResult<std::vector<BackupInfo>> list_backups(
     if (!std::filesystem::exists(directory, ec)) {
         return ec ?
                    ValueResult<std::vector<BackupInfo>>{
-                       failure(fmt::format("Unable to inspect backups: {}", ec.message())), {}} :
+                       failure(fmt::format("无法检查备份：{}", ec.message())), {}} :
                    ValueResult<std::vector<BackupInfo>>{success(), {}};
     }
     try {
@@ -1230,7 +1230,7 @@ ValueResult<std::vector<BackupInfo>> list_backups(
             }
         }
     } catch (const std::exception& exception) {
-        return {failure(fmt::format("Unable to inspect backups: {}", exception.what())), {}};
+        return {failure(fmt::format("无法检查备份：{}", exception.what())), {}};
     }
     std::ranges::sort(backups, std::greater{}, &BackupInfo::modified);
     return {success(), std::move(backups)};
@@ -1243,19 +1243,19 @@ Result restore_backup(
         return artifact.result;
     }
     if (artifact.value.kind != ArtifactKind::DuskSave) {
-        return failure("The selected backup is not a Dusklight save.");
+        return failure("所选备份不是暮光存档。");
     }
     return apply_artifact(storage, identity, artifact.value, ModDataAction::Replace, false);
 }
 
 Result delete_backup(const Storage& storage, const std::filesystem::path& path) {
     if (path.parent_path() != backup_directory(storage) || path.extension() != ".dusksave") {
-        return failure("The backup path is invalid.");
+        return failure("备份路径无效。");
     }
     std::error_code ec;
     if (!std::filesystem::remove(path, ec)) {
-        return failure(ec ? fmt::format("The backup could not be deleted: {}", ec.message()) :
-                            "The backup no longer exists.");
+        return failure(ec ? fmt::format("无法删除备份：{}", ec.message()) :
+                            "备份已不存在。");
     }
     return success();
 }

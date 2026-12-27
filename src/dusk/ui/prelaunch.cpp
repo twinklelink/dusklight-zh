@@ -57,7 +57,7 @@ const Rml::String kDocumentSource = R"RML(
     <content id="root" open>
         <menu>
             <hero class="intro-item delay-0">
-                <eyebrow><studio-name>Twilit Realm</studio-name> presents</eyebrow>
+                <eyebrow><studio-name>Twilit Realm</studio-name> 出品</eyebrow>
                 <img src="res/logo.png" />
             </hero>
             <menu-list id="menu-list" />
@@ -102,11 +102,11 @@ struct DiscVerificationTask {
                 validation = iso::validate(path.c_str(), status, info);
             } catch (const std::exception& e) {
                 PrelaunchLog.error(
-                    "Disc verification failed with exception for '{}': {}", path, e.what());
+                    "光盘验证因异常而失败（'{}'）：{}", path, e.what());
                 validation = iso::ValidationError::Unknown;
             } catch (...) {
                 PrelaunchLog.error(
-                    "Disc verification failed with unknown exception for '{}'", path);
+                    "光盘验证因未知异常而失败（'{}'）", path);
                 validation = iso::ValidationError::Unknown;
             }
             done.store(true, std::memory_order_release);
@@ -196,13 +196,9 @@ std::optional<DiscVerificationResult> take_finished_disc_verification() {
 }
 
 void begin_update_check() {
-    if (!getSettings().backend.checkForUpdates.getValue()) {
-        return;
-    }
-    if (sUpdateCheck || sUpdateCheckResult.has_value()) {
-        return;
-    }
-    sUpdateCheck = borealis::update::check_latest_github_release(AppInfo);
+    // 汉化版：不检查上游版本更新。
+    // 上游版本号与汉化版不同步，且更新会覆盖汉化改动，因此彻底禁用
+    // （设置界面里的「检查暮光更新」选项也已移除）。
 }
 
 std::optional<borealis::update::Result> take_finished_update_check() {
@@ -236,7 +232,7 @@ void open_update_release() {
         return;
     }
     if (!SDL_OpenURL(url.c_str())) {
-        PrelaunchLog.warn("Failed to open update URL '{}': {}", url, SDL_GetError());
+        PrelaunchLog.warn("无法打开更新链接 '{}'：{}", url, SDL_GetError());
     }
 }
 
@@ -249,11 +245,11 @@ std::string get_error_msg(iso::ValidationError error) {
     case iso::ValidationError::InvalidImage:
         return "所选文件不是有效的光盘镜像。";
     case iso::ValidationError::WrongGame:
-        return "Dusklight 不支持所选游戏。";
+        return "暮光不支持所选游戏。";
     case iso::ValidationError::WrongVersion:
-        return "Dusklight 目前不支持 Wii 韩文版。";
+        return "暮光目前不支持 Wii 韩文版。";
     case iso::ValidationError::Canceled:
-        return "光盘校验已取消。Dusklight 无法保证所选光盘镜像的兼容性。";
+        return "光盘校验已取消。暮光无法保证所选光盘镜像的兼容性。";
     case iso::ValidationError::HashMismatch:
         return "所选光盘镜像未通过哈希校验。它可能已损坏或被修改。";
     case iso::ValidationError::Success:
@@ -469,7 +465,7 @@ private:
 void file_dialog_callback(borealis::file_select::Result result) {
     if (result.status != borealis::file_select::Status::Selected || result.locations.empty()) {
         if (result.status == borealis::file_select::Status::Failed) {
-            PrelaunchLog.warn("File selection failed: {}", result.message);
+            PrelaunchLog.warn("文件选择失败：{}", result.message);
         }
         return;
     }
@@ -690,7 +686,7 @@ void try_push_verification_modal(Document& host) {
 
     if (!state.pendingDiscPath.empty()) {
         const Rml::String bodyRml =
-            escape(state.errorString) + "<br/><br/>You may proceed at your own risk.";
+            escape(state.errorString) + "<br/><br/>你可以自行承担风险继续。";
         auto acceptHashMismatch = [](Modal& modal) {
             auto& st = prelaunch_state();
             std::string path = std::move(st.pendingDiscPath);
@@ -749,7 +745,7 @@ void try_push_language_unavailable_modal(Document& host) {
     state.pendingLanguageUnavailableNotice = false;
 
     const Rml::String bodyRml = fmt::format(
-        "<b>{}</b> is not available on this disc. Language has been reset to <b>{}</b>.",
+        "此光盘不支持 <b>{}</b>。语言已重置为 <b>{}</b>。",
         language::language_name(state.unavailableLanguage),
         language::language_name(getSettings().game.language.getValue()));
 
@@ -990,10 +986,8 @@ void Prelaunch::show() {
             .title = "应用选项",
             .bodyRml =
                 SupportsProcessRestart ?
-                    "A restart is required to apply selected options.<br/><br/>Restart now to "
-                    "apply them immediately?" :
-                    "A restart is required to apply selected options.<br/><br/>Close and reopen "
-                    "Dusklight to apply them.",
+                    "需要重启才能应用所选选项。<br/><br/>是否立即重启以立即生效？" :
+                    "需要重启才能应用所选选项。<br/><br/>请关闭并重新打开暮光以生效。",
             .actions = std::move(actions),
             .onDismiss = dismiss,
         }));
@@ -1099,7 +1093,7 @@ void Prelaunch::update() {
             case iso::Region::NorthAmerica:
                 innerRML += "USA";
                 if (state.activeDiscInfo.platform == iso::Platform::Wii) {
-                    innerRML += fmt::format(" Rev. {}", state.activeDiscInfo.revision);
+                    innerRML += fmt::format(" 修订 {}", state.activeDiscInfo.revision);
                 }
                 break;
             case iso::Region::Korea:
@@ -1124,7 +1118,7 @@ void Prelaunch::update() {
     if (mUpdateStatus != nullptr && mUpdateMessage != nullptr) {
         if (auto result = take_finished_update_check()) {
             if (result->status == borealis::update::Status::Failed) {
-                PrelaunchLog.error("Failed to check for updates: {}", result->message);
+                PrelaunchLog.error("检查更新失败：{}", result->message);
             }
             sUpdateCheckResult = std::move(*result);
         }
@@ -1142,7 +1136,7 @@ void Prelaunch::update() {
             set_text_content(mUpdateMessage, "有可用更新！");
             if (mUpdateDownloadLabel != nullptr) {
                 set_text_content(mUpdateDownloadLabel,
-                    fmt::format("Download {}", update_release_label(sUpdateCheckResult->latest)));
+                    fmt::format("下载 {}", update_release_label(sUpdateCheckResult->latest)));
             }
         } else {
             mUpdateStatus->SetAttribute("state", "failed");

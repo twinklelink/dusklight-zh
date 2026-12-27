@@ -6,7 +6,7 @@ namespace dusk::mods {
 
 ModBundleZip::ModBundleZip(const std::filesystem::path& path) : m_archive{path} {
     if (m_archive.package_format() != archive::PackageFormat::Mod) {
-        throw std::runtime_error("Archive is not a valid mod package");
+        throw std::runtime_error("压缩包不是有效的 mod 安装包");
     }
 }
 

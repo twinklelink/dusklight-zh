@@ -1,7 +1,7 @@
 [Desktop Entry]
-Name=Dusklight
-GenericName=Dusklight
-Comment=PC port of a classic adventure game
+Name=暮光
+GenericName=暮光
+Comment=经典冒险游戏的电脑移植版
 Exec=dusklight
 Icon=dev.twilitrealm.dusk
 Terminal=false
