@@ -26,7 +26,11 @@ disc reader，还有十几个 CMake 模块。
    标识符参与 `strncmp`、`case`、`==` 这些比较，翻错的表现是模型贴图全丢、
    玩家出生点识别失败，而且编译期完全不报错。
 2. 功能改动：关掉上游更新检查（上游版本号和汉化版不同步，更新会覆盖汉化）、
-   对外名称改成「暮光」、默认关闭代码模组。
+   对外名称改成「暮光-twinklelink 汉化」、默认关闭代码模组。
+   性能默认改成 60 帧友好（锁 60 / 开动态分辨率 / Balanced 分辨率策略），但 **GPU
+   频率不替用户设**（`gpuBoostLevel` 保持作者默认的 Off）：启动时用 clkrst 读一次
+   实际时钟，GPU 没到 921 MHz 或 CPU 没到 1785 MHz（即没超频）就套 Performance 档
+   （540 行 / 动态分辨率 / Fast 插值 / 阴影 x1 / 锁 60），超频了就不动用户的设置。
 
 第三步值得单说：NX Edition 自己的注释写着 `DUSK_ENABLE_CODE_MODS` 会打开
 funchook、符号表和为 hook 优化的 codegen，**在 Tegra 上白耗帧**。这个 workflow

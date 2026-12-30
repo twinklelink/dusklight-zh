@@ -25,7 +25,7 @@ def edit(path, old, new, what):
     except OSError:
         print(f"FAIL {what}: 读不到 {path}")
         return False
-    if new in s and old not in s:
+    if new in s:
         print(f"ok   {what}（已经改过）")
         return True
     n = s.count(old)
@@ -118,19 +118,19 @@ def main(root):
         "same_path.hpp 的 include 移出 DUSK_HAS_FUNCHOOK 条件块",
     )
     # 5. Switch 性能默认值。NX Edition 默认按「画质优先」给：maxFrameRate 240、
-    #    gpuBoostLevel Off（系统给自制程序的 stock 307.2 MHz）、dynamicResolution false、
-    #    autoResolutionPolicy Legacy（底座 1080 行 / 掌机 720）。这几项对「要 60 帧」
-    #    都是反向的，全改成 60 帧友好的默认：
+    #    dynamicResolution false、autoResolutionPolicy Legacy（底座 1080 行 / 掌机 720）。
+    #    这几项对「要 60 帧」是反向的，改成 60 帧友好的默认：
     #      - maxFrameRate 240 -> 60：游戏是 30 帧逻辑 + 插值，240 只是白烧电和发热。
-    #      - gpuBoostLevel Off -> Mhz460：系统官方掌机档位 0x92220008（CPU 1020 /
-    #        GPU 460.8 / EMC 1331.2），不是超频只是多费电；作者自己的旧 on/off 开关
-    #        迁移也映射到 Mhz460，所以这就是「打开 Boost」的级别。
     #      - dynamicResolution false -> true：只有 GPU 解释掉帧时才降一档分辨率，
     #        不碰 CPU / 渲染线程瓶颈，掉帧时比锁死分辨率稳。
     #      - autoResolutionPolicy Legacy -> Balanced：Legacy 底座 1080 行、掌机 720；
     #        Balanced 在 deko3d 下掌机仍 720、底座降到 720，底座也能稳在 60。
     #    选 Optimized Settings 里的档位会把这几个值按 perf_profile.hpp 的 kTable 重设，
     #    所以 Balanced / Performance 的 dynRes 也一起打开（Quality 是画质档，保持关）。
+    #
+    #    GPU 频率不在这里设：用户可以自己用 sys-clk 之类的工具超频，默认值不该替用户
+    #    决定。改成运行时检测（见下面第 6 条）：读到 GPU < 921 MHz 或 CPU < 1785 MHz
+    #    就当作没超频，套 Performance 档；超频了就不动用户的设置。
     sk = os.path.join(root, "src/dusk/settings.cpp")
     ok &= edit(
         sk,
@@ -154,13 +154,6 @@ def main(root):
         "autoResolutionPolicy 默认 Legacy -> Balanced",
     )
     ok &= edit(
-        sk,
-        '.gpuBoostLevel {"game.gpuBoostLevel", GpuBoostLevel::Off},',
-        '// 汉化版：默认开 GPU Boost（系统官方掌机档位 0x92220008，不是超频，只是多费电）。\n'
-        '        .gpuBoostLevel {"game.gpuBoostLevel", GpuBoostLevel::Mhz460},',
-        "gpuBoostLevel 默认 Off -> Mhz460",
-    )
-    ok &= edit(
         os.path.join(root, "src/dusk/perf_profile.hpp"),
         'kInterpCapped, kQualityFancy, 2, kPostDusk, kPostClassic, false, false, 30, 60, 1,',
         'kInterpCapped, kQualityFancy, 2, kPostDusk, kPostClassic, false, true, 30, 60, 1,',
@@ -172,12 +165,90 @@ def main(root):
         'kInterpCapped, kQualityFast, 1, kPostClassic, kPostOff, true, true, 60, 60, 1,',
         "Performance 档位开动态分辨率",
     )
-    # 选 Balanced 时作者给的是 384 MHz（「battery-friendly」）；要 60 帧就用 460.8。
+    # 6. 按实际时钟挑档位（汉化版）。GPU Boost 留给孩子自己：默认值不动，启动时读一次
+    #    clkrst 的实际频率，没超频就用 Performance 档，超频了就不动。
+    pa = os.path.join(root, "src/dusk/perf_profile_apply.cpp")
     ok &= edit(
-        os.path.join(root, "src/dusk/perf_profile_apply.cpp"),
-        'boost.setValue(GpuBoostLevel::Mhz384);',
-        'boost.setValue(GpuBoostLevel::Mhz460);',
-        "Balanced 档位 GPU 384 -> 460.8 MHz",
+        pa,
+        '#include "dusk/dynres.hpp"  // defined on the Switch only; calls below are guarded\n',
+        '#include "dusk/dynres.hpp"  // defined on the Switch only; calls below are guarded\n'
+        '#include "dusk/gpu_boost.hpp"  // 汉化版：读实际时钟挑档位\n',
+        "perf_profile_apply.cpp include gpu_boost.hpp",
+    )
+    ok &= edit(
+        pa,
+        'bool overridesActive() {\n'
+        '    return !s_clear.empty();\n'
+        '}\n'
+        '\n'
+        '}  // namespace dusk::profile\n',
+        'bool overridesActive() {\n'
+        '    return !s_clear.empty();\n'
+        '}\n'
+        '\n'
+        '#ifdef __SWITCH__\n'
+        'namespace {\n'
+        '\n'
+        '// 汉化版：用户可以自己用 sys-clk 之类的工具超频，所以 GPU Boost 不该由我们替用户打开。\n'
+        '// 这里改成运行时读一次实际时钟：GPU 没到 921 MHz 或 CPU 没到 1785 MHz（也就是没有\n'
+        '// 超频）就套上 Performance 档（540 行 / 动态分辨率 / Fast 插值 / 阴影 x1 / 无 DoF 和\n'
+        '// 水面折射 / 锁 60）；超频了就不动用户的设置。\n'
+        'constexpr unsigned kOverclockGpuMhz = 921;\n'
+        'constexpr unsigned kOverclockCpuMhz = 1785;\n'
+        '\n'
+        '}  // namespace\n'
+        '\n'
+        'bool applyClockBasedProfile() {\n'
+        '    unsigned cpu = 0, gpu = 0, emc = 0;\n'
+        '    gpu_boost::clocks_mhz(cpu, gpu, emc);\n'
+        '    if (cpu == 0 || gpu == 0) {\n'
+        '        return false;  // 读不到（clkrst 失败）：不动\n'
+        '    }\n'
+        '    if (gpu >= kOverclockGpuMhz && cpu >= kOverclockCpuMhz) {\n'
+        '        return false;  // 超频了：用户自己管\n'
+        '    }\n'
+        '    std::string why;\n'
+        '    return applyOverride(kPerformance, why);\n'
+        '}\n'
+        '#endif\n'
+        '\n'
+        '}  // namespace dusk::profile\n',
+        "按实际时钟挑档位（applyClockBasedProfile）",
+    )
+    ok &= edit(
+        os.path.join(root, "src/dusk/perf_profile_apply.hpp"),
+        'void clearOverrides();\n'
+        'bool overridesActive();\n'
+        '\n'
+        '}  // namespace dusk::profile\n',
+        'void clearOverrides();\n'
+        'bool overridesActive();\n'
+        '\n'
+        '// 汉化版：启动时按实际时钟挑档位（见 .cpp）。非 Switch 返回 false。\n'
+        'bool applyClockBasedProfile();\n'
+        '\n'
+        '}  // namespace dusk::profile\n',
+        "perf_profile_apply.hpp 声明 applyClockBasedProfile",
+    )
+    md = os.path.join(root, "src/m_Do/m_Do_main.cpp")
+    ok &= edit(
+        md,
+        '#include "dusk/gpu_boost.hpp"\n',
+        '#include "dusk/gpu_boost.hpp"\n'
+        '#include "dusk/perf_profile_apply.hpp"  // 汉化版：按实际时钟挑档位\n',
+        "m_Do_main.cpp include perf_profile_apply.hpp",
+    )
+    ok &= edit(
+        md,
+        '#ifdef __SWITCH__\n'
+        '    dusk::session_log::stampBoot("audio, presence, settings");\n'
+        '#endif\n',
+        '#ifdef __SWITCH__\n'
+        '    dusk::session_log::stampBoot("audio, presence, settings");\n'
+        '    // 汉化版：按实际时钟挑档位（详见 perf_profile_apply.cpp）。\n'
+        '    dusk::profile::applyClockBasedProfile();\n'
+        '#endif\n',
+        "启动时调用 applyClockBasedProfile",
     )
     return 0 if ok else 1
 
