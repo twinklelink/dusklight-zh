@@ -230,6 +230,40 @@ def main(root):
         '}  // namespace dusk::profile\n',
         "perf_profile_apply.hpp 声明 applyClockBasedProfile",
     )
+    # 6b. hook.cpp：作者只编译过 DUSK_CODE_MODS=1 的版本，有些「不论有没有代码模组都要用」的
+    #     头文件和全局变量写在 #if DUSK_CODE_MODS 里面。我们关掉代码模组后，hook.cpp 里
+    #     companion_hidden_blocks / hook_room_check 等无条件代码会缺符号（g_duskModsLiveNs、
+    #     DuskLog、fmt、log::write），frame_telemetry.cpp 引用的 g_duskArgShield 等也会缺定义。
+    #     给这个 #if 补一个 #else 分支，只补头文件和全局变量。
+    ok &= edit(
+        os.path.join(root, "src/dusk/mods/svc/hook.cpp"),
+        'bool g_duskHookVerify = false;\n'
+        '#include <vector>\n'
+        '#endif\n'
+        '\n'
+        'namespace dusk::mods::svc {\n',
+        'bool g_duskHookVerify = false;\n'
+        '#include <vector>\n'
+        '#else  // !DUSK_CODE_MODS（汉化版：无代码模组构建也要能编译）\n'
+        '#include "dusk/logging.h"\n'
+        '#include "dusk/mods/log_buffer.hpp"\n'
+        '\n'
+        '#include <algorithm>\n'
+        '#include <cstdint>\n'
+        '#include <fmt/format.h>\n'
+        '#include <string>\n'
+        '#include <vector>\n'
+        '\n'
+        '// 无代码模组时这些全局量的定义也要在（frame_telemetry.cpp 无条件引用它们）。\n'
+        'bool g_duskArgShield = true;\n'
+        'bool g_duskHookFast = true;\n'
+        'uint64_t g_duskModsLiveNs = 0;\n'
+        'bool g_duskHookVerify = false;\n'
+        '#endif\n'
+        '\n'
+        'namespace dusk::mods::svc {\n',
+        "hook.cpp 补 !DUSK_CODE_MODS 分支",
+    )
     md = os.path.join(root, "src/m_Do/m_Do_main.cpp")
     ok &= edit(
         md,
