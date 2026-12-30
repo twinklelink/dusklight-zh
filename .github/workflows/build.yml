@@ -1,16 +1,9 @@
 name: Build
 
 on:
-  push:
-    paths-ignore:
-      - '*.md'
-      - '*LICENSE'
-      - 'docs/**'
-  pull_request:
-    paths-ignore:
-      - '*.md'
-      - '*LICENSE'
-      - 'docs/**'
+  # 汉化版目前只自动构建 Switch（build.yml 是上游的多平台构建，跑一次要七八个 job，
+  # 推送后会把 Switch 构建排队挤在后面）。需要 Android / iOS / 桌面端时在这里手动触发。
+  workflow_dispatch:
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.event_name == 'pull_request' && format('pr-{0}', github.event.pull_request.number) || format('run-{0}', github.run_id) }}
