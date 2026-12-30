@@ -1,0 +1,112 @@
+name: Build Switch
+
+# 把汉化版构建成任天堂 Switch 的 homebrew（dusklight.nro）。
+#
+# 做法是「拉 NX Edition + 套汉化」，不是自己维护一份 Switch 移植层：
+# Alek's Ultimate NX Edition 已经把 Switch 那 453 个文件（platforms/switch、
+# src/dusk/switch_*.cpp、CMake 工具链）写完了，重写一遍没有意义。它依赖作者
+# 自己 fork 的 aurora / borealis，所以 ci/switch/fetch-nx.py 按 pin 的 commit
+# 把主仓库和两个子模块一起拉下来。
+#
+# 三个已知的外部依赖，都不是这个仓库能自己解决的：
+#   1. devkitA64 + libnx + portlibs —— 用 devkitPro 官方镜像，镜像里已经装好
+#   2. Mesa for Horizon 的 libvulkan.a —— 见 ci/switch/fetch-mesa.py 的说明
+#   3. Dawn / SDL3 / Tracy / RmlUi —— CMake 的 FetchContent 在配置阶段联网拉
+#
+# 产物是 dusklight.nro，以及一份构建日志摘要。签名不在这个 workflow 里，
+# homebrew 的 NRO 本来就不需要签名。
+
+on:
+  workflow_dispatch:
+  schedule:
+    # 每周日凌晨 4 点（UTC）重建一次：NX Edition 和依赖都会动
+    - cron: '0 4 * * 0'
+  push:
+    branches: [main]
+    paths:
+      - 'ci/switch/**'
+      - '.github/workflows/switch.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: switch-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-switch:
+    name: Switch (dusklight.nro)
+    runs-on: ubuntu-latest
+    container:
+      # devkitPro 的 devkitA64 镜像：自带 switch-dev 和整包 switch-portlibs
+      # （freetype / harfbuzz / libpng / curl / expat / zlib / zstd / bzip2 / xz）
+      image: devkitpro/devkita64:latest
+      options: --user root
+    timeout-minutes: 180
+    env:
+      DEVKITPRO: /opt/devkitpro
+      DEVKITA64: /opt/devkitpro/devkitA64
+      MESA_VERSION: '26.2.3'
+      NX_REF: f222c36da8e1
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: 装 host 构建依赖
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends \
+            build-essential ninja-build pkg-config curl ca-certificates \
+            git patch python3 python3-pip xz-utils
+          # NX Edition 要求 CMake 3.25+，镜像里的偏旧，用 pip 装一份新的
+          pip3 install --break-system-packages "cmake>=3.25"
+          cmake --version
+          git --version
+          python3 --version
+
+      - name: 拉 NX Edition（含 aurora / borealis 子模块）
+        run: python3 ci/switch/fetch-nx.py nx
+
+      - name: 取 Mesa for Horizon 驱动
+        run: |
+          python3 ci/switch/fetch-mesa.py /tmp/mesa-sdk "$MESA_VERSION"
+          cp -a /tmp/mesa-sdk/opt/devkitpro/portlibs/switch/. /opt/devkitpro/portlibs/switch/
+          ls -la /opt/devkitpro/portlibs/switch/lib/libvulkan.a
+
+      - name: 应用汉化
+        run: python3 ci/switch/prepare.py nx
+
+      - name: 配置 CMake
+        working-directory: nx
+        run: |
+          cmake --preset switch-devkitA64-release \
+            -DNAGA_VULKAN_ROOT=/opt/devkitpro/portlibs/switch \
+            -DDUSK_ENABLE_CODE_MODS=OFF \
+            -DALEKS2_STATIC_MODS= \
+            -DALEKS2_NATIVE_MOD_LOADER=OFF \
+            -DDUSK_APP_VERSION_OVERRIDE=v1.3.0-zh \
+            -DALEKS2_BUILD_TAG=hanhua \
+            -DCMAKE_BUILD_TYPE=Release
+
+      - name: 构建
+        working-directory: nx
+        run: cmake --build --preset switch-devkitA64-release -- -j"$(nproc)"
+
+      - name: 收集产物
+        run: |
+          mkdir -p out
+          find nx -name 'dusklight.nro' -print -exec cp {} out/ \;
+          test -f out/dusklight.nro || { echo "没有找到 dusklight.nro"; exit 1; }
+          ls -la out/
+          sha256sum out/dusklight.nro | tee out/dusklight.nro.sha256
+
+      - name: 上传产物
+        uses: actions/upload-artifact@v4
+        with:
+          name: dusklight-暮光-switch
+          path: |
+            out/dusklight.nro
+            out/dusklight.nro.sha256
+          if-no-files-found: error
+          retention-days: 30
