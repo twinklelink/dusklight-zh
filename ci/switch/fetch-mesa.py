@@ -27,6 +27,13 @@ RELEASE_TAG = "mesa-horizon-26.2.3"
 LIB_REL = "opt/devkitpro/portlibs/switch/lib/libvulkan.a"
 
 
+def default_ranlib():
+    """devkitA64 的工具在 $DEVKITA64/bin，那个目录不一定在 PATH 上。"""
+    dk = os.environ.get("DEVKITA64", "/opt/devkitpro/devkitA64")
+    cand = os.path.join(dk, "bin", "aarch64-none-elf-ranlib")
+    return cand if os.path.exists(cand) else "aarch64-none-elf-ranlib"
+
+
 def fetch(url):
     """用 curl 下，带重试：CI 上偶尔也有半包。"""
     cmd = [
@@ -64,4 +71,4 @@ def main(dest, version="26.2.3", ranlib="aarch64-none-elf-ranlib"):
 if __name__ == "__main__":
     sys.exit(main(sys.argv[1] if len(sys.argv) > 1 else "mesa-sdk",
                   sys.argv[2] if len(sys.argv) > 2 else "26.2.3",
-                  sys.argv[3] if len(sys.argv) > 3 else "aarch64-none-elf-ranlib"))
+                  sys.argv[3] if len(sys.argv) > 3 else default_ranlib()))

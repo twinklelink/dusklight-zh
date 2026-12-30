@@ -70,6 +70,9 @@ jobs:
 
       - name: 取 Mesa for Horizon 驱动
         run: |
+          # devkitA64 的 ranlib 在 $DEVKITA64/bin，那个目录不在 PATH 上
+          export PATH="$DEVKITA64/bin:$DEVKITPRO/tools/bin:$PATH"
+          which aarch64-none-elf-ranlib
           python3 ci/switch/fetch-mesa.py /tmp/mesa-sdk "$MESA_VERSION"
           cp -a /tmp/mesa-sdk/opt/devkitpro/portlibs/switch/. /opt/devkitpro/portlibs/switch/
           ls -la /opt/devkitpro/portlibs/switch/lib/libvulkan.a
