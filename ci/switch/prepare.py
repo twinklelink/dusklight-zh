@@ -98,6 +98,68 @@ def main(root):
         '#include "same_path.hpp"  // V1: equivalent() is wrong on the Switch (st_ino 0)\n',
         "same_path.hpp 的 include 移出 DUSK_HAS_FUNCHOOK 条件块",
     )
+    # 5. Switch 性能默认值。NX Edition 默认按「画质优先」给：maxFrameRate 240、
+    #    gpuBoostLevel Off（系统给自制程序的 stock 307.2 MHz）、dynamicResolution false、
+    #    autoResolutionPolicy Legacy（底座 1080 行 / 掌机 720）。这几项对「要 60 帧」
+    #    都是反向的，全改成 60 帧友好的默认：
+    #      - maxFrameRate 240 -> 60：游戏是 30 帧逻辑 + 插值，240 只是白烧电和发热。
+    #      - gpuBoostLevel Off -> Mhz460：系统官方掌机档位 0x92220008（CPU 1020 /
+    #        GPU 460.8 / EMC 1331.2），不是超频只是多费电；作者自己的旧 on/off 开关
+    #        迁移也映射到 Mhz460，所以这就是「打开 Boost」的级别。
+    #      - dynamicResolution false -> true：只有 GPU 解释掉帧时才降一档分辨率，
+    #        不碰 CPU / 渲染线程瓶颈，掉帧时比锁死分辨率稳。
+    #      - autoResolutionPolicy Legacy -> Balanced：Legacy 底座 1080 行、掌机 720；
+    #        Balanced 在 deko3d 下掌机仍 720、底座降到 720，底座也能稳在 60。
+    #    选 Optimized Settings 里的档位会把这几个值按 perf_profile.hpp 的 kTable 重设，
+    #    所以 Balanced / Performance 的 dynRes 也一起打开（Quality 是画质档，保持关）。
+    sk = os.path.join(root, "src/dusk/settings.cpp")
+    ok &= edit(
+        sk,
+        '.maxFrameRate {"video.maxFrameRate", 240},',
+        '// 汉化版：默认锁 60 帧。游戏是 30 帧逻辑 + 插值，240 只是白烧电和发热。\n'
+        '        .maxFrameRate {"video.maxFrameRate", 60},',
+        "maxFrameRate 默认 240 -> 60",
+    )
+    ok &= edit(
+        sk,
+        '.dynamicResolution {"game.dynamicResolution", false},',
+        '// 汉化版：默认开动态分辨率（GPU 受限时自动降一档，掉帧时比锁死分辨率稳）。\n'
+        '        .dynamicResolution {"game.dynamicResolution", true},',
+        "dynamicResolution 默认 false -> true",
+    )
+    ok &= edit(
+        sk,
+        '.autoResolutionPolicy {"game.autoResolutionPolicy", respol::kPolicyLegacy},',
+        '// 汉化版：默认 Balanced（底座 720 行而不是 1080，掌机仍 720）。\n'
+        '        .autoResolutionPolicy {"game.autoResolutionPolicy", respol::kPolicyBalanced},',
+        "autoResolutionPolicy 默认 Legacy -> Balanced",
+    )
+    ok &= edit(
+        sk,
+        '.gpuBoostLevel {"game.gpuBoostLevel", GpuBoostLevel::Off},',
+        '// 汉化版：默认开 GPU Boost（系统官方掌机档位 0x92220008，不是超频，只是多费电）。\n'
+        '        .gpuBoostLevel {"game.gpuBoostLevel", GpuBoostLevel::Mhz460},',
+        "gpuBoostLevel 默认 Off -> Mhz460",
+    )
+    ok &= edit(
+        os.path.join(root, "src/dusk/perf_profile.hpp"),
+        'kInterpCapped, kQualityFancy, 2, kPostDusk, kPostClassic, false, false, 30, 60, 1,',
+        'kInterpCapped, kQualityFancy, 2, kPostDusk, kPostClassic, false, true, 30, 60, 1,',
+        "Balanced 档位开动态分辨率",
+    )
+    ok &= edit(
+        os.path.join(root, "src/dusk/perf_profile.hpp"),
+        'kInterpCapped, kQualityFast, 1, kPostClassic, kPostOff, true, false, 60, 60, 1,',
+        'kInterpCapped, kQualityFast, 1, kPostClassic, kPostOff, true, true, 60, 60, 1,',
+        "Performance 档位开动态分辨率",
+    )
+    # 选 Balanced 时作者给的是 384 MHz（「battery-friendly」）；要 60 帧就用 460.8。
+    ok &= edit(
+        os.path.join(root, "src/dusk/perf_profile_apply.cpp"),
+        'boost.setValue(GpuBoostLevel::Mhz384);',
+        'boost.setValue(GpuBoostLevel::Mhz460);',
+        "Balanced 档位 GPU 384 -> 460.8 MHz",
+    )
     return 0 if ok else 1
 
 
