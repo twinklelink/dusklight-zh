@@ -79,6 +79,25 @@ def main(root):
         'option(DUSK_ENABLE_CODE_MODS "Enable code mods" OFF)',
         "默认关闭代码模组",
     )
+    # 4. same_path.hpp 的 include 被 #if defined(__SWITCH__) && DUSK_HAS_FUNCHOOK 包着，
+    #    但 same_path 在 loader.cpp 里是无条件调用的（1418、1536、1591 行）。NX Edition
+    #    默认 ALEKS2_STATIC_MODS 非空，那个条件下 DUSK_HAS_FUNCHOOK 一定是 1，所以作者
+    #    没碰到；关掉代码模组后 include 被跳过，编译直接报
+    #    "error: 'same_path' is not a member of 'dusk::mods'"。这个头文件和 funchook
+    #    无关（就是拿路径比名字，因为 Switch 的 devoptab 对所有文件报 st_ino 0），
+    #    把它移出条件块即可。
+    ok &= edit(
+        os.path.join(root, "src/dusk/mods/loader/loader.cpp"),
+        '#if defined(__SWITCH__) && DUSK_HAS_FUNCHOOK\n'
+        '#include "dusk/switch_code_arena.h"\n'
+        '#include "same_path.hpp"  // V1: equivalent() is wrong on the Switch (st_ino 0)\n'
+        '#endif\n',
+        '#if defined(__SWITCH__) && DUSK_HAS_FUNCHOOK\n'
+        '#include "dusk/switch_code_arena.h"\n'
+        '#endif\n'
+        '#include "same_path.hpp"  // V1: equivalent() is wrong on the Switch (st_ino 0)\n',
+        "same_path.hpp 的 include 移出 DUSK_HAS_FUNCHOOK 条件块",
+    )
     return 0 if ok else 1
 
 
