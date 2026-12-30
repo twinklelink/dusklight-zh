@@ -11,6 +11,7 @@
 """
 import os
 import re
+import shutil
 import subprocess
 import sys
 
@@ -50,26 +51,44 @@ def main(root):
         '        .checkForUpdates {"backend.checkForUpdates", false},',
         "禁用上游更新检查",
     )
-    # 2. 对外名称改成「暮光」
+    # 2. 对外名称改成「暮光-twinklelink 汉化」
+    NAME = "暮光-twinklelink 汉化"
     cm = os.path.join(root, "CMakeLists.txt")
     for var in ("DUSK_BUNDLE_NAME", "DUSK_FILE_DESCRIPTION", "DUSK_PRODUCT_NAME"):
         # 两种写法都可能（有的带引号），已经改过的也算成功
-        cands = [(f'set({var} "Dusklight")\n', f'set({var} "暮光")\n'),
-                 (f"set({var} Dusklight)\n", f"set({var} 暮光)\n")]
+        cands = [(f'set({var} "Dusklight")\n', f'set({var} "{NAME}")\n'),
+                 (f"set({var} Dusklight)\n", f"set({var} {NAME})\n"),
+                 (f'set({var} "暮光")\n', f'set({var} "{NAME}")\n'),
+                 (f"set({var} 暮光)\n", f"set({var} {NAME})\n")]
         cur = open(cm, encoding="utf-8", errors="surrogateescape").read()
         done = False
         for old, new in cands:
             if new in cur:
-                print(f"ok   {var} 改为「暮光」（已经改过）")
+                print(f"ok   {var} 改为「{NAME}」（已经改过）")
                 done = True
                 break
             if old in cur:
-                ok &= edit(cm, old, new, f"{var} 改为「暮光」")
+                ok &= edit(cm, old, new, f"{var} 改为「{NAME}」")
                 done = True
                 break
         if not done:
-            print(f"FAIL {var} 改为「暮光」: 找不到目标")
+            print(f"FAIL {var} 改为「{NAME}」: 找不到目标")
             ok = False
+    # 2b. NACP 的 title name 单独写在 platforms/switch/CMakeLists.txt，是 Switch 主菜单
+    #     显示的名字（nx_generate_nacp 的 NAME），也要改。
+    ok &= edit(
+        os.path.join(root, "platforms/switch/CMakeLists.txt"),
+        'NAME "Dusklight"',
+        f'NAME "{NAME}"',
+        f"NACP 的 title name 改为「{NAME}」",
+    )
+    # 2c. NRO 的图标：NX Edition 用的是它自己的 logo（Zelda 标题 + Alek's Ultimate），
+    #     和安卓 / iOS 的图标（暮光面具）不是同一张。换成安卓版那张。
+    #     NRO 的 icon 是 512x512 的 JPEG（elf2nro --icon），所以 ci/switch/icon.jpg
+    #     是从 platforms/android/app/src/main/res/mipmap/icon.png（1024x1024）缩出来的。
+    shutil.copy2(os.path.join(HERE, "icon.jpg"),
+                 os.path.join(root, "platforms/switch/icon.jpg"))
+    print("ok   图标换成安卓版（512x512 JPG）")
     # 3. 默认关闭代码模组（funchook、符号表、为 hook 优化的 codegen 都会白耗帧）
     ok &= edit(
         cm,
