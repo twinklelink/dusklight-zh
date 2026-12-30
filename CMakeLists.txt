@@ -81,6 +81,13 @@ target_compile_definitions(aurora_mtx PRIVATE MTX_USE_PS=1)
 
 add_subdirectory(extern/borealis EXCLUDE_FROM_ALL)
 
+# 汉化版：Android 版本号走 borealis-android.properties，gradle 用
+# java.util.Properties.load(InputStream) 读取，而该方法按 ISO-8859-1 解码。
+# 直接写 UTF-8 中文会被读成乱码（APK 应用信息页显示 "twinklelinkæ±åç‰ˆ"，
+# 应用内正常是因为走的是 version.h 里的 UTF-8 字面量）。
+# 这里按 Java Properties 规范转义成 \uXXXX，gradle 读回来即正确的「汉化版」。
+set_property(GLOBAL PROPERTY BOREALIS_ANDROID_VERSION_NAME [=[twinklelink\u6c49\u5316\u7248]=])
+
 add_subdirectory(libs/freeverb)
 
 if (CMAKE_BUILD_TYPE STREQUAL "Debug")
