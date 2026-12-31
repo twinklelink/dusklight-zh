@@ -264,6 +264,32 @@ def main(root):
         'namespace dusk::mods::svc {\n',
         "hook.cpp 补 !DUSK_CODE_MODS 分支",
     )
+    # 6c. settings.cpp：main.h / self_update.hpp / aleks2_relaunch_on_exit 的声明写在
+    #     #if ALEKS2_NATIVE_MOD_LOADER 里，但我们把 native loader 关了（作者平时用
+    #     h37 预设、开着它），于是 settings.cpp 的「Restart now」和更新界面编不过。
+    #     把这三个放在这个 #if 外面（Switch 平台本身就有这些），native loader 的头还留在里面。
+    ok &= edit(
+        os.path.join(root, "src/dusk/ui/settings.cpp"),
+        '#if ALEKS2_NATIVE_MOD_LOADER\n'
+        '#include "dusk/main.h"\n'
+        '#include "dusk/switch_native_loader.hpp"\n'
+        '#ifdef __SWITCH__\n'
+        '#include "dusk/self_update.hpp"\n'
+        '#endif\n'
+        '// platforms/switch/source/switch_startup.cpp (V1-rc4): start this NRO again when the program exits.\n'
+        'extern "C" bool aleks2_relaunch_on_exit(void);\n'
+        '#endif\n',
+        '#include "dusk/main.h"\n'
+        '#if ALEKS2_NATIVE_MOD_LOADER\n'
+        '#include "dusk/switch_native_loader.hpp"\n'
+        '#endif\n'
+        '#ifdef __SWITCH__\n'
+        '#include "dusk/self_update.hpp"\n'
+        '// platforms/switch/source/switch_startup.cpp (V1-rc4): start this NRO again when the program exits.\n'
+        'extern "C" bool aleks2_relaunch_on_exit(void);\n'
+        '#endif\n',
+        "settings.cpp 的 main.h/self_update/relaunch 声明移出 ALEKS2_NATIVE_MOD_LOADER",
+    )
     md = os.path.join(root, "src/m_Do/m_Do_main.cpp")
     ok &= edit(
         md,
