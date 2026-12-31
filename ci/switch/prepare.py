@@ -310,6 +310,30 @@ def main(root):
         '#endif\n',
         "启动时调用 applyClockBasedProfile",
     )
+    # 8b. 关掉原生模组加载器后，switch_startup.cpp / main.cpp 仍无条件引用加载器里
+    #     的几个符号（aleks2_live_mod_threads / aleks2_close_mod_sockets /
+    #     aleks2_release_mod_images / aleks2_release_hook_arenas），也不是内置模组
+    #     构建，内置模组表也要空表：补一个空实现，并在 CMake 里挂上。
+    shutil.copy2(os.path.join(HERE, "switch_mod_stubs.cpp"),
+                 os.path.join(root, "src/dusk/switch_mod_stubs.cpp"))
+    ok &= edit(
+        cm,
+        '        set_source_files_properties(${_aleks2_loader_files} src/dusk/switch_elf_memory.cpp\n'
+        '                PROPERTIES SKIP_PRECOMPILE_HEADERS ON)\n'
+        '    endif ()\n'
+        'endif ()\n',
+        '        set_source_files_properties(${_aleks2_loader_files} src/dusk/switch_elf_memory.cpp\n'
+        '                PROPERTIES SKIP_PRECOMPILE_HEADERS ON)\n'
+        '    else ()\n'
+        '        # 汉化版：没有原生模组加载器时的空实现与空内置模组表。\n'
+        '        list(APPEND DUSK_INTERNAL_FILES src/dusk/switch_mod_stubs.cpp)\n'
+        '        if (NOT ALEKS2_STATIC_MODS)\n'
+        '            list(APPEND DUSK_INTERNAL_FILES src/dusk/switch_builtin_none.cpp)\n'
+        '        endif ()\n'
+        '    endif ()\n'
+        'endif ()\n',
+        "CMake 给无模组构建补空实现和空内置模组表",
+    )
     return 0 if ok else 1
 
 
