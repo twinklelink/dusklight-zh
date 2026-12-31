@@ -88,6 +88,9 @@ jobs:
             -DDUSK_ENABLE_CODE_MODS=OFF \
             -DALEKS2_STATIC_MODS= \
             -DALEKS2_NATIVE_MOD_LOADER=OFF \
+            # 没有原生模组就不需要模组符号清单；符号检查会拿 mod_required_symbols.txt
+            # 去对账，在没有 loader/funchook 的构建里必然有一堆 mod 不兼容，默认 strict 会让构建失败。
+            -DALEKS2_SYMBOL_MANIFEST=OFF \
             -DDUSK_APP_VERSION_OVERRIDE=v1.3.0-zh \
             -DALEKS2_BUILD_TAG=hanhua \
             -DCMAKE_BUILD_TYPE=Release
